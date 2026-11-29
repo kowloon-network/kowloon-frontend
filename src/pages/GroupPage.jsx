@@ -68,7 +68,10 @@ export default function GroupPage() {
       ])
       const g = groupRes?.item ?? groupRes
       setGroup(g)
-      const memberList = membersRes?.orderedItems ?? membersRes?.items ?? []
+      // GET /groups/:id/members answers { members, totalItems }; the other
+      // shapes are kept for safety. Reading only orderedItems/items left the
+      // list empty and every member looking like an outsider (2026-11-29).
+      const memberList = membersRes?.members ?? membersRes?.orderedItems ?? membersRes?.items ?? []
       setMembers(memberList)
       if (authUser) {
         setJoined(memberList.some((m) => m.id === authUser.id))
