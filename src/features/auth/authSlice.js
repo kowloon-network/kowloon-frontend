@@ -206,6 +206,13 @@ const authSlice = createSlice({
       })
       .addCase(registerAsync.fulfilled, (state, action) => {
         state.status = 'succeeded'
+        if (action.payload.requiresVerification) {
+          // Account made, held until the emailed link is clicked.
+          state.pendingVerification = { message: action.payload.message || null }
+          state.serverUrl = action.payload.serverUrl
+          state.sessionChecked = true
+          return
+        }
         state.user = action.payload.user
         state.token = action.payload.token
         state.serverUrl = action.payload.serverUrl

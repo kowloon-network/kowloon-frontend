@@ -28,7 +28,7 @@ export default function RegisterPage() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const { user, sessionChecked, status, error } = useSelector((state) => state.auth)
+  const { user, sessionChecked, status, error, pendingVerification } = useSelector((state) => state.auth)
   const { settings: serverSettings } = useSelector((state) => state.server)
   const { t } = useTranslation()
   // Two AuthSplash spots (desktop panel / mobile banner) are mutually
@@ -96,6 +96,30 @@ export default function RegisterPage() {
       acknowledgedRules: rules.length > 0 ? rules.map((r) => r.id) : undefined,
       acceptTerms,
     }))
+  }
+
+  // Servers that require email verification hold the new account until the
+  // emailed link is clicked (2026-11-29: this used to show an error).
+  if (pendingVerification) {
+    return (
+      <div className="min-h-screen bg-base-200 flex items-center justify-center px-8">
+        <div className="w-full max-w-sm mx-auto flex flex-col gap-4">
+          <h1 className="font-display text-4xl leading-tight tracking-wide text-base-content">
+            {t('auth.checkEmailTitle', { defaultValue: 'Check your email' })}
+          </h1>
+          <p className="font-reading text-base text-base-content/80">
+            {pendingVerification.message ||
+              t('auth.checkEmailBody', { defaultValue: 'Your account is made. We sent a link to your email address -- click it to finish, then sign in.' })}
+          </p>
+          <div className="flex gap-6 font-ui text-xs uppercase tracking-widest">
+            <Link to="/login" className="text-primary hover:underline">{t('auth.login', { defaultValue: 'Sign In' })}</Link>
+            <Link to="/resend-verification" className="text-base-content/60 hover:text-primary">
+              {t('auth.resendLink', { defaultValue: "Didn't get it?" })}
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   if (!sessionChecked) {

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { fixture, login, register, uniqueName, apiLogin, watchErrors } from '../helpers.js'
+import { fixture, login, register, uniqueName, apiLogin, watchErrors, SERVER } from '../helpers.js'
 
 test.describe('signing up and signing in', () => {
   test('sign up with an invite creates a working account', async ({ page, request }) => {
@@ -61,5 +61,39 @@ test.describe('signing up and signing in', () => {
     // Whatever the wording, it must say something and not crash.
     await expect(page.getByText(/sent|check your email|if .* exists|reset/i).first()).toBeVisible()
     expect(errors).toEqual([])
+  })
+})
+
+test.describe('servers that require email verification', () => {
+  // Flip the setting through the admin API (the server caches settings in
+  // memory), and always flip it back.
+  async function setVerification(request, on) {
+    const { admin } = fixture()
+    const { body } = await apiLogin(request, admin.username, admin.password)
+    const res = await request.patch(`${SERVER}/admin/settings/requireEmailVerification`, {
+      headers: { Authorization: `Bearer ${body.token}` },
+      data: { value: on },
+    })
+    expect(res.ok(), 'admin can change the setting').toBe(true)
+  }
+
+  test('sign up shows "check your email", not an error', async ({ page, request }) => {
+    await setVerification(request, true)
+    try {
+      const { inviteCode } = fixture()
+      await page.goto(`/register?invite=${encodeURIComponent(inviteCode)}`)
+      const text = page.locator('input[type=text]')
+      await text.nth(1).fill(uniqueName('e2everify'))
+      await page.locator('input[type=email]').fill(`${uniqueName('verify')}@example.com`)
+      const pw = page.locator('input[type=password]')
+      await pw.nth(0).fill('e2e-Pass-12345')
+      await pw.nth(1).fill('e2e-Pass-12345')
+      for (const box of await page.locator('input[type=checkbox]').all()) await box.check()
+      await page.locator('button[type=submit]').click()
+      await expect(page.getByRole('heading', { name: /check your email/i })).toBeVisible()
+      await expect(page.getByText(/registration failed/i)).toHaveCount(0)
+    } finally {
+      await setVerification(request, false)
+    }
   })
 })
