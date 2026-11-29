@@ -57,9 +57,31 @@ export default function OAuthAuthorizePage() {
     }
   }
 
+  // Deny never asks the server, so redirect_uri here is raw from the URL.
+  // Only follow it if it's an https address on the requesting server's own
+  // domain (the same rule the server applies to Allow) -- otherwise a crafted
+  // link with redirect_uri=javascript:... runs script on this site when the
+  // person clicks the "safe" button.
+  const safeDenyTarget = () => {
+    try {
+      const u = new URL(redirectUri)
+      const host = u.hostname.toLowerCase()
+      const domain = String(clientDomain).toLowerCase()
+      // https only -- http is allowed just when this site itself runs on
+      // plain http (local development), matching the server's rule.
+      const okProtocol = u.protocol === 'https:' || (u.protocol === 'http:' && window.location.protocol === 'http:')
+      if (!okProtocol) return null
+      if (host !== domain) return null
+      u.searchParams.set('error', 'access_denied')
+      if (state) u.searchParams.set('state', state)
+      return u.toString()
+    } catch {
+      return null
+    }
+  }
+
   const handleDeny = () => {
-    const sep = redirectUri.includes('?') ? '&' : '?'
-    window.location.href = `${redirectUri}${sep}error=access_denied${state ? `&state=${encodeURIComponent(state)}` : ''}`
+    window.location.href = safeDenyTarget() || '/'
   }
 
   return (
