@@ -36,8 +36,11 @@ test.describe('interacting with posts', () => {
     await main.getByRole('button', { name: 'React', exact: true }).first().click()
     await page.getByRole('menu', { name: /choose a reaction/i }).getByRole('menuitem').first().click()
     await expect(main.getByRole('button', { name: 'Remove reaction' }).first()).toBeVisible()
-    const post = await (await apiGet(request, `/posts/${encodeURIComponent(id)}`)).json()
-    expect(JSON.stringify(post), 'server recorded the reaction').toMatch(/"reactCount":1/)
+    // The count is updated just after the button flips; wait for it.
+    await expect
+      .poll(async () => JSON.stringify(await (await apiGet(request, `/posts/${encodeURIComponent(id)}`)).json()),
+        { message: 'server recorded the reaction', timeout: 10_000 })
+      .toMatch(/"reactCount":1/)
 
     await main.getByRole('button', { name: 'Remove reaction' }).first().click()
     await expect(main.getByRole('button', { name: 'React', exact: true }).first()).toBeVisible()
