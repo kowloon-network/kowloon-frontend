@@ -33,7 +33,7 @@ export const loginAsync = createAsyncThunk(
 export const registerAsync = createAsyncThunk(
   'auth/register',
   async (
-    { serverUrl, username, password, email, profile, inviteCode, acknowledgedRules },
+    { serverUrl, username, password, email, profile, inviteCode, acknowledgedRules, acceptTerms },
     { rejectWithValue }
   ) => {
     try {
@@ -45,6 +45,7 @@ export const registerAsync = createAsyncThunk(
         profile,
         inviteCode,
         acknowledgedRules,
+        acceptTerms,
       })
       localStorage.setItem(SERVER_URL_KEY, serverUrl)
       return { ...result, serverUrl }
