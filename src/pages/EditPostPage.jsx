@@ -235,15 +235,22 @@ export default function EditPostPage() {
       setStartDate(toLocalInput(post.startTime))
       setEndDate(toLocalInput(post.endTime))
       setLocation(post.location?.name ?? '')
-      setGeo(post.location?.lat != null ? { lat: post.location.lat, lon: post.location.lon } : null)
+      // The server stores GeoJSON [lng, lat]; [0, 0] means "name only".
+      {
+        const c = post.location?.coordinates
+        const hasCoords = Array.isArray(c) && c.length === 2 && !(c[0] === 0 && c[1] === 0)
+        setGeo(hasCoords ? { lat: c[1], lon: c[0] } : null)
+      }
       setTags(Array.isArray(post.tags) ? post.tags : [])
       setContentWarning(post.contentWarning ?? null)
       setSensitive(!!post.sensitive)
       setCwLocked(!!post.contentWarning?.addedBy)
       setAudience(post.to ?? '@public')
       // Reply/react default to the post audience when they were left to inherit.
-      setCanReply(post.canReply ?? post.to ?? '@public')
-      setCanReact(post.canReact ?? post.to ?? '@public')
+      // canReplyTo/canReactTo are the stored settings (owner only); canReply/
+      // canReact on the post are this viewer's yes/no capability.
+      setCanReply(post.canReplyTo ?? post.to ?? '@public')
+      setCanReact(post.canReactTo ?? post.to ?? '@public')
 
       // Existing Media attachments — the detail route resolves each to
       // { fileId, url, name, mediaType, alt } so kept ones survive on save.

@@ -24,18 +24,12 @@ function parseKowloonId(raw) {
   return { username: s, domain: null }
 }
 
-// Begins the cross-server OAuth flow: top-level navigation to the home
-// server's own /oauth/authorize consent page (a frontend route there, not a
-// direct API call) — the user only ever types their password on their own
-// home server's real login page. `state` guards against login CSRF: an
-// attacker-initiated code being fed back into this browser's callback.
-function redirectToHomeServer(domain) {
-  const state = crypto.randomUUID()
-  sessionStorage.setItem('kowloon_oauth_state', state)
-  sessionStorage.setItem('kowloon_oauth_home', domain)
-  const redirectUri = `https://${OWN_DOMAIN}/oauth/callback`
-  const url = `https://${domain}/oauth/authorize?client_domain=${encodeURIComponent(OWN_DOMAIN)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`
-  window.location.href = url
+// Cross-server sign-in is switched off (2026-11-29): someone who types an ID
+// from another server is simply sent to that server's own login page. Their
+// account lives there, and they use Kowloon through it.
+function goToHomeServer(domain) {
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(domain)) return
+  window.location.href = `https://${domain}/login`
 }
 
 export default function LoginPage() {
@@ -86,7 +80,7 @@ export default function LoginPage() {
     e.preventDefault()
     const { username: parsedUsername, domain } = parseKowloonId(username)
     if (domain && domain !== OWN_DOMAIN) {
-      redirectToHomeServer(domain)
+      goToHomeServer(domain)
       return
     }
     dispatch(loginAsync({ serverUrl: serverUrl.trim(), username: parsedUsername, password }))
@@ -245,13 +239,13 @@ export default function LoginPage() {
 
             {isForeign && (
               <Eyebrow className="-mt-2">
-                {t('auth.foreignHint', { defaultValue: `You'll sign in on ${foreignDomain} — your password stays there.` })}
+                {t('auth.foreignHintHome', { defaultValue: `That account lives on ${foreignDomain}. Sign in there.`, domain: foreignDomain })}
               </Eyebrow>
             )}
 
             <Button type="submit" loading={isLoading} className="mt-3 w-full">
               {isForeign
-                ? t('auth.continueTo', { defaultValue: `Continue to ${foreignDomain}` })
+                ? t('auth.goTo', { defaultValue: `Go to ${foreignDomain}`, domain: foreignDomain })
                 : t('auth.login', { defaultValue: 'Sign In' })
               }
             </Button>
