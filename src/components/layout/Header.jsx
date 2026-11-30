@@ -81,13 +81,13 @@ export function Header() {
         {/* ── Logo ── desktop: home link; mobile: drawer trigger */}
         {(() => {
           const titleClass = (wrapped) =>
-            `font-display text-base-content min-w-0 text-left ${
+            `font-display text-base-content min-w-0 text-start ${
               wrapped ? 'line-clamp-2 leading-[1.1]' : 'truncate'
             }`
           const titleStyle = (wrapped, wrapPx, maxPx) => ({
             fontSize: wrapped ? `${wrapPx}px` : `${maxPx}px`,
           })
-          const logoClass = 'flex items-center gap-3 pl-4 pr-3 min-w-0 hover:opacity-90 transition-opacity'
+          const logoClass = 'flex items-center gap-3 ps-4 pe-3 min-w-0 hover:opacity-90 transition-opacity'
           const Icon = (
             <img
               className="h-9 w-9 object-contain shrink-0"
@@ -98,14 +98,14 @@ export function Header() {
           )
           return (
             <>
-              <div className="lg:hidden flex items-center gap-2 pl-3 pr-3 min-w-0">
+              <div className="lg:hidden flex items-center gap-2 ps-3 pe-3 min-w-0">
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(true)}
                   aria-label={t('a11y.openSidebar')}
                   aria-expanded={drawerOpen}
                   aria-controls="mobile-sidebar-drawer"
-                  className="shrink-0 p-1 -ml-1 text-base-content/85 hover:text-base-content transition-colors"
+                  className="shrink-0 p-1 -ms-1 text-base-content/85 hover:text-base-content transition-colors"
                 >
                   <Menu size={24} />
                 </button>
@@ -140,7 +140,7 @@ export function Header() {
         })()}
 
         {/* ── Desktop nav ──────────────────────────────────────── */}
-        <ul className="hidden lg:flex items-stretch ml-2">
+        <ul className="hidden lg:flex items-stretch ms-2">
           {NAV_LINKS.map(({ to, label }) => (
             <li key={to} className="flex items-stretch">
               <NavLink to={to} end={to === '/'} className={navLinkClass}>
@@ -151,7 +151,7 @@ export function Header() {
         </ul>
 
         {/* ── Right side ───────────────────────────────────────── */}
-        <div className="flex items-center gap-1 ml-auto px-3">
+        <div className="flex items-center gap-1 ms-auto px-3">
 
           {/* Search — mobile only, when signed in (desktop reaches it via the top
               nav; signed-out mobile keeps the header uncluttered). */}
@@ -216,7 +216,7 @@ export function Header() {
                     <span className="font-display text-sm text-primary-content">{userInitial}</span>
                   </div>
                 )}
-                <span className="font-ui text-xs uppercase tracking-widest hidden xl:block">
+                <span dir="auto" className="font-ui text-xs uppercase tracking-widest hidden xl:block">
                   {user?.username}
                 </span>
               </button>
@@ -258,7 +258,7 @@ export function Header() {
                 <li>
                   <button
                     onClick={handleLogout}
-                    className="w-full text-left px-4 py-3 font-ui text-xs uppercase tracking-widest text-base-content/70 dark:text-white/95 hover:text-primary hover:bg-base-200 dark:hover:bg-base-200 transition-colors"
+                    className="w-full text-start px-4 py-3 font-ui text-xs uppercase tracking-widest text-base-content/70 dark:text-white/95 hover:text-primary hover:bg-base-200 dark:hover:bg-base-200 transition-colors"
                   >
                     {t('nav.logout')}
                   </button>
@@ -303,15 +303,15 @@ export function Header() {
         aria-label={t('a11y.sidebar')}
         // Close drawer when any link inside is clicked (event bubbles up)
         onClick={(e) => { if (e.target.closest('a')) setDrawerOpen(false) }}
-        className={`fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-base-100 z-[70] overflow-y-auto lg:hidden transition-transform duration-200 ease-out ${
-          drawerOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed top-0 start-0 bottom-0 w-80 max-w-[85vw] bg-base-100 z-[70] overflow-y-auto lg:hidden transition-transform duration-200 ease-out ${
+          drawerOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'
         }`}
       >
         <div className="flex items-center justify-between gap-3 h-16 bg-base-100 border-b border-base-300 px-4">
           <Link to="/" className="min-w-0 hover:opacity-90 transition-opacity">
             <span
               ref={drawerTitleRef}
-              className={`font-display text-base-content min-w-0 text-left ${
+              className={`font-display text-base-content min-w-0 text-start ${
                 drawerTitleWrap ? 'line-clamp-2 leading-[1.1]' : 'truncate'
               }`}
               style={{ fontSize: drawerTitleWrap ? '14px' : '18px' }}
@@ -323,7 +323,7 @@ export function Header() {
             type="button"
             onClick={() => setDrawerOpen(false)}
             aria-label={t('a11y.closeSidebar')}
-            className="p-2 -mr-2 text-base-content/70 hover:text-primary transition-colors"
+            className="p-2 -me-2 text-base-content/70 hover:text-primary transition-colors"
           >
             <X size={20} />
           </button>

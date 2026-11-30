@@ -123,7 +123,7 @@ export default function Reply({ reply, onUpdated, onDeleted, showReply = false, 
             />
             <ContentWarningPicker value={cwDraft} onChange={setCwDraft} locked={cwLocked} />
             <div className="flex items-center justify-end gap-2">
-              {error && <span className="font-ui text-xs uppercase tracking-widest text-error mr-auto">{error}</span>}
+              {error && <span className="font-ui text-xs uppercase tracking-widest text-error me-auto">{error}</span>}
               <button
                 type="button"
                 onClick={() => { setEditing(false); setDraft(reply.source?.content ?? ''); setCwDraft(reply.contentWarning ?? null); setError(null) }}

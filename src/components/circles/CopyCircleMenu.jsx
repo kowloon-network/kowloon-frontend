@@ -159,7 +159,7 @@ export default function CopyCircleMenu({ circle, className = '', onCopied, onAdd
             type="button"
             role="menuitem"
             onClick={handleCopy}
-            className="w-full flex items-center gap-2 px-4 py-2.5 text-left font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors"
+            className="w-full flex items-center gap-2 px-4 py-2.5 text-start font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors"
           >
             <Copy size={13} className="text-base-content/50" aria-hidden="true" />
             {t('circle.copyAsNew')}
@@ -183,7 +183,7 @@ export default function CopyCircleMenu({ circle, className = '', onCopied, onAdd
                     type="button"
                     role="menuitem"
                     onClick={() => handleAddTo(c)}
-                    className="w-full px-4 py-2 text-left font-reading text-sm text-base-content hover:bg-base-200 transition-colors flex items-center justify-between gap-3"
+                    className="w-full px-4 py-2 text-start font-reading text-sm text-base-content hover:bg-base-200 transition-colors flex items-center justify-between gap-3"
                   >
                     <span dir="auto" className="truncate">{c.name}</span>
                     <span aria-hidden="true" className="font-ui text-[10px] uppercase tracking-widest text-base-content/40 shrink-0">

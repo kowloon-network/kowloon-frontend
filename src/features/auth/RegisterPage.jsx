@@ -211,7 +211,7 @@ export default function RegisterPage() {
               filled in yet (usually because it prefilled from ?invite=), not
               to any setting, so it disappears the moment the field is. */}
           {!inviteCode && (
-            <div className="mb-6 px-4 py-3 border-l-4 border-warning bg-warning/5">
+            <div className="mb-6 px-4 py-3 border-s-4 border-warning bg-warning/5">
               <p className="font-ui text-xs uppercase tracking-widest text-warning/80">
                 {t('auth.inviteRequired')}
               </p>
@@ -219,7 +219,7 @@ export default function RegisterPage() {
           )}
 
           {displayError && (
-            <div role="alert" className="mb-6 px-4 py-3 border-l-4 border-error bg-error/5">
+            <div role="alert" className="mb-6 px-4 py-3 border-s-4 border-error bg-error/5">
               <p className="font-ui text-xs uppercase tracking-widest text-error">{displayError}</p>
             </div>
           )}

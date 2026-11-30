@@ -146,7 +146,7 @@ function ReactorsModal({ postId, onClose }) {
                 className="flex items-center gap-3 py-3 border-b border-base-300 last:border-b-0 hover:bg-base-200/50 transition-colors -mx-2 px-2"
               >
                 <UserAvatar user={r.actor ?? { id: r.actorId }} size="sm" />
-                <span className="flex-1 min-w-0 font-ui text-sm text-base-content truncate">
+                <span dir="auto" className="flex-1 min-w-0 font-ui text-sm text-base-content truncate">
                   {r.actor?.name ?? r.actor?.username ?? r.actorId}
                 </span>
                 <span className="text-lg leading-none shrink-0">{r.emoji}</span>

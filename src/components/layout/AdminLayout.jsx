@@ -70,7 +70,7 @@ function SidebarContent() {
           to="/"
           className="inline-flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-secondary-content/50 hover:text-secondary-content transition-colors mb-3"
         >
-          <ArrowLeft size={12} aria-hidden="true" />
+          <ArrowLeft size={12} aria-hidden="true" className="rtl:-scale-x-100" />
           {t('admin.nav.backToSite')}
         </Link>
         <p className="font-display text-3xl tracking-widest leading-none truncate">{serverName}</p>
@@ -96,8 +96,8 @@ function SidebarContent() {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-5 py-2.5 font-ui text-xs uppercase tracking-widest transition-colors ${
                     isActive
-                      ? 'bg-secondary-content/15 border-l-2 border-primary text-secondary-content'
-                      : 'text-secondary-content/60 hover:text-secondary-content hover:bg-secondary-content/10 border-l-2 border-transparent'
+                      ? 'bg-secondary-content/15 border-s-2 border-primary text-secondary-content'
+                      : 'text-secondary-content/60 hover:text-secondary-content hover:bg-secondary-content/10 border-s-2 border-transparent'
                   }`
                 }
               >
@@ -123,14 +123,14 @@ function SidebarContent() {
           )}
           <div className="min-w-0">
             <p dir="auto" className="font-ui text-sm text-secondary-content truncate">{displayName}</p>
-            <p className="font-ui text-[10px] text-secondary-content/50 truncate">{user?.id}</p>
+            <p dir="auto" className="font-ui text-[10px] text-secondary-content/50 truncate">{user?.id}</p>
           </div>
         </div>
         <Link
           to="/"
           className="flex items-center gap-2 font-ui text-xs uppercase tracking-widest text-secondary-content/50 hover:text-secondary-content transition-colors"
         >
-          <ArrowLeft size={12} aria-hidden="true" />
+          <ArrowLeft size={12} aria-hidden="true" className="rtl:-scale-x-100" />
           {t('admin.nav.backToSite')}
         </Link>
       </div>
@@ -187,15 +187,15 @@ export default function AdminLayout() {
         aria-modal="true"
         aria-label={t('admin.nav.adminNav')}
         onClick={(e) => { if (e.target.closest('a')) setDrawerOpen(false) }}
-        className={`fixed top-0 left-0 bottom-0 w-72 max-w-[85vw] bg-secondary text-secondary-content z-[70] flex flex-col overflow-y-auto lg:hidden transition-transform duration-200 ease-out ${
-          drawerOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed top-0 start-0 bottom-0 w-72 max-w-[85vw] bg-secondary text-secondary-content z-[70] flex flex-col overflow-y-auto lg:hidden transition-transform duration-200 ease-out ${
+          drawerOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'
         }`}
       >
         <button
           type="button"
           onClick={() => setDrawerOpen(false)}
           aria-label={t('a11y.closeSidebar')}
-          className="absolute top-4 right-4 p-1 text-secondary-content/60 hover:text-secondary-content transition-colors"
+          className="absolute top-4 end-4 p-1 text-secondary-content/60 hover:text-secondary-content transition-colors"
         >
           <X size={20} aria-hidden="true" />
         </button>
@@ -212,16 +212,16 @@ export default function AdminLayout() {
             aria-label={t('a11y.openSidebar')}
             aria-expanded={drawerOpen}
             aria-controls="admin-mobile-sidebar"
-            className="p-2 -ml-2 text-secondary-content/70 hover:text-secondary-content transition-colors"
+            className="p-2 -ms-2 text-secondary-content/70 hover:text-secondary-content transition-colors"
           >
             <Menu size={20} aria-hidden="true" />
           </button>
           <p className="font-display text-xl tracking-widest leading-none truncate">{serverName}</p>
           <Link
             to="/"
-            className="ml-auto inline-flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-secondary-content/60 hover:text-secondary-content transition-colors"
+            className="ms-auto inline-flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-secondary-content/60 hover:text-secondary-content transition-colors"
           >
-            <ArrowLeft size={12} aria-hidden="true" />
+            <ArrowLeft size={12} aria-hidden="true" className="rtl:-scale-x-100" />
             {t('admin.nav.site')}
           </Link>
         </div>

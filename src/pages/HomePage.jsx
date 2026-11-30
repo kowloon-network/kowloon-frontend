@@ -76,7 +76,7 @@ function FeedDefaultsMenu({ view, activeTypes, defaultView, defaultTypes, onSetD
         <MoreVertical size={20} strokeWidth={2} />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full mt-1 z-30 w-60 bg-base-100 border-2 border-base-300 shadow-lg">
+        <div role="menu" className="absolute end-0 top-full mt-1 z-30 w-60 bg-base-100 border-2 border-base-300 shadow-lg">
           <div className="px-4 pt-3 pb-1 font-ui text-[10px] uppercase tracking-widest text-base-content/40">
             {t('feed.setAsDefault')}
           </div>
@@ -97,7 +97,7 @@ function DefaultRow({ label, isDefault, onSet, t }) {
       disabled={isDefault}
       onClick={onSet}
       role="menuitem"
-      className="w-full flex items-center justify-between gap-4 px-4 py-2.5 text-left hover:bg-base-200 disabled:hover:bg-transparent transition-colors"
+      className="w-full flex items-center justify-between gap-4 px-4 py-2.5 text-start hover:bg-base-200 disabled:hover:bg-transparent transition-colors"
     >
       <span className={`font-ui text-sm ${isDefault ? 'text-base-content/45' : 'text-base-content'}`}>{label}</span>
       {isDefault ? (

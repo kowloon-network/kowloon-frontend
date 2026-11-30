@@ -168,7 +168,7 @@ export default function AddToCircleButton({ user }) {
                       type="button"
                       onClick={() => !added && handleAdd(circle)}
                       disabled={added || !!pendingId}
-                      className="w-full flex items-center justify-between gap-3 px-5 py-3.5 border-b border-base-300 hover:bg-base-200 transition-colors text-left disabled:cursor-default disabled:hover:bg-transparent"
+                      className="w-full flex items-center justify-between gap-3 px-5 py-3.5 border-b border-base-300 hover:bg-base-200 transition-colors text-start disabled:cursor-default disabled:hover:bg-transparent"
                     >
                       <span className="flex flex-col min-w-0">
                         <span className={`font-ui text-sm truncate ${added ? 'text-base-content/50' : 'text-base-content'}`}>

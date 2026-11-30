@@ -76,7 +76,7 @@ function ContentWarningDialogBody({
               type="button"
               disabled={busy}
               onClick={() => run({ contentWarning: null, sensitive: false })}
-              className="mr-auto px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-error hover:opacity-80 disabled:opacity-40"
+              className="me-auto px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-error hover:opacity-80 disabled:opacity-40"
             >
               {t('post.cw.removeWarning')}
             </button>

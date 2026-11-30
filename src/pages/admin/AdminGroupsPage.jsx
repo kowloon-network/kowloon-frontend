@@ -124,7 +124,7 @@ export default function AdminGroupsPage() {
       <div className="flex gap-0 mb-4">
         {FILTERS.map(([val, label]) => (
           <button key={val} aria-pressed={filter === val} onClick={() => { setFilter(val); setPage(1) }}
-            className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors ${
+            className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-e border-base-300 last:border-e-0 transition-colors ${
               filter === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
             }`}>
             {label}
@@ -141,47 +141,47 @@ export default function AdminGroupsPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b-2 border-base-300">
-                <th className="pb-2 pr-3 w-6">
+                <th className="pb-2 pe-3 w-6">
                   <input type="checkbox" checked={allSelected} ref={(el) => { if (el) el.indeterminate = someSelected }}
                     aria-label={t('adminContent.a11y.selectAll')}
                     onChange={() => allSelected ? clear() : selectAll()} className="cursor-pointer" />
                 </th>
                 {['name', 'creator', 'members', 'created', 'status', ''].map((h) => (
-                  <th key={h || 'actions'} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h ? t(`adminContent.col.${h}`) : <span className="sr-only">{t('adminContent.col.actions')}</span>}</th>
+                  <th key={h || 'actions'} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-start pb-2 pe-4 last:pe-0">{h ? t(`adminContent.col.${h}`) : <span className="sr-only">{t('adminContent.col.actions')}</span>}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {groups.map((g) => (
                 <tr key={g.id} className={`border-b border-base-300 hover:bg-base-200 ${g.deletedAt ? 'opacity-50' : ''} ${isSelected(g.id) ? 'bg-secondary/10' : ''}`}>
-                  <td className="py-3 pr-3">
+                  <td className="py-3 pe-3">
                     <input type="checkbox" checked={isSelected(g.id)} aria-label={t('adminContent.a11y.selectItem', { name: g.name ?? g.id })} onChange={() => toggle(g.id)} className="cursor-pointer" />
                   </td>
-                  <td className="py-3 pr-4">
+                  <td className="py-3 pe-4">
                     {/* Only server-owned items are editable; others link to the public view. */}
-                    <Link to={!g.deletedAt && ownActorId && g.actorId === ownActorId
+                    <Link dir="auto" to={!g.deletedAt && ownActorId && g.actorId === ownActorId
                       ? `/admin/groups/${encodeURIComponent(g.id)}/edit`
                       : `/groups/${encodeURIComponent(g.id)}`}
                       className="font-ui text-sm hover:text-primary transition-colors">
                       {g.name ?? g.id}
                     </Link>
                   </td>
-                  <td className="py-3 pr-4 font-ui text-xs text-base-content/50 max-w-28 truncate">{g.actorId}</td>
-                  <td className="py-3 pr-4 font-ui text-sm">{g.memberCount ?? '—'}</td>
-                  <td className="py-3 pr-4 font-ui text-xs text-base-content/50 whitespace-nowrap">{fmtDate(g.createdAt)}</td>
-                  <td className="py-3 pr-4">
+                  <td dir="auto" className="py-3 pe-4 font-ui text-xs text-base-content/50 max-w-28 truncate">{g.actorId}</td>
+                  <td className="py-3 pe-4 font-ui text-sm">{g.memberCount ?? '—'}</td>
+                  <td className="py-3 pe-4 font-ui text-xs text-base-content/50 whitespace-nowrap">{fmtDate(g.createdAt)}</td>
+                  <td className="py-3 pe-4">
                     <span className={`font-ui text-xs uppercase tracking-widest px-2 py-0.5 ${g.deletedAt ? 'bg-error/15 text-error' : 'bg-success/15 text-success'}`}>
                       {g.deletedAt ? t('adminContent.deleted') : t('adminContent.active')}
                     </span>
                   </td>
-                  <td className="py-3 text-right whitespace-nowrap">
+                  <td className="py-3 text-end whitespace-nowrap">
                     <Link to={`/groups/${encodeURIComponent(g.id)}`}
-                      className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title={t('adminContent.view')} aria-label={t('adminContent.a11y.viewItem', { name: g.name ?? g.id })}>
+                      className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block me-1" title={t('adminContent.view')} aria-label={t('adminContent.a11y.viewItem', { name: g.name ?? g.id })}>
                       <ExternalLink size={13} />
                     </Link>
                     {!g.deletedAt && ownActorId && g.actorId === ownActorId && (
                       <Link to={`/admin/groups/${encodeURIComponent(g.id)}/edit`}
-                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title={t('common.edit')} aria-label={t('adminContent.a11y.editItem', { name: g.name ?? g.id })}>
+                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block me-1" title={t('common.edit')} aria-label={t('adminContent.a11y.editItem', { name: g.name ?? g.id })}>
                         <Pencil size={13} />
                       </Link>
                     )}

@@ -29,7 +29,7 @@ function PersonLink({ person, id }) {
   if (!pid) return <span className="text-base-content/40">--</span>
   return (
     <Link to={`/users/${encodeURIComponent(pid)}`} className="hover:text-primary transition-colors">
-      <span className="font-medium">{personName(person, id)}</span>
+      <span dir="auto" className="font-medium">{personName(person, id)}</span>
       {person?.name && <span className="block text-xs text-base-content/50 truncate">{pid}</span>}
     </Link>
   )
@@ -41,7 +41,7 @@ function ActionButton({ icon: Icon, label, hint, onClick, busy, danger, disabled
       type="button"
       onClick={onClick}
       disabled={busy || disabled}
-      className={`flex items-start gap-3 w-full text-left px-4 py-3 border-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+      className={`flex items-start gap-3 w-full text-start px-4 py-3 border-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
         danger ? 'border-error/40 hover:border-error hover:bg-error/5' : 'border-base-300 hover:border-primary hover:bg-primary/5'
       }`}
     >
@@ -104,7 +104,7 @@ export default function AdminReportPage() {
 
   const back = (
     <Link to="/admin/moderation" className="inline-flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors mb-4">
-      <ArrowLeft size={13} aria-hidden="true" /> {t('admin.moderation.title')}
+      <ArrowLeft size={13} aria-hidden="true" className="rtl:-scale-x-100" /> {t('admin.moderation.title')}
     </Link>
   )
 
@@ -142,8 +142,8 @@ export default function AdminReportPage() {
         {reasonLabel(flag.reason, t('admin.reports.fallback'))}
       </h1>
 
-      {done && <p role="status" className="font-ui text-sm text-success border-l-4 border-success pl-3 mb-4">{done}</p>}
-      {error && <p role="alert" className="font-ui text-sm text-error border-l-4 border-error pl-3 mb-4">{error}</p>}
+      {done && <p role="status" className="font-ui text-sm text-success border-s-4 border-success ps-3 mb-4">{done}</p>}
+      {error && <p role="alert" className="font-ui text-sm text-error border-s-4 border-error ps-3 mb-4">{error}</p>}
 
       {/* The reported thing itself */}
       <section className="border-2 border-base-300 p-4 mb-6">

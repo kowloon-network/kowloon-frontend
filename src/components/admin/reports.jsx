@@ -73,8 +73,8 @@ export function ReportsTable({ flags, showReason = false, showStatus = false, em
             </p>
           </div>
           <span className="hidden sm:block font-ui text-sm truncate">{personName(flag.targetActor, flag.targetActorId)}</span>
-          <span className="hidden sm:block font-ui text-sm truncate text-base-content/70">{personName(flag.reporter, flag.actorId)}</span>
-          <ChevronRight size={16} aria-hidden="true" className="text-base-content/30 group-hover:text-primary transition-colors" />
+          <span dir="auto" className="hidden sm:block font-ui text-sm truncate text-base-content/70">{personName(flag.reporter, flag.actorId)}</span>
+          <ChevronRight size={16} aria-hidden="true" className="text-base-content/30 group-hover:text-primary transition-colors rtl:-scale-x-100" />
         </Link>
       ))}
     </div>

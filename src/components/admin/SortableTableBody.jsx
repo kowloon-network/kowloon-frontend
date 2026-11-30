@@ -61,7 +61,7 @@ function SortableRow({ row, enabled, renderCells, rowClassName }) {
       {...listeners}
       aria-label={t('adminContent.dragToReorder')}
       title={t('adminContent.dragToReorder')}
-      className="p-1 -ml-1 text-base-content/30 hover:text-base-content cursor-grab active:cursor-grabbing touch-none"
+      className="p-1 -ms-1 text-base-content/30 hover:text-base-content cursor-grab active:cursor-grabbing touch-none"
     >
       <GripVertical size={16} />
     </button>

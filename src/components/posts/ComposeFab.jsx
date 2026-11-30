@@ -59,7 +59,7 @@ export default function ComposeFab({ onSelectType }) {
       <div className="relative">
         {/* Fan-out type pills, stacked above the button */}
         {open && (
-          <div className="absolute bottom-full right-0 mb-3 flex flex-col items-end gap-2.5">
+          <div className="absolute bottom-full end-0 mb-3 flex flex-col items-end gap-2.5">
             {items.map((type) => (
               <button
                 key={type}

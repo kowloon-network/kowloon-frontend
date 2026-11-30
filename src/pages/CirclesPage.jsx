@@ -47,7 +47,7 @@ function CircleBrowseCard({ circle, isLoggedIn }) {
             <div className="flex items-center gap-2 font-ui text-xs uppercase tracking-widest text-base-content/60">
               {(circle.actor?.name ?? circle.actor?.displayName) && (
                 <>
-                  <Link
+                  <Link dir="auto"
                     to={`/users/${encodeURIComponent(circle.actorId)}`}
                     className="font-bold hover:text-primary transition-colors"
                   >
@@ -236,7 +236,7 @@ export default function CirclesPage() {
           <button
             onClick={() => handleSort('reacts')}
             aria-pressed={sort === 'reacts'}
-            className={`px-4 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-l border-base-300 ${
+            className={`px-4 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-s border-base-300 ${
               sort === 'reacts'
                 ? 'bg-secondary text-secondary-content'
                 : 'text-base-content/60 hover:text-base-content hover:bg-base-200'

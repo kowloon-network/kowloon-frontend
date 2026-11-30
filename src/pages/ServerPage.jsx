@@ -96,7 +96,7 @@ function AddServerToCircleModal({ domain, authUser, client, onClose }) {
               onClick={() => handleAdd(circle)}
               disabled={!!adding}
               aria-busy={adding === circle.id}
-              className="flex items-center gap-3 px-6 py-3 text-left hover:bg-base-200 transition-colors border-b border-base-300 last:border-b-0 disabled:opacity-50"
+              className="flex items-center gap-3 px-6 py-3 text-start hover:bg-base-200 transition-colors border-b border-base-300 last:border-b-0 disabled:opacity-50"
             >
               {adding === circle.id
                 ? <Loader size={14} className="animate-spin shrink-0 text-base-content/40" aria-hidden="true" />
@@ -157,7 +157,7 @@ function MediaStrip({ items, baseUrl, onDiscoverMore }) {
             style={{ width: 140, height: 140 }}
             className="shrink-0 bg-secondary flex flex-col items-center justify-center gap-1 hover:opacity-90 transition-opacity"
           >
-            <ChevronRight size={22} className="text-secondary-content" aria-hidden="true" />
+            <ChevronRight size={22} className="text-secondary-content rtl:-scale-x-100" aria-hidden="true" />
             <span className="font-ui uppercase tracking-widest text-[9px] text-secondary-content">{t('server.discoverMore')}</span>
           </button>
         )}
@@ -501,7 +501,7 @@ export default function ServerPage() {
                 >
                   <ExternalLink size={12} className="text-base-content/40 shrink-0" aria-hidden="true" />
                   <span dir="auto" className="font-ui text-sm text-base-content truncate flex-1">{p.title || p.name}</span>
-                  <ChevronRight size={14} className="text-base-content/40 shrink-0" aria-hidden="true" />
+                  <ChevronRight size={14} className="text-base-content/40 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
                 </a>
               ))}
             </div>

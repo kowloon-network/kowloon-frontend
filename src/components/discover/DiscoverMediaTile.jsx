@@ -38,7 +38,7 @@ function FullscreenVideo({ src, onClose }) {
         type="button"
         onClick={onClose}
         aria-label={t('common.close')}
-        className="absolute top-5 right-5 z-10 bg-black/55 p-2 text-white hover:text-white/70 transition-colors"
+        className="absolute top-5 end-5 z-10 bg-black/55 p-2 text-white hover:text-white/70 transition-colors"
       >
         <X size={22} strokeWidth={2} aria-hidden="true" />
       </button>
@@ -123,7 +123,7 @@ export default function DiscoverMediaTile({ item, size = 150, baseUrl, showAutho
           {img
             ? <img src={sizedUrl(img, 400)} alt="" className="w-full h-full object-cover" />
             : <div className="w-full h-full" />}
-          <span aria-hidden="true" className="absolute top-1.5 right-1.5 w-[30px] h-[30px] rounded-full bg-black/45 flex items-center justify-center">
+          <span aria-hidden="true" className="absolute top-1.5 end-1.5 w-[30px] h-[30px] rounded-full bg-black/45 flex items-center justify-center">
             <Play size={14} className="text-white translate-x-px" fill="currentColor" strokeWidth={0} />
           </span>
           {showAuthor && <AuthorOverlay author={author} baseUrl={baseUrl} />}

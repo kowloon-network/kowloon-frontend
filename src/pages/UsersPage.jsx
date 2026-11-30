@@ -28,7 +28,7 @@ function UserCard({ user }) {
           <span className="font-display text-2xl tracking-wide text-base-content group-hover:text-primary transition-colors leading-tight">
             {name}
           </span>
-          <span className="font-ui text-xs uppercase tracking-widest text-base-content/45">
+          <span dir="auto" className="font-ui text-xs uppercase tracking-widest text-base-content/45">
             @{user.username}
           </span>
         </div>

@@ -76,9 +76,9 @@ function Toast({ toast, onDismiss }) {
       style={{ animation: 'kowloon-toast-slide-in 180ms ease-out both' }}
     >
       {/* Type accent — thin left stripe */}
-      <div className={`absolute left-0 top-0 bottom-0 w-0.5 ${accent}`} aria-hidden="true" />
+      <div className={`absolute start-0 top-0 bottom-0 w-0.5 ${accent}`} aria-hidden="true" />
 
-      <div className="flex items-start gap-3 pl-4 pr-3 py-3">
+      <div className="flex items-start gap-3 ps-4 pe-3 py-3">
         <Icon size={13} className="shrink-0 mt-0.5 text-base-content/50" aria-hidden="true" />
         <div className="flex-1 min-w-0">
           <p className="font-ui text-xs font-semibold text-base-content leading-tight truncate">
@@ -92,7 +92,7 @@ function Toast({ toast, onDismiss }) {
           type="button"
           onClick={(e) => { e.stopPropagation(); onDismiss(toast.id) }}
           aria-label={t('notif.a11y.dismiss')}
-          className="shrink-0 p-0.5 -mr-0.5 text-base-content/25 hover:text-base-content/70 transition-colors"
+          className="shrink-0 p-0.5 -me-0.5 text-base-content/25 hover:text-base-content/70 transition-colors"
         >
           <X size={11} aria-hidden="true" />
         </button>
@@ -101,7 +101,7 @@ function Toast({ toast, onDismiss }) {
       {/* Progress bar — drains left to right over TOAST_MS */}
       <div
         aria-hidden="true"
-        className={`absolute bottom-0 left-0 h-px ${accent} opacity-40`}
+        className={`absolute bottom-0 start-0 h-px ${accent} opacity-40`}
         style={{ width: `${pct}%`, transition: 'none' }}
       />
     </div>
@@ -161,7 +161,7 @@ export default function NotificationToaster() {
       aria-label={t('notif.a11y.incoming')}
       aria-live="polite"
       aria-atomic="false"
-      className="fixed bottom-5 right-5 z-[200] flex flex-col-reverse gap-2 pointer-events-none"
+      className="fixed bottom-5 end-5 z-[200] flex flex-col-reverse gap-2 pointer-events-none"
     >
       <style>{`
         @keyframes kowloon-toast-slide-in {

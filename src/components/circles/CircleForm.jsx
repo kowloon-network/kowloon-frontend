@@ -126,10 +126,10 @@ function AddMemberRow({ onAdd, existingIds }) {
           autoCorrect="off"
           autoCapitalize="none"
           spellCheck="false"
-          className="w-full bg-base-200 border border-base-300 px-3 py-2 pr-9 font-ui text-sm focus:outline-none focus:border-primary"
+          className="w-full bg-base-200 border border-base-300 px-3 py-2 pe-9 font-ui text-sm focus:outline-none focus:border-primary"
         />
         {loading && (
-          <Loader size={14} className="animate-spin absolute right-3 top-1/2 -translate-y-1/2 text-base-content/50" />
+          <Loader size={14} className="animate-spin absolute end-3 top-1/2 -translate-y-1/2 text-base-content/50" />
         )}
       </div>
 
@@ -146,7 +146,7 @@ function AddMemberRow({ onAdd, existingIds }) {
                   type="button"
                   onClick={() => handleAdd(user)}
                   disabled={alreadyAdded}
-                  className="flex items-center gap-3 px-3 py-2 flex-1 min-w-0 text-left disabled:cursor-default"
+                  className="flex items-center gap-3 px-3 py-2 flex-1 min-w-0 text-start disabled:cursor-default"
                   title={alreadyAdded
                     ? t('circle.alreadyAdded')
                     : t('circle.addMember')
@@ -158,7 +158,7 @@ function AddMemberRow({ onAdd, existingIds }) {
                   }
                   <div className="flex flex-col gap-0 flex-1 min-w-0">
                     <span dir="auto" className="font-ui text-sm font-bold truncate">{user.name}</span>
-                    <span className="font-ui text-xs tracking-widest text-base-content/50 truncate">{user.id}</span>
+                    <span dir="auto" className="font-ui text-xs tracking-widest text-base-content/50 truncate">{user.id}</span>
                   </div>
                 </button>
                 {/* Explicit Add affordance — same handler as the row */}
@@ -166,7 +166,7 @@ function AddMemberRow({ onAdd, existingIds }) {
                   type="button"
                   onClick={() => handleAdd(user)}
                   disabled={alreadyAdded}
-                  className="flex items-center gap-1.5 mr-3 px-3 py-1.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/80 transition-colors disabled:opacity-40"
+                  className="flex items-center gap-1.5 me-3 px-3 py-1.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/80 transition-colors disabled:opacity-40"
                 >
                   <UserPlus size={11} />
                   {t('circle.addMember')}
@@ -339,7 +339,7 @@ export default function CircleForm({
           {t('circle.members')}
           {members.length > 0 && (
             <>
-              <span aria-hidden="true" className="font-ui text-sm font-normal tracking-widest text-base-content/50 ml-3">
+              <span aria-hidden="true" className="font-ui text-sm font-normal tracking-widest text-base-content/50 ms-3">
                 {members.length}
               </span>
               <span className="sr-only">{t('common.members', { count: members.length })}</span>

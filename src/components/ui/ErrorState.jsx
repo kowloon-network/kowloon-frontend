@@ -11,7 +11,7 @@ export default function ErrorState({ message, onRetry }) {
   const { t } = useTranslation()
   message = message ?? t('common.somethingWrong')
   return (
-    <div role="alert" aria-live="assertive" className="flex flex-col items-center gap-4 py-16 text-center border-l-4 border-error pl-6">
+    <div role="alert" aria-live="assertive" className="flex flex-col items-center gap-4 py-16 text-center border-s-4 border-error ps-6">
       <p className="font-ui text-sm uppercase tracking-widest text-error">{message}</p>
       {onRetry && (
         <button

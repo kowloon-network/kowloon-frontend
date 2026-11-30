@@ -244,7 +244,7 @@ export default function BookmarkComposer({ initialValues = {}, onClose, onSaved 
                 type="button"
                 onClick={() => setImage(null)}
                 aria-label={t('bookmark.a11y.removeImage')}
-                className="absolute top-1.5 right-1.5 px-2 py-1 bg-black/50 text-white font-ui text-xs uppercase tracking-widest hover:bg-black/70 transition-colors"
+                className="absolute top-1.5 end-1.5 px-2 py-1 bg-black/50 text-white font-ui text-xs uppercase tracking-widest hover:bg-black/70 transition-colors"
               >
                 ✕
               </button>

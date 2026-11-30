@@ -101,7 +101,7 @@ export default function AudioPlayer({ src, image, className = 'w-full aspect-vid
       </button>
 
       {/* Bottom bar */}
-      <div className="absolute bottom-0 left-0 right-0 z-10 px-2.5 pb-2 pt-6 bg-gradient-to-t from-black/70 to-transparent">
+      <div className="absolute bottom-0 start-0 end-0 z-10 px-2.5 pb-2 pt-6 bg-gradient-to-t from-black/70 to-transparent">
         <div className="flex items-center gap-2">
           <span className="font-ui text-xs text-white/60 tabular-nums shrink-0 leading-none">
             {formatTime(currentTime)}
@@ -120,7 +120,7 @@ export default function AudioPlayer({ src, image, className = 'w-full aspect-vid
             className="flex-1 h-px bg-white/30 cursor-pointer relative group focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4"
             onClick={handleScrub}
           >
-            <div className="absolute inset-y-0 -top-1 -bottom-1 left-0 right-0" onClick={handleScrub} />
+            <div className="absolute inset-y-0 -top-1 -bottom-1 start-0 end-0" onClick={handleScrub} />
             <div className="h-full bg-white" style={{ width: `${progress}%` }} />
           </div>
           <span className="font-ui text-xs text-white/40 tabular-nums shrink-0 leading-none">

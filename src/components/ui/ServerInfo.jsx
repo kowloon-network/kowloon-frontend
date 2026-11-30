@@ -20,7 +20,7 @@ export default function ServerInfo() {
         // drawer edges. Desktop: pull -1rem left to escape the layout wrapper's
         // px-4 so the hero bleeds to the page's outer left edge; right margin
         // stays at the column boundary so we don't intrude into the gap.
-        <div className="-mt-6 -mx-6 lg:ml-[-1rem] lg:mr-[0]">
+        <div className="-mt-6 -mx-6 lg:ms-[-1rem] lg:me-[0]">
           <img
             src={sizedUrl(server.image, 400)}
             alt=""

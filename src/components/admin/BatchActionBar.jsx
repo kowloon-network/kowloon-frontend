@@ -14,7 +14,7 @@ export default function BatchActionBar({ count, filter, onSoftDelete, onHardDele
       <span className="font-ui text-xs uppercase tracking-widest font-bold" role="status">
         {t('adminContent.batch.selected', { count })}
       </span>
-      <div className="flex gap-0 ml-2">
+      <div className="flex gap-0 ms-2">
         {canDelete && (
           <button
             onClick={onSoftDelete}
@@ -47,7 +47,7 @@ export default function BatchActionBar({ count, filter, onSoftDelete, onHardDele
       </div>
       <button
         onClick={onClear}
-        className="ml-auto p-1 opacity-60 hover:opacity-100 transition-opacity"
+        className="ms-auto p-1 opacity-60 hover:opacity-100 transition-opacity"
         title={t('adminContent.batch.clearSelection')}
         aria-label={t('adminContent.batch.clearSelection')}
       >

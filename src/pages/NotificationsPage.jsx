@@ -156,7 +156,7 @@ function NotifCard({ notif, onActivate, onMarkRead, onDismiss }) {
       tabIndex={0}
       onClick={activate}
       onKeyDown={onKeyDown}
-      className={`flex items-stretch gap-3 py-4 pr-2 -mr-2 border-b border-base-300 group cursor-pointer hover:bg-base-200 transition-colors ${notif.read ? 'opacity-60' : ''}`}
+      className={`flex items-stretch gap-3 py-4 pe-2 -me-2 border-b border-base-300 group cursor-pointer hover:bg-base-200 transition-colors ${notif.read ? 'opacity-60' : ''}`}
     >
       <div className={`w-1 shrink-0 ${barColor}`} aria-hidden="true" />
       <div className="shrink-0 mt-1 text-base-content/50" aria-hidden="true">{NOTIF_ICONS[notif.type] ?? <Bell size={14} />}</div>
@@ -279,7 +279,7 @@ export default function NotificationsPage() {
 
       <div className="flex items-center gap-0 border-b border-base-300 pb-3 flex-wrap" role="group" aria-label={t('notif.a11y.filters')}>
         {FILTER_TYPES.map((type) => (
-          <button key={type} onClick={() => setFilter(type)} aria-pressed={filter === type} className={`flex items-center gap-1.5 px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 last:border-r-0 ${filter === type ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}>
+          <button key={type} onClick={() => setFilter(type)} aria-pressed={filter === type} className={`flex items-center gap-1.5 px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-e border-base-300 last:border-e-0 ${filter === type ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}>
             {type !== 'all' && <span aria-hidden="true" className={filter === type ? 'text-primary-content' : (NOTIF_COLORS[type] ?? '')}>{NOTIF_ICONS[type]}</span>}
             {FILTER_LABELS[type]}
           </button>

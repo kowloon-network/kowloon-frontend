@@ -141,7 +141,7 @@ export default function UserCirclesPage() {
           to={`/users/${encodeURIComponent(id)}`}
           className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/65 hover:text-primary transition-colors self-start mb-2"
         >
-          <ArrowLeft size={13} aria-hidden="true" /> {displayName}
+          <ArrowLeft size={13} aria-hidden="true" className="rtl:-scale-x-100" /> {displayName}
         </Link>
         <div className="flex items-end justify-between gap-3">
           <div className="flex flex-col gap-1">

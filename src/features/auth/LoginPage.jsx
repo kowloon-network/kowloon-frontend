@@ -187,19 +187,19 @@ export default function LoginPage() {
           </div>
 
           {successMsg && (
-            <div role="status" className="mb-6 px-4 py-3 border-l-4 border-success bg-success/5">
+            <div role="status" className="mb-6 px-4 py-3 border-s-4 border-success bg-success/5">
               <Eyebrow className="text-success">{successMsg}</Eyebrow>
             </div>
           )}
 
           {expiredMsg && !error && (
-            <div role="status" className="mb-6 px-4 py-3 border-l-4 border-warning bg-warning/5">
+            <div role="status" className="mb-6 px-4 py-3 border-s-4 border-warning bg-warning/5">
               <Eyebrow className="text-warning">{expiredMsg}</Eyebrow>
             </div>
           )}
 
           {error && (
-            <div role="alert" className="mb-6 px-4 py-3 border-l-4 border-error bg-error/5">
+            <div role="alert" className="mb-6 px-4 py-3 border-s-4 border-error bg-error/5">
               <Eyebrow className="text-error">{error}</Eyebrow>
             </div>
           )}

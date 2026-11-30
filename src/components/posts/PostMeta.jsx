@@ -35,16 +35,16 @@ export default function PostMeta({ post }) {
             </span>
         }
         {userUrl
-          ? <Link to={userUrl} className="font-ui text-xs text-base-content/55 dark:text-base-content/70 !leading-[1.05] truncate hover:text-primary transition-colors mt-1">
+          ? <Link dir="auto" to={userUrl} className="font-ui text-xs text-base-content/55 dark:text-base-content/70 !leading-[1.05] truncate hover:text-primary transition-colors mt-1">
               {author?.id}
             </Link>
-          : <span className="font-ui text-xs text-base-content/55 dark:text-base-content/70 !leading-[1.05] truncate mt-1">
+          : <span dir="auto" className="font-ui text-xs text-base-content/55 dark:text-base-content/70 !leading-[1.05] truncate mt-1">
               {author?.id}
             </span>
         }
       </div>
       {/* Type label + compact time — right column, matching the app */}
-      <div className="flex flex-col items-end shrink-0 ml-2">
+      <div className="flex flex-col items-end shrink-0 ms-2">
         {typeMeta && (
           <span
             className="font-ui text-[10px] uppercase tracking-[0.16em] leading-none"

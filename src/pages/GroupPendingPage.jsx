@@ -81,7 +81,7 @@ export default function GroupPendingPage() {
           to={`/groups/${encodeURIComponent(id)}`}
           className="font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors self-start"
         >
-          <span aria-hidden="true">{'←'}</span> {t('group.backToGroup')}
+          <span aria-hidden="true" className="inline-block rtl:-scale-x-100">{'←'}</span> {t('group.backToGroup')}
         </Link>
         <h1 className="font-display text-4xl tracking-wide">
           {t('group.pendingRequests')}
@@ -115,10 +115,10 @@ export default function GroupPendingPage() {
                 )}
               </Link>
               <div className="flex flex-col min-w-0 flex-1">
-                <Link to={`/users/${encodeURIComponent(u.id)}`} className="font-ui text-sm font-bold text-base-content truncate hover:text-primary transition-colors">
+                <Link dir="auto" to={`/users/${encodeURIComponent(u.id)}`} className="font-ui text-sm font-bold text-base-content truncate hover:text-primary transition-colors">
                   {u.name || u.id}
                 </Link>
-                <span className="font-ui text-xs text-base-content/55 truncate">{u.id}</span>
+                <span dir="auto" className="font-ui text-xs text-base-content/55 truncate">{u.id}</span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button

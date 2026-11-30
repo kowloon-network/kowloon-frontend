@@ -83,8 +83,8 @@ function MemberRow({ member, list, banned, busy, onSaveSummary, onRemove, canRem
       <div className="flex items-start gap-3">
         <Avatar member={member} />
         <div className="min-w-0 flex-1">
-          <p className="font-ui text-sm font-medium break-words">{member.name || member.id}</p>
-          <p className="font-ui text-xs text-base-content/50 break-all">{member.id}</p>
+          <p dir="auto" className="font-ui text-sm font-medium break-words">{member.name || member.id}</p>
+          <p dir="auto" className="font-ui text-xs text-base-content/50 break-all">{member.id}</p>
           <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
             <Chip>{member.type === 'Server' ? t('admin.server') : t('admin.person')}</Chip>
             {banned && <Chip tone="error">{t('admin.banned')}</Chip>}
@@ -105,7 +105,7 @@ function MemberRow({ member, list, banned, busy, onSaveSummary, onRemove, canRem
         )}
       </div>
 
-      <div className="mt-3 sm:ml-13">
+      <div className="mt-3 sm:ms-13">
         {editing ? (
           <div>
             <textarea
@@ -162,7 +162,7 @@ function VisibilityToggle({ isPublic, busy, onChange }) {
             role="radio"
             aria-checked={isPublic === val}
             onClick={() => onChange(val)}
-            className={`flex items-start gap-2 text-left px-3 py-2 transition-colors disabled:cursor-default ${
+            className={`flex items-start gap-2 text-start px-3 py-2 transition-colors disabled:cursor-default ${
               isPublic === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
             }`}
           >
@@ -385,8 +385,8 @@ export function BlocklistTab({ client, list }) {
         )}
       </form>
 
-      {notice && <p role="status" className="font-ui text-sm text-success border-l-4 border-success pl-3 mb-4 break-words">{notice}</p>}
-      {error && <p role="alert" className="font-ui text-sm text-error border-l-4 border-error pl-3 mb-4 break-words">{error}</p>}
+      {notice && <p role="status" className="font-ui text-sm text-success border-s-4 border-success ps-3 mb-4 break-words">{notice}</p>}
+      {error && <p role="alert" className="font-ui text-sm text-error border-s-4 border-error ps-3 mb-4 break-words">{error}</p>}
 
       <div className="flex items-baseline justify-between border-b-2 border-base-300 pb-2">
         <h2 className="font-display text-2xl tracking-wide">{t('admin.blocklist.onTheList')}</h2>
@@ -491,7 +491,7 @@ function EmailSection({ client, kind, title, intro, placeholder, entries, onChan
         </button>
       </form>
 
-      {error && <p role="alert" className="font-ui text-sm text-error border-l-4 border-error pl-3 mb-3 break-words">{error}</p>}
+      {error && <p role="alert" className="font-ui text-sm text-error border-s-4 border-error ps-3 mb-3 break-words">{error}</p>}
 
       {entries.length === 0 ? (
         <p className="font-reading text-sm text-base-content/50 italic">{t('admin.emails.nothingYet')}</p>
@@ -543,7 +543,7 @@ export function BannedEmailsTab({ client }) {
       <p className="font-reading text-sm text-base-content/70 mb-6">
         {t('admin.emails.intro2')}
       </p>
-      {error && <p role="alert" className="font-ui text-sm text-error border-l-4 border-error pl-3 mb-4 break-words">{error}</p>}
+      {error && <p role="alert" className="font-ui text-sm text-error border-s-4 border-error ps-3 mb-4 break-words">{error}</p>}
       {data === null ? <Spinner centered /> : (
         <>
           <EmailSection

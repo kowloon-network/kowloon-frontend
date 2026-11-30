@@ -78,7 +78,7 @@ export default function GroupPostsPage() {
           to={`/groups/${encodeURIComponent(id)}`}
           className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/65 hover:text-primary transition-colors self-start mb-2"
         >
-          <ArrowLeft size={13} aria-hidden="true" /> {group?.name ?? t('group.group')}
+          <ArrowLeft size={13} aria-hidden="true" className="rtl:-scale-x-100" /> {group?.name ?? t('group.group')}
         </Link>
         <h1 className="font-display text-4xl leading-none tracking-wide">
           {t('group.posts')}

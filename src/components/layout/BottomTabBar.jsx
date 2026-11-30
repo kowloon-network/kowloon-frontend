@@ -51,7 +51,7 @@ export default function BottomTabBar() {
                 <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
                 {badge && user && unreadCount > 0 && (
                   <>
-                    <span aria-hidden="true" className="absolute -top-1.5 -right-2 bg-accent text-accent-content min-w-[16px] h-4 px-1 flex items-center justify-center font-ui text-[9px] font-bold leading-none">
+                    <span aria-hidden="true" className="absolute -top-1.5 -end-2 bg-accent text-accent-content min-w-[16px] h-4 px-1 flex items-center justify-center font-ui text-[9px] font-bold leading-none">
                       {unreadCount > 99 ? '99+' : unreadCount}
                     </span>
                     <span className="sr-only">{t('a11y.notificationCount', { count: unreadCount })}</span>

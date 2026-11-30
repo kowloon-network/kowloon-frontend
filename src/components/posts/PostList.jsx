@@ -42,7 +42,7 @@ function MediaThumb({ post }) {
         <video src={att.url} className="absolute inset-0 w-full h-full object-cover" muted preload="metadata" />
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="w-10 h-10 bg-black/50 flex items-center justify-center">
-            <span aria-hidden="true" className="text-white text-xl leading-none ml-0.5">&#9654;</span>
+            <span aria-hidden="true" className="text-white text-xl leading-none ms-0.5">&#9654;</span>
           </div>
         </div>
       </>
@@ -76,12 +76,12 @@ function MediaThumb({ post }) {
     >
       {thumb}
       {/* Always-visible title/author bar */}
-      <div className="absolute bottom-0 left-0 right-0 px-2.5 pt-6 pb-2 bg-gradient-to-t from-black/75 to-transparent">
+      <div className="absolute bottom-0 start-0 end-0 px-2.5 pt-6 pb-2 bg-gradient-to-t from-black/75 to-transparent">
         {post.name && !(covered && cw.hasWarning) && (
           <p dir="auto" className="font-display text-white text-base leading-tight tracking-wide line-clamp-2">{post.name}</p>
         )}
         {post.actor && (
-          <p className="font-ui text-xs uppercase tracking-widest text-white/70 mt-0.5 truncate">
+          <p dir="auto" className="font-ui text-xs uppercase tracking-widest text-white/70 mt-0.5 truncate">
             {post.actor.name ?? post.actor.id}
           </p>
         )}

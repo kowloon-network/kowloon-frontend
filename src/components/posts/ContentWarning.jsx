@@ -70,7 +70,7 @@ export function ContentWarningGate({ post, compact = false, hideHandled = false,
 
   const bar = (
     <div
-      className={`flex flex-col gap-3 border-l-4 border-warning bg-warning/15 ${compact ? 'px-3 py-2' : 'px-4 py-3'}`}
+      className={`flex flex-col gap-3 border-s-4 border-warning bg-warning/15 ${compact ? 'px-3 py-2' : 'px-4 py-3'}`}
     >
       <p className={`flex items-start gap-2 font-ui text-base-content ${compact ? 'text-xs' : 'text-sm'}`}>
         <AlertTriangle size={compact ? 13 : 16} className="shrink-0 mt-0.5 text-warning" />
@@ -97,7 +97,7 @@ export function HiddenLine({ label, onShow, compact = false }) {
       <button
         type="button"
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); onShow() }}
-        className="ml-auto font-ui text-xs uppercase tracking-widest text-primary hover:opacity-80"
+        className="ms-auto font-ui text-xs uppercase tracking-widest text-primary hover:opacity-80"
       >
         {t('post.cw.show')}
       </button>
@@ -163,7 +163,7 @@ export function ContentWarningPicker({
   if (locked) {
     const labels = CW_CATEGORIES.filter((c) => cats.includes(c.key)).map((c) => contentWarningCategoryLabel(c.key, t))
     return (
-      <div className="flex items-start gap-2 border-l-4 border-warning bg-warning/15 px-3 py-2 font-ui text-sm">
+      <div className="flex items-start gap-2 border-s-4 border-warning bg-warning/15 px-3 py-2 font-ui text-sm">
         <Lock size={14} className="shrink-0 mt-0.5" />
         <span>
           {t('post.cw.label', { label: [...labels, note].filter(Boolean).join(', ') })}
@@ -195,7 +195,7 @@ export function ContentWarningPicker({
         <button
           type="button"
           onClick={() => { onChange?.(null); onSensitiveChange?.(false); setOpen(false) }}
-          className="ml-auto font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content"
+          className="ms-auto font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content"
         >
           {t('common.remove')}
         </button>

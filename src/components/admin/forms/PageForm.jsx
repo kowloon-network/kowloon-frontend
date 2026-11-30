@@ -101,7 +101,7 @@ export default function PageForm({ initial, allPages = [], onSave, onCancel }) {
       <div className="flex gap-0">
         {[['Page', 'adminContent.pages.typePage'], ['Folder', 'adminContent.folder']].map(([opt, labelKey]) => (
           <button key={opt} type="button" onClick={() => setType(opt)} aria-pressed={type === opt}
-            className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors ${
+            className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-e border-base-300 last:border-e-0 transition-colors ${
               type === opt ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
             }`}>
             {t(labelKey)}
@@ -138,7 +138,7 @@ export default function PageForm({ initial, allPages = [], onSave, onCancel }) {
             <div className="relative w-full">
               <img src={imagePreview} alt={t('adminContent.featuredAlt')} className="w-full max-h-48 object-cover" />
               <button type="button" onClick={handleRemoveImage}
-                className="absolute top-2 right-2 p-1 bg-base-100/90 text-base-content hover:text-error transition-colors" title={t('adminContent.removeImage')} aria-label={t('adminContent.removeImage')}>
+                className="absolute top-2 end-2 p-1 bg-base-100/90 text-base-content hover:text-error transition-colors" title={t('adminContent.removeImage')} aria-label={t('adminContent.removeImage')}>
                 <X size={14} />
               </button>
             </div>

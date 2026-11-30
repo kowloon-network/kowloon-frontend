@@ -145,7 +145,7 @@ export default function AdminBookmarksPage() {
       <div className="flex gap-0 mb-4">
         {FILTERS.map(([val, label]) => (
           <button key={val} aria-pressed={filter === val} onClick={() => { setFilter(val); setPage(1) }}
-            className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors ${
+            className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-e border-base-300 last:border-e-0 transition-colors ${
               filter === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
             }`}>
             {label}
@@ -167,14 +167,14 @@ export default function AdminBookmarksPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b-2 border-base-300">
-                <th className="pb-2 pr-2 w-6" />
-                <th className="pb-2 pr-3 w-6">
+                <th className="pb-2 pe-2 w-6" />
+                <th className="pb-2 pe-3 w-6">
                   <input type="checkbox" checked={allSelected} ref={(el) => { if (el) el.indeterminate = someSelected }}
                     aria-label={t('adminContent.a11y.selectAll')}
                     onChange={() => allSelected ? clear() : selectAll()} className="cursor-pointer" />
                 </th>
                 {['title', 'type', 'created', 'status', ''].map((h) => (
-                  <th key={h || 'actions'} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h ? t(`adminContent.col.${h}`) : <span className="sr-only">{t('adminContent.col.actions')}</span>}</th>
+                  <th key={h || 'actions'} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-start pb-2 pe-4 last:pe-0">{h ? t(`adminContent.col.${h}`) : <span className="sr-only">{t('adminContent.col.actions')}</span>}</th>
                 ))}
               </tr>
             </thead>
@@ -187,33 +187,33 @@ export default function AdminBookmarksPage() {
               empty={<tr><td colSpan={7} className="py-8 text-center font-ui text-xs uppercase tracking-widest text-base-content/40">{t('adminContent.bookmarks.emptyTable')}</td></tr>}
               renderCells={(b, { handle, depth }) => (
                 <>
-                  <td className="py-3 pr-2">{handle}</td>
-                  <td className="py-3 pr-3">
+                  <td dir="auto" className="py-3 pe-2">{handle}</td>
+                  <td className="py-3 pe-3">
                     <input type="checkbox" checked={isSelected(b.id)} aria-label={t('adminContent.a11y.selectItem', { name: b.title ?? b.id })} onChange={() => toggle(b.id)} className="cursor-pointer" />
                   </td>
-                  <td className={`py-3 pr-4 font-ui text-sm ${depth ? 'pl-6' : ''}`}>
+                  <td className={`py-3 pe-4 font-ui text-sm ${depth ? 'ps-6' : ''}`}>
                     <span className="flex items-center gap-1.5 min-w-0">
                       {depth > 0 && <span className="text-base-content/30 shrink-0" aria-hidden="true">&#8627;</span>}
                       {/* Only server-owned bookmarks are editable (server 403s otherwise). */}
                       {!b.deletedAt && ownActorId && b.actorId === ownActorId ? (
-                        <Link to={`/admin/bookmarks/${encodeURIComponent(b.id)}/edit`}
+                        <Link dir="auto" to={`/admin/bookmarks/${encodeURIComponent(b.id)}/edit`}
                           className="hover:text-primary transition-colors truncate">
                           {b.title ?? b.id}
                         </Link>
-                      ) : <span className="truncate">{b.title ?? b.id}</span>}
+                      ) : <span dir="auto" className="truncate">{b.title ?? b.id}</span>}
                     </span>
                   </td>
-                  <td className="py-3 pr-4 font-ui text-xs text-base-content/50">{b.type}</td>
-                  <td className="py-3 pr-4 font-ui text-xs text-base-content/50 whitespace-nowrap">{fmtDate(b.createdAt)}</td>
-                  <td className="py-3 pr-4">
+                  <td className="py-3 pe-4 font-ui text-xs text-base-content/50">{b.type}</td>
+                  <td className="py-3 pe-4 font-ui text-xs text-base-content/50 whitespace-nowrap">{fmtDate(b.createdAt)}</td>
+                  <td className="py-3 pe-4">
                     <span className={`font-ui text-xs uppercase tracking-widest px-2 py-0.5 ${b.deletedAt ? 'bg-error/15 text-error' : 'bg-success/15 text-success'}`}>
                       {b.deletedAt ? t('adminContent.deleted') : t('adminContent.active')}
                     </span>
                   </td>
-                  <td className="py-3 text-right whitespace-nowrap">
+                  <td className="py-3 text-end whitespace-nowrap">
                     {b.type === 'Bookmark' && b.href && (
                       <a href={b.href} target="_blank" rel="noopener noreferrer"
-                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title={t('adminContent.openLink')} aria-label={t('adminContent.openLink')}>
+                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block me-1" title={t('adminContent.openLink')} aria-label={t('adminContent.openLink')}>
                         <ExternalLink size={13} />
                       </a>
                     )}

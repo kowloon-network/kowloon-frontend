@@ -37,7 +37,7 @@ export default function BookmarksMenu() {
         <BookmarkIcon className="w-11 h-11 shrink-0 opacity-50" strokeWidth={1.25} aria-hidden="true" />
         <h3 className="font-display text-3xl tracking-wide text-base-content leading-none">{t('sidebar.bookmarks')}</h3>
       </div>
-      <nav className="pl-[52px]" aria-label={t('sidebar.bookmarks')}>
+      <nav className="ps-[52px]" aria-label={t('sidebar.bookmarks')}>
         <ul className="flex flex-col gap-0">
           {items.map((item) => (
             <li key={item.id}>
@@ -45,7 +45,7 @@ export default function BookmarksMenu() {
                 <span className="flex items-center justify-between py-1.5 font-ui text-sm uppercase tracking-widest text-base-content/80">
                   {item.title}
                   {item.children?.length > 0 && (
-                    <ChevronRight className="w-3 h-3 text-base-content/55" aria-hidden="true" />
+                    <ChevronRight className="w-3 h-3 text-base-content/55 rtl:-scale-x-100" aria-hidden="true" />
                   )}
                 </span>
               ) : (
@@ -60,14 +60,14 @@ export default function BookmarksMenu() {
               )}
 
               {item.children?.length > 0 && (
-                <ul className="flex flex-col gap-0 border-l-2 border-base-300 ml-2 mb-1">
+                <ul className="flex flex-col gap-0 border-s-2 border-base-300 ms-2 mb-1">
                   {item.children.map((child) => (
                     <li key={child.id}>
                       <a
                         href={child.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block pl-3 py-1 font-ui text-sm uppercase tracking-widest text-base-content/70 hover:text-primary transition-colors"
+                        className="block ps-3 py-1 font-ui text-sm uppercase tracking-widest text-base-content/70 hover:text-primary transition-colors"
                       >
                         {child.title}
                       </a>

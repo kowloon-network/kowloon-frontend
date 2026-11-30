@@ -420,7 +420,7 @@ function PostMoreMenu({ post, t, user, onDeleted }) {
                 role="menuitem"
                 onClick={item.onClick}
                 disabled={item.disabled}
-                className={`flex items-center gap-3 px-4 py-2.5 text-left font-ui text-xs uppercase tracking-widest transition-colors hover:bg-base-200 disabled:opacity-40 ${item.danger ? 'text-error' : 'text-base-content'}`}
+                className={`flex items-center gap-3 px-4 py-2.5 text-start font-ui text-xs uppercase tracking-widest transition-colors hover:bg-base-200 disabled:opacity-40 ${item.danger ? 'text-error' : 'text-base-content'}`}
               >
                 <item.Icon size={14} className={item.danger ? 'text-error' : 'text-base-content/50'} />
                 {item.label}
@@ -486,7 +486,7 @@ export default function PostToolbar({ post, onDeleted, onReplyClick }) {
   return (
     <div className="flex items-center gap-4 flex-1">
       {/* Right cluster: actions */}
-      <div className="flex items-center ml-auto">
+      <div className="flex items-center ms-auto">
         <div className="flex items-center gap-4">
         {/* Reply */}
         <ReplyButton

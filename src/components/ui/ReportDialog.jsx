@@ -72,8 +72,8 @@ export default function ReportDialog({ open, onClose, targetId, noun = 'post' })
                 role="radio"
                 aria-checked={active}
                 onClick={() => setReason(code)}
-                className={`text-left px-3 py-2.5 border-b border-base-300 last:border-b-0 border-l-4 transition-colors ${
-                  active ? 'border-l-primary bg-base-200' : 'border-l-transparent hover:bg-base-200'
+                className={`text-start px-3 py-2.5 border-b border-base-300 last:border-b-0 border-s-4 transition-colors ${
+                  active ? 'border-s-primary bg-base-200' : 'border-s-transparent hover:bg-base-200'
                 }`}
               >
                 <span className={`block font-ui text-sm ${active ? 'font-semibold' : ''}`}>{meta?.label || code}</span>

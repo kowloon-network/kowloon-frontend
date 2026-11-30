@@ -66,7 +66,7 @@ export default function VerifyEmailPage() {
 
         {status === 'success' && (
           <div className="flex flex-col gap-4">
-            <div role="status" className="px-4 py-4 border-l-4 border-success bg-success/5">
+            <div role="status" className="px-4 py-4 border-s-4 border-success bg-success/5">
               <p className="font-ui text-xs uppercase tracking-widest text-success">
                 {t('auth.emailVerifiedGoingHome')}
               </p>
@@ -76,7 +76,7 @@ export default function VerifyEmailPage() {
 
         {status === 'error' && (
           <div className="flex flex-col gap-6">
-            <div role="alert" className="px-4 py-4 border-l-4 border-error bg-error/5">
+            <div role="alert" className="px-4 py-4 border-s-4 border-error bg-error/5">
               <p className="font-ui text-xs uppercase tracking-widest text-error">
                 {errorMsg}
               </p>

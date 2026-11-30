@@ -111,7 +111,7 @@ export default function PopularPosts() {
                 </div>
 
                 {/* Author + counts */}
-                <div className="flex items-center justify-between pl-3">
+                <div className="flex items-center justify-between ps-3">
                   <span className="font-ui text-sm font-bold uppercase tracking-widest text-base-content/75">
                     {author?.name ?? author?.displayName}
                   </span>

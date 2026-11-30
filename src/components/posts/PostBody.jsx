@@ -56,7 +56,7 @@ function LinkTitle({ post }) {
           <UserAvatar user={targetActor} size="sm" />
           <span dir="auto" className="font-ui text-base font-medium text-base-content">{targetActor.name ?? targetActor.id}</span>
           {/* No (domain) here — it's redundant, already inside the handle. */}
-          <span className="font-ui text-xs text-base-content/55 dark:text-base-content/70">{targetActor.id}</span>
+          <span dir="auto" className="font-ui text-xs text-base-content/55 dark:text-base-content/70">{targetActor.id}</span>
         </Link>
       ) : domain ? (
         <p className="font-ui text-sm uppercase tracking-widest text-base-content/60 mb-3">({domain})</p>
@@ -118,7 +118,7 @@ function ExpandButton({ onClick }) {
       type="button"
       onClick={onClick}
       aria-label={t('post.a11y.expand')}
-      className="absolute top-2 right-2 z-10 p-2 bg-black/60 hover:bg-black/80 text-white rounded transition-colors"
+      className="absolute top-2 end-2 z-10 p-2 bg-black/60 hover:bg-black/80 text-white rounded transition-colors"
     >
       <Maximize2 size={16} />
     </button>

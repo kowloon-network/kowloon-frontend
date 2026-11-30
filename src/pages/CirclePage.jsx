@@ -53,7 +53,7 @@ function MemberRow({ member, isOwner, onRemove, removing }) {
         }
         <div className="flex flex-col gap-0.5 min-w-0">
           <span dir="auto" className="font-ui text-sm font-bold text-base-content truncate">{member.name ?? member.id}</span>
-          <span className="font-ui text-xs uppercase tracking-widest text-base-content/55 truncate">{member.id}</span>
+          <span dir="auto" className="font-ui text-xs uppercase tracking-widest text-base-content/55 truncate">{member.id}</span>
         </div>
       </Link>
       {isOwner && (
@@ -143,10 +143,10 @@ function AddMemberRow({ circleId, onAdded }) {
           autoCorrect="off"
           autoCapitalize="none"
           spellCheck="false"
-          className="w-full bg-base-200 border border-base-300 px-3 py-2 pr-9 font-ui text-sm focus:outline-none focus:border-primary"
+          className="w-full bg-base-200 border border-base-300 px-3 py-2 pe-9 font-ui text-sm focus:outline-none focus:border-primary"
         />
         {loading && (
-          <Loader size={14} className="animate-spin absolute right-3 top-1/2 -translate-y-1/2 text-base-content/50" />
+          <Loader size={14} className="animate-spin absolute end-3 top-1/2 -translate-y-1/2 text-base-content/50" />
         )}
       </div>
 
@@ -162,7 +162,7 @@ function AddMemberRow({ circleId, onAdded }) {
               }
               <div className="flex flex-col gap-0 flex-1 min-w-0">
                 <span dir="auto" className="font-ui text-sm font-bold">{user.name}</span>
-                <span className="font-ui text-xs tracking-widest text-base-content/55">{user.id}</span>
+                <span dir="auto" className="font-ui text-xs tracking-widest text-base-content/55">{user.id}</span>
               </div>
               <button
                 onClick={() => handleAdd(user)}
@@ -474,7 +474,7 @@ export default function CirclePage() {
 
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-ui text-xs uppercase tracking-widest text-base-content/60">
               {circle.actorId && (
-                <Link to={`/users/${encodeURIComponent(circle.actorId)}`} className="hover:text-primary transition-colors">
+                <Link dir="auto" to={`/users/${encodeURIComponent(circle.actorId)}`} className="hover:text-primary transition-colors">
                   {circle.actor?.name ?? circle.actorId}
                 </Link>
               )}

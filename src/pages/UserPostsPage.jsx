@@ -25,7 +25,7 @@ function TypeFilter() {
     <div className="flex items-center gap-0 border-b border-base-300 pb-3">
       <button
         onClick={() => dispatch(clearTypes())}
-        className={`px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 ${activeTypes.length === 0 ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}
+        className={`px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-e border-base-300 ${activeTypes.length === 0 ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}
       >
         {t('feed.all')}
       </button>
@@ -36,7 +36,7 @@ function TypeFilter() {
             key={type}
             onClick={() => dispatch(toggleType(type))}
             title={t(`postTypes.${type}`, { defaultValue: type })}
-            className={`flex items-center gap-1.5 px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 last:border-r-0 ${active ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}
+            className={`flex items-center gap-1.5 px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-e border-base-300 last:border-e-0 ${active ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}
           >
             <PostTypeIcon type={type} size="sm" />
             <span className="hidden sm:inline">
@@ -118,7 +118,7 @@ export default function UserPostsPage() {
           to={`/users/${encodeURIComponent(id)}`}
           className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/65 hover:text-primary transition-colors self-start mb-2"
         >
-          <ArrowLeft size={13} /> {displayName}
+          <ArrowLeft size={13} className="rtl:-scale-x-100" /> {displayName}
         </Link>
         <h1 className="font-display text-4xl leading-none tracking-wide">
           {t('profile.tabs.posts')}

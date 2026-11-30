@@ -182,7 +182,7 @@ export default function AdminUsersPage() {
         <div className="flex gap-0">
           {FILTERS.map(([val, label]) => (
             <button key={val} onClick={() => { setFilter(val); setPage(1) }} aria-pressed={filter === val}
-              className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors ${
+              className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-e border-base-300 last:border-e-0 transition-colors ${
                 filter === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
               }`}>
               {label}
@@ -191,18 +191,18 @@ export default function AdminUsersPage() {
         </div>
 
         <div className="relative w-full max-w-64">
-          <Search size={13} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40" />
+          <Search size={13} aria-hidden="true" className="absolute start-3 top-1/2 -translate-y-1/2 text-base-content/40" />
           <input
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={t('admin.users.searchPlaceholder')}
             aria-label={t('admin.users.searchPlaceholder')}
-            className="w-full pl-8 pr-8 py-2 border border-base-300 focus:border-primary bg-base-100 font-ui text-sm outline-none"
+            className="w-full ps-8 pe-8 py-2 border border-base-300 focus:border-primary bg-base-100 font-ui text-sm outline-none"
           />
           {searchInput && (
             <button onClick={() => setSearchInput('')} title={t('a11y.clearSearch')} aria-label={t('a11y.clearSearch')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors">
+              className="absolute end-2 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors">
               <X size={13} aria-hidden="true" />
             </button>
           )}
@@ -213,14 +213,14 @@ export default function AdminUsersPage() {
         onSoftDelete={handleBatchSoftDelete} onHardDelete={isMod ? undefined : handleBatchHardDelete}
         onRestore={handleBatchRestore} onClear={clear} />
 
-      {notice && <p role="status" className="font-ui text-sm text-success border-l-4 border-success pl-3 mb-4 break-words">{notice}</p>}
+      {notice && <p role="status" className="font-ui text-sm text-success border-s-4 border-success ps-3 mb-4 break-words">{notice}</p>}
 
       {loading ? <Spinner centered /> : (
         <>
           <table className="w-full">
             <thead>
               <tr className="border-b-2 border-base-300">
-                <th className="pb-2 pr-3 w-6">
+                <th className="pb-2 pe-3 w-6">
                   <input type="checkbox" checked={allSelected} ref={(el) => { if (el) el.indeterminate = someSelected }}
                     onChange={() => allSelected ? clear() : selectAll()} className="cursor-pointer"
                     aria-label={t('admin.users.selectAll')} />
@@ -229,9 +229,9 @@ export default function AdminUsersPage() {
                   t('admin.users.colUsername'), t('admin.users.colDisplayName'), t('admin.users.colId'),
                   t('admin.users.colJoined'), t('admin.users.colStatus'),
                 ].map((h) => (
-                  <th key={h} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h}</th>
+                  <th key={h} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-start pb-2 pe-4 last:pe-0">{h}</th>
                 ))}
-                <th className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">
+                <th className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-start pb-2 pe-4 last:pe-0">
                   <span className="sr-only">{t('admin.users.colActions')}</span>
                 </th>
               </tr>
@@ -240,24 +240,24 @@ export default function AdminUsersPage() {
               {users.map((u) => (
                 <Fragment key={u.id}>
                 <tr className={`border-b border-base-300 hover:bg-base-200 ${u.deletedAt ? 'opacity-50' : ''} ${isSelected(u.id) ? 'bg-secondary/10' : ''}`}>
-                  <td className="py-3 pr-3">
+                  <td className="py-3 pe-3">
                     <input type="checkbox" checked={isSelected(u.id)} onChange={() => toggle(u.id)} className="cursor-pointer"
                       aria-label={t('admin.users.selectUser', { name: `@${u.username}` })} />
                   </td>
-                  <td className="py-3 pr-4 font-ui text-sm">
-                    <Link to={`/users/${encodeURIComponent(u.id)}`} className="hover:text-primary transition-colors">
+                  <td className="py-3 pe-4 font-ui text-sm">
+                    <Link dir="auto" to={`/users/${encodeURIComponent(u.id)}`} className="hover:text-primary transition-colors">
                       @{u.username}
                     </Link>
                   </td>
-                  <td className="py-3 pr-4 font-ui text-sm">{u.profile?.name ?? '—'}</td>
-                  <td className="py-3 pr-4 font-ui text-xs text-base-content/50 max-w-32 truncate">{u.id}</td>
-                  <td className="py-3 pr-4 font-ui text-xs text-base-content/50 whitespace-nowrap">{fmtDate(u.createdAt)}</td>
-                  <td className="py-3 pr-4">
+                  <td className="py-3 pe-4 font-ui text-sm">{u.profile?.name ?? '—'}</td>
+                  <td dir="auto" className="py-3 pe-4 font-ui text-xs text-base-content/50 max-w-32 truncate">{u.id}</td>
+                  <td className="py-3 pe-4 font-ui text-xs text-base-content/50 whitespace-nowrap">{fmtDate(u.createdAt)}</td>
+                  <td className="py-3 pe-4">
                     <span className={`font-ui text-xs uppercase tracking-widest px-2 py-0.5 ${u.deletedAt ? 'bg-error/15 text-error' : 'bg-success/15 text-success'}`}>
                       {u.deletedAt ? t('admin.deleted') : t('admin.active')}
                     </span>
                   </td>
-                  <td className="py-3 text-right whitespace-nowrap">
+                  <td className="py-3 text-end whitespace-nowrap">
                     {u.deletedAt ? (
                       <button onClick={() => handleRestore(u.id)} disabled={pending}
                         className="p-1 text-base-content/40 hover:text-success transition-colors disabled:opacity-30" title={t('admin.restore')} aria-label={t('admin.restore')}>
@@ -271,7 +271,7 @@ export default function AdminUsersPage() {
                     )}
                     {u.id !== viewerId && !isMod && (
                       <button onClick={() => (banUser?.id === u.id ? setBanUser(null) : openBan(u))} disabled={pending}
-                        className="p-1 ml-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title={t('admin.users.banPermanent')} aria-label={t('admin.users.banPermanent')}
+                        className="p-1 ms-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title={t('admin.users.banPermanent')} aria-label={t('admin.users.banPermanent')}
                         aria-expanded={banUser?.id === u.id}>
                         <Ban size={14} aria-hidden="true" />
                       </button>
@@ -297,7 +297,7 @@ export default function AdminUsersPage() {
                           className="w-full px-3 py-2 border-2 border-base-300 focus:border-primary bg-base-100 font-reading text-sm outline-none transition-colors"
                         />
                         <p className="font-reading text-xs text-base-content/40 italic mt-1">{t('admin.users.banReasonHint')}</p>
-                        {banError && <p role="alert" className="font-ui text-sm text-error border-l-4 border-error pl-3 mt-3 break-words">{banError}</p>}
+                        {banError && <p role="alert" className="font-ui text-sm text-error border-s-4 border-error ps-3 mt-3 break-words">{banError}</p>}
                         <div className="flex flex-wrap gap-3 mt-4">
                           <button type="button" onClick={handleBan} disabled={pending}
                             className="px-5 py-2 bg-error text-error-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity">

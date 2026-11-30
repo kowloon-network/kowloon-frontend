@@ -56,7 +56,7 @@ export default function Field({
           placeholder={placeholder}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          className={`w-full px-0 py-2.5 ${isPassword ? 'pr-8' : ''} bg-transparent border-b-2 ${borderClass} outline-none font-ui text-base text-base-content placeholder:text-base-content/35 transition-colors ${className}`}
+          className={`w-full px-0 py-2.5 ${isPassword ? 'pe-8' : ''} bg-transparent border-b-2 ${borderClass} outline-none font-ui text-base text-base-content placeholder:text-base-content/35 transition-colors ${className}`}
           {...rest}
         />
         {isPassword && (
@@ -66,7 +66,7 @@ export default function Field({
             aria-label={revealed ? t('auth.hidePassword') : t('auth.showPassword')}
             aria-pressed={revealed}
             title={revealed ? t('auth.hidePassword') : t('auth.showPassword')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-base-content/40 hover:text-base-content transition-colors"
+            className="absolute end-0 top-1/2 -translate-y-1/2 p-1 text-base-content/40 hover:text-base-content transition-colors"
           >
             {revealed ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>

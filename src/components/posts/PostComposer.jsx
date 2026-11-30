@@ -69,10 +69,10 @@ function ReplyReactScope({ audience, canReply, canReact, onChangeReply, onChange
         aria-expanded={open}
         className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content transition-colors"
       >
-        {open ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronRight size={13} aria-hidden="true" />}
+        {open ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronRight size={13} aria-hidden="true" className="rtl:-scale-x-100" />}
         {t('composer.advanced')}
         {customized && (
-          <span className="text-primary ml-1">{t('composer.customized')}</span>
+          <span className="text-primary ms-1">{t('composer.customized')}</span>
         )}
       </button>
       {open && (
@@ -116,7 +116,7 @@ function TagsInput({ tags, onChange }) {
             type="button"
             onClick={() => onChange(tags.filter((t) => t !== tag))}
             aria-label={t('composer.removeTag', { tag })}
-            className="text-base-content/40 hover:text-error transition-colors leading-none ml-0.5"
+            className="text-base-content/40 hover:text-error transition-colors leading-none ms-0.5"
           >
             &times;
           </button>
@@ -186,7 +186,7 @@ function DateTimeField({ dateValue, timeValue, onDateChange, onTimeChange, place
   const dateRef = useRef(null)
 
   const hasValue = dateValue || timeValue
-  const borderClass = borderRight ? 'border-r-2 border-base-300' : ''
+  const borderClass = borderRight ? 'border-e-2 border-base-300' : ''
 
   const handleActivate = () => {
     setActive(true)
@@ -203,7 +203,7 @@ function DateTimeField({ dateValue, timeValue, onDateChange, onTimeChange, place
         type="button"
         onClick={handleActivate}
         aria-label={ariaLabel}
-        className={`flex-1 flex items-center justify-between px-4 py-2.5 bg-base-100 font-ui text-sm uppercase tracking-widest text-base-content/40 hover:text-base-content/70 transition-colors text-left ${borderClass}`}
+        className={`flex-1 flex items-center justify-between px-4 py-2.5 bg-base-100 font-ui text-sm uppercase tracking-widest text-base-content/40 hover:text-base-content/70 transition-colors text-start ${borderClass}`}
       >
         <span aria-hidden="true">{placeholder}</span>
         {optional && <span className="text-base-content/30 normal-case tracking-normal text-xs italic font-reading" aria-hidden="true">{t('common.optional')}</span>}
@@ -229,7 +229,7 @@ function DateTimeField({ dateValue, timeValue, onDateChange, onTimeChange, place
         onChange={(e) => onTimeChange(e.target.value)}
         onBlur={handleBlur}
         aria-label={t('composer.a11y.timeOf', { label: ariaLabel })}
-        className="px-4 py-2.5 font-ui text-sm text-base-content bg-transparent outline-none border-l border-base-300"
+        className="px-4 py-2.5 font-ui text-sm text-base-content bg-transparent outline-none border-s border-base-300"
       />
     </div>
   )
@@ -367,7 +367,7 @@ function AttachmentRow({ att, index, onUpdate, onRemove, dragHandleProps = {}, u
           </button>
         )}
       </div>
-      <div className="flex flex-col gap-2 items-end shrink-0 pt-0.5 pr-4">
+      <div className="flex flex-col gap-2 items-end shrink-0 pt-0.5 pe-4">
         {uploadError && (
           <span className="font-ui text-xs uppercase tracking-widest text-error">{uploadError}</span>
         )}
@@ -381,7 +381,7 @@ function AttachmentRow({ att, index, onUpdate, onRemove, dragHandleProps = {}, u
       </div>
     </div>
     {isImage && focusOpen && (
-      <div className="pb-4 pl-10 pr-4">
+      <div className="pb-4 ps-10 pe-4">
         <FocusPicker uri={att.previewUrl} focus={att.focus || null} onChange={(focus) => onUpdate(index, 'focus', focus)} />
       </div>
     )}
@@ -1141,7 +1141,7 @@ export default function PostComposer({
             >
               <PostTypeIcon type={postType} size="sm" />
               <span style={{ color: POST_TYPES[postType]?.color ?? 'inherit' }}>{t(`postTypes.${postType}`, { defaultValue: postType })}</span>
-              {!lockType && <ChevronDown size={11} className="opacity-50 ml-0.5" />}
+              {!lockType && <ChevronDown size={11} className="opacity-50 ms-0.5" />}
             </button>
             </div>{/* end shared border frame */}
 
@@ -1151,7 +1151,7 @@ export default function PostComposer({
             {typeDropdownOpen && !lockType && (
               <div
                 role="listbox"
-                className="absolute top-full left-0 mt-0.5 bg-base-100 border-2 border-base-300 z-[200] min-w-full shadow-lg"
+                className="absolute top-full start-0 mt-0.5 bg-base-100 border-2 border-base-300 z-[200] min-w-full shadow-lg"
               >
                 {Object.keys(POST_TYPES).map((type) => (
                   <button
@@ -1164,7 +1164,7 @@ export default function PostComposer({
                       setTypeDropdownOpen(false)
                       setExpanded(true)
                     }}
-                    className={`w-full flex items-center gap-2.5 px-4 py-2.5 font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors text-left ${type === postType ? 'bg-base-200' : ''}`}
+                    className={`w-full flex items-center gap-2.5 px-4 py-2.5 font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors text-start ${type === postType ? 'bg-base-200' : ''}`}
                   >
                     <PostTypeIcon type={type} size="sm" />
                     <span style={{ color: POST_TYPES[type]?.color }}>{t(`postTypes.${type}`, { defaultValue: type })}</span>
@@ -1244,7 +1244,7 @@ export default function PostComposer({
             {typeMenuOpen && !lockType && (
               <ul
                 role="listbox"
-                className="absolute left-0 top-full mt-1 z-10 w-52 bg-base-100 border-2 border-base-300 shadow-lg"
+                className="absolute start-0 top-full mt-1 z-10 w-52 bg-base-100 border-2 border-base-300 shadow-lg"
               >
                 {POST_TYPE_NAMES.map((type) => (
                   <li key={type}>
@@ -1253,7 +1253,7 @@ export default function PostComposer({
                       role="option"
                       aria-selected={type === postType}
                       onClick={() => { handleTypeChange(type); setTypeMenuOpen(false) }}
-                      className={`w-full flex items-center gap-2 px-3 py-2.5 font-ui text-xs uppercase tracking-widest text-left transition-colors hover:bg-base-200 ${type === postType ? 'bg-base-200' : ''}`}
+                      className={`w-full flex items-center gap-2 px-3 py-2.5 font-ui text-xs uppercase tracking-widest text-start transition-colors hover:bg-base-200 ${type === postType ? 'bg-base-200' : ''}`}
                     >
                       <PostTypeIcon type={type} size="sm" />
                       <span style={{ color: type === postType ? POST_TYPES[type]?.color : undefined }} className={type === postType ? '' : 'text-base-content/70'}>
@@ -1306,7 +1306,7 @@ export default function PostComposer({
                       key={k.key}
                       type="button"
                       onClick={() => k.ref.current?.click()}
-                      className={`flex-1 flex items-center justify-center gap-3 py-8 bg-base-200 hover:bg-base-300 transition-colors font-ui text-sm uppercase tracking-widest text-base-content/60 hover:text-base-content cursor-pointer ${i < mediaKinds.length - 1 ? 'border-r border-base-300' : ''}`}
+                      className={`flex-1 flex items-center justify-center gap-3 py-8 bg-base-200 hover:bg-base-300 transition-colors font-ui text-sm uppercase tracking-widest text-base-content/60 hover:text-base-content cursor-pointer ${i < mediaKinds.length - 1 ? 'border-e border-base-300' : ''}`}
                     >
                       <FontAwesomeIcon icon={k.icon} className="text-lg" />
                       {t(k.label)}
@@ -1327,7 +1327,7 @@ export default function PostComposer({
                   <div className="flex border-t border-base-300">
                     {mediaKinds.map((k, i) => (
                       <button key={k.key} type="button" onClick={() => k.ref.current?.click()}
-                        className={`flex-1 px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-base-content/40 hover:text-base-content hover:bg-base-200 transition-colors text-center ${i < mediaKinds.length - 1 ? 'border-r border-base-300' : ''}`}>
+                        className={`flex-1 px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-base-content/40 hover:text-base-content hover:bg-base-200 transition-colors text-center ${i < mediaKinds.length - 1 ? 'border-e border-base-300' : ''}`}>
                         {t(k.label)}
                       </button>
                     ))}
@@ -1450,7 +1450,7 @@ export default function PostComposer({
                   type="button"
                   onClick={() => { URL.revokeObjectURL(artFeaturedPreview); setArtFeaturedPreview(null); setArtFeaturedFile(null); setArtFeaturedFocus(null); setArtFocusOpen(false) }}
                   aria-label={t('composer.removeFeaturedImage')}
-                  className="absolute top-1.5 right-1.5 flex items-center justify-center w-6 h-6 rounded-full bg-black/65 text-white hover:bg-black/80 transition-colors"
+                  className="absolute top-1.5 end-1.5 flex items-center justify-center w-6 h-6 rounded-full bg-black/65 text-white hover:bg-black/80 transition-colors"
                 >
                   <X size={14} strokeWidth={2.5} />
                 </button>

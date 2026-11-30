@@ -82,7 +82,7 @@ export default function ActiveGroups() {
 
             {/* Most recent post snippet */}
             {group.recentPost && (
-              <div className="flex flex-col gap-0.5 pl-[52px]">
+              <div className="flex flex-col gap-0.5 ps-[52px]">
                 <p className="font-reading text-base text-base-content/75 leading-snug line-clamp-2">
                   {group.recentPost.summary}
                 </p>

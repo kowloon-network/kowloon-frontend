@@ -107,7 +107,7 @@ function CircleCard({ circle, isLoggedIn, client }) {
             <div className="flex items-center gap-2 font-ui text-xs uppercase tracking-widest text-white/60">
               {(circle.actor?.name ?? circle.actor?.displayName) && (
                 <>
-                  <Link
+                  <Link dir="auto"
                     to={`/users/${encodeURIComponent(circle.actorId)}`}
                     className="font-bold hover:text-primary transition-colors"
                   >
@@ -163,7 +163,7 @@ function UserRow({ user }) {
         >
           {displayName}
         </Link>
-        <span className="font-ui text-xs text-white/50 truncate">{user.id}</span>
+        <span dir="auto" className="font-ui text-xs text-white/50 truncate">{user.id}</span>
       </div>
       <Link
         to={`/users/${encodeURIComponent(user.id)}`}
@@ -262,7 +262,7 @@ export default function DiscoverPage() {
       {/* Blurred, darkened hero background (baked server-side), bleeding to the
           content-column edges. Klein-blue fallback when there's no hero. */}
       <div
-        className="absolute -top-6 -bottom-6 left-0 right-0 lg:-left-8 lg:-right-8"
+        className="absolute -top-6 -bottom-6 start-0 end-0 lg:-start-8 lg:-end-8"
         style={{ backgroundColor: KLEIN }}
         aria-hidden="true"
       >
@@ -283,7 +283,7 @@ export default function DiscoverPage() {
           <div className="relative bg-black/50 px-6 py-5">
             <button
               onClick={dismissBanner}
-              className="absolute top-3 right-3 text-white/60 hover:text-white transition-colors"
+              className="absolute top-3 end-3 text-white/60 hover:text-white transition-colors"
               aria-label={t('a11y.dismiss')}
             >
               <X size={16} aria-hidden="true" />
@@ -301,14 +301,14 @@ export default function DiscoverPage() {
 
         {/* Search */}
         <div className="relative">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50 pointer-events-none" aria-hidden="true" />
+          <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-white/50 pointer-events-none" aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('search.peoplePlaceholder')}
             aria-label={t('search.peoplePlaceholder')}
-            className="w-full bg-black/30 border border-white/15 pl-9 pr-4 py-2.5 font-ui text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white/40"
+            className="w-full bg-black/30 border border-white/15 ps-9 pe-4 py-2.5 font-ui text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white/40"
           />
         </div>
 

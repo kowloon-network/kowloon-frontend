@@ -101,17 +101,17 @@ export default function AdminThemesPage() {
           <thead>
             <tr className="border-b-2 border-base-300">
               {['preview', 'name', 'scheme', 'status', ''].map((h) => (
-                <th key={h || 'actions'} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h ? t(`adminContent.col.${h}`) : <span className="sr-only">{t('adminContent.col.actions')}</span>}</th>
+                <th key={h || 'actions'} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-start pb-2 pe-4 last:pe-0">{h ? t(`adminContent.col.${h}`) : <span className="sr-only">{t('adminContent.col.actions')}</span>}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {themes.map((theme) => (
               <tr key={theme.id} className="border-b border-base-300 hover:bg-base-200">
-                <td className="py-3 pr-4">
+                <td className="py-3 pe-4">
                   <ThemeSwatches theme={theme} />
                 </td>
-                <td className="py-3 pr-4">
+                <td className="py-3 pe-4">
                   <div className="flex items-center gap-2">
                     {theme.isBuiltIn ? (
                       <span className="font-ui text-sm font-medium">{theme.name}</span>
@@ -125,17 +125,17 @@ export default function AdminThemesPage() {
                       <span className="font-ui text-[10px] uppercase tracking-widest px-1.5 py-0.5 bg-base-300 text-base-content/50">{t('adminContent.themes.builtIn')}</span>
                     )}
                   </div>
-                  <span className="font-mono text-xs text-base-content/40">{theme.id}</span>
+                  <span dir="auto" className="font-mono text-xs text-base-content/40">{theme.id}</span>
                   {theme.description && (
                     <p className="font-ui text-xs text-base-content/50 mt-0.5 line-clamp-1">{theme.description}</p>
                   )}
                 </td>
-                <td className="py-3 pr-4">
+                <td className="py-3 pe-4">
                   <span className={`font-ui text-xs uppercase tracking-widest px-2 py-0.5 ${SCHEME_BADGE[theme.colorScheme] ?? ''}`}>
                     {theme.colorScheme}
                   </span>
                 </td>
-                <td className="py-3 pr-4">
+                <td className="py-3 pe-4">
                   {defaultId === theme.id ? (
                     <span className="flex items-center gap-1 font-ui text-xs uppercase tracking-widest text-primary">
                       <Star size={11} className="fill-current" aria-hidden="true" /> {t('adminContent.themes.default')}
@@ -151,7 +151,7 @@ export default function AdminThemesPage() {
                     </button>
                   )}
                 </td>
-                <td className="py-3 text-right whitespace-nowrap">
+                <td className="py-3 text-end whitespace-nowrap">
                   {!theme.isBuiltIn && (
                     <div className="flex items-center gap-1 justify-end">
                       <Link

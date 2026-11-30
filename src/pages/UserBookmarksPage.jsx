@@ -102,9 +102,9 @@ function SubfolderNode({ subfolder, isOwner, userId, client, bookmarks, allFolde
           type="button"
           onClick={handleToggle}
           aria-expanded={open}
-          className="flex items-center gap-3 px-6 py-2.5 text-left flex-1 min-w-0"
+          className="flex items-center gap-3 px-6 py-2.5 text-start flex-1 min-w-0"
         >
-          {open ? <ChevronDown size={12} className="shrink-0" /> : <ChevronRight size={12} className="shrink-0" />}
+          {open ? <ChevronDown size={12} className="shrink-0" /> : <ChevronRight size={12} className="shrink-0 rtl:-scale-x-100" />}
           <Folder size={12} className="shrink-0 text-base-content/50" />
           <span dir="auto" className="font-ui text-xs uppercase tracking-widest flex-1 truncate">{subfolder.title}</span>
           {count !== null && (
@@ -115,14 +115,14 @@ function SubfolderNode({ subfolder, isOwner, userId, client, bookmarks, allFolde
           )}
         </button>
         {isOwner && (
-          <div className="pr-2">
+          <div className="pe-2">
             <BookmarkActionMenu node={subfolder} allFolders={allFolders} onMutated={onMutated} />
           </div>
         )}
       </div>
 
       {open && (
-        <div className="pl-4">
+        <div className="ps-4">
           {lazyLoading ? (
             <div className="px-4 py-3"><Spinner /></div>
           ) : children.length > 0 ? (
@@ -183,9 +183,9 @@ function FolderNode({ folder, isOwner, userId, client, bookmarks, subfolders, al
           type="button"
           onClick={handleToggle}
           aria-expanded={open}
-          className="flex items-center gap-3 px-4 py-3 text-left flex-1 min-w-0"
+          className="flex items-center gap-3 px-4 py-3 text-start flex-1 min-w-0"
         >
-          {open ? <ChevronDown size={14} className="shrink-0" /> : <ChevronRight size={14} className="shrink-0" />}
+          {open ? <ChevronDown size={14} className="shrink-0" /> : <ChevronRight size={14} className="shrink-0 rtl:-scale-x-100" />}
           <Folder size={14} className="shrink-0 text-base-content/60" />
           <span dir="auto" className="font-ui text-sm uppercase tracking-widest font-medium flex-1 truncate">{folder.title}</span>
           {childCount !== null && (
@@ -196,7 +196,7 @@ function FolderNode({ folder, isOwner, userId, client, bookmarks, subfolders, al
           )}
         </button>
         {isOwner && (
-          <div className="pr-2">
+          <div className="pe-2">
             <BookmarkActionMenu node={folder} allFolders={allFolders} onMutated={onMutated} />
           </div>
         )}
@@ -294,7 +294,7 @@ export default function UserBookmarksPage() {
           to={`/users/${encodeURIComponent(id)}`}
           className="font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors self-start"
         >
-          <span aria-hidden="true">{'←'}</span> {user?.name ?? id}
+          <span aria-hidden="true" className="inline-block rtl:-scale-x-100">{'←'}</span> {user?.name ?? id}
         </Link>
         <h1 className="font-display text-4xl tracking-wide">
           {t('bookmark.bookmarks')}

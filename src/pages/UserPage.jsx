@@ -36,7 +36,7 @@ function TypeFilter() {
   const { t } = useTranslation()
   return (
     <div className="flex items-center gap-0 border-b border-base-300 pb-3">
-      <button onClick={() => dispatch(clearTypes())} aria-pressed={activeTypes.length === 0} className={`px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 ${activeTypes.length === 0 ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}>
+      <button onClick={() => dispatch(clearTypes())} aria-pressed={activeTypes.length === 0} className={`px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-e border-base-300 ${activeTypes.length === 0 ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}>
         {t('feed.all')}
       </button>
       {POST_TYPES.map((type) => {
@@ -44,7 +44,7 @@ function TypeFilter() {
         return (
           <button key={type} onClick={() => dispatch(toggleType(type))} title={t({ Note: 'feed.notes', Article: 'feed.articles', Media: 'feed.media', Event: 'feed.events', Link: 'feed.links' }[type] ?? type)}
             aria-label={t({ Note: 'feed.notes', Article: 'feed.articles', Media: 'feed.media', Event: 'feed.events', Link: 'feed.links' }[type] ?? type)}
-            aria-pressed={active} className={`flex items-center gap-1.5 px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 last:border-r-0 ${active ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}>
+            aria-pressed={active} className={`flex items-center gap-1.5 px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-e border-base-300 last:border-e-0 ${active ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}>
             <PostTypeIcon type={type} size="sm" />
             <span className="hidden sm:inline">{t({ Note: 'feed.notes', Article: 'feed.articles', Media: 'feed.media', Event: 'feed.events', Link: 'feed.links' }[type] ?? type)}</span>
           </button>
@@ -120,26 +120,26 @@ function ProfileActionsMenu({ user, client }) {
       {open && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute right-0 top-full mt-1 z-30 min-w-[11rem] bg-base-100 border-2 border-primary shadow-lg flex flex-col"
+          className="absolute end-0 top-full mt-1 z-30 min-w-[11rem] bg-base-100 border-2 border-primary shadow-lg flex flex-col"
         >
           <button
             type="button"
             onClick={handleMute}
-            className="text-left px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-base-content hover:bg-base-200 transition-colors"
+            className="text-start px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-base-content hover:bg-base-200 transition-colors"
           >
             {t('common.mute')}
           </button>
           <button
             type="button"
             onClick={handleBlock}
-            className="text-left px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-error hover:bg-base-200 transition-colors"
+            className="text-start px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-error hover:bg-base-200 transition-colors"
           >
             {t('common.block')}
           </button>
           <button
             type="button"
             onClick={() => { setOpen(false); setReportOpen(true) }}
-            className="text-left px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-base-content hover:bg-base-200 transition-colors"
+            className="text-start px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-base-content hover:bg-base-200 transition-colors"
           >
             {t('common.report')}
           </button>
@@ -282,7 +282,7 @@ export default function UserPage() {
           <div className="flex flex-col gap-2 min-w-0 pt-1 flex-1">
             <h1 dir="auto" className="font-display text-4xl leading-none tracking-wide">{user.name}</h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-ui text-xs uppercase tracking-widest text-base-content/65">{user.handle ?? user.id}</span>
+              <span dir="auto" className="font-ui text-xs uppercase tracking-widest text-base-content/65">{user.handle ?? user.id}</span>
               {user.profile?.pronouns && <span className="font-ui text-xs uppercase tracking-widest text-base-content/45">{user.profile.pronouns}</span>}
               {user.profile?.location?.name && (
                 <span className="flex items-center gap-1 font-ui text-xs uppercase tracking-widest text-base-content/45">
@@ -341,7 +341,7 @@ export default function UserPage() {
               to={`/users/${encodeURIComponent(user.id)}/bookmarks`}
               className="font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors"
             >
-              {t('profile.viewAll')} →
+              {t('profile.viewAll')} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span>
             </Link>
           </div>
           <div className="flex flex-col border border-base-300">

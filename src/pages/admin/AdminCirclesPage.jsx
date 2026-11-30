@@ -128,7 +128,7 @@ export default function AdminCirclesPage() {
       <div className="flex gap-0 mb-4">
         {FILTERS.map(([val, label]) => (
           <button key={val} aria-pressed={filter === val} onClick={() => { setFilter(val); setPage(1) }}
-            className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors ${
+            className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-e border-base-300 last:border-e-0 transition-colors ${
               filter === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
             }`}>
             {label}
@@ -145,53 +145,53 @@ export default function AdminCirclesPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b-2 border-base-300">
-                <th className="pb-2 pr-3 w-6">
+                <th className="pb-2 pe-3 w-6">
                   <input type="checkbox" checked={allSelected} ref={(el) => { if (el) el.indeterminate = someSelected }}
                     aria-label={t('adminContent.a11y.selectAll')}
                     onChange={() => allSelected ? clear() : selectAll()} className="cursor-pointer" />
                 </th>
                 {['name', 'creator', 'members', 'created', 'status', ''].map((h) => (
-                  <th key={h || 'actions'} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h ? t(`adminContent.col.${h}`) : <span className="sr-only">{t('adminContent.col.actions')}</span>}</th>
+                  <th key={h || 'actions'} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-start pb-2 pe-4 last:pe-0">{h ? t(`adminContent.col.${h}`) : <span className="sr-only">{t('adminContent.col.actions')}</span>}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {circles.map((c) => (
                 <tr key={c.id} className={`border-b border-base-300 hover:bg-base-200 ${c.deletedAt ? 'opacity-50' : ''} ${isSelected(c.id) ? 'bg-secondary/10' : ''}`}>
-                  <td className="py-3 pr-3">
+                  <td className="py-3 pe-3">
                     <input type="checkbox" checked={isSelected(c.id)} aria-label={t('adminContent.a11y.selectItem', { name: c.name ?? c.id })} onChange={() => toggle(c.id)} className="cursor-pointer" />
                   </td>
-                  <td className="py-3 pr-4">
+                  <td className="py-3 pe-4">
                     {/* Only server-owned items are editable; others link to the public view. */}
-                    <Link to={!c.deletedAt && ownActorId && c.actorId === ownActorId
+                    <Link dir="auto" to={!c.deletedAt && ownActorId && c.actorId === ownActorId
                       ? `/admin/circles/${encodeURIComponent(c.id)}/edit`
                       : `/circles/${encodeURIComponent(c.id)}`}
                       className="font-ui text-sm hover:text-primary transition-colors">
                       {c.name ?? c.id}
                     </Link>
                   </td>
-                  <td className="py-3 pr-4 font-ui text-xs text-base-content/50 max-w-28 truncate">{c.actorId}</td>
-                  <td className="py-3 pr-4 font-ui text-sm">{c.memberCount ?? '—'}</td>
-                  <td className="py-3 pr-4 font-ui text-xs text-base-content/50 whitespace-nowrap">{fmtDate(c.createdAt)}</td>
-                  <td className="py-3 pr-4">
+                  <td dir="auto" className="py-3 pe-4 font-ui text-xs text-base-content/50 max-w-28 truncate">{c.actorId}</td>
+                  <td className="py-3 pe-4 font-ui text-sm">{c.memberCount ?? '—'}</td>
+                  <td className="py-3 pe-4 font-ui text-xs text-base-content/50 whitespace-nowrap">{fmtDate(c.createdAt)}</td>
+                  <td className="py-3 pe-4">
                     <span className={`font-ui text-xs uppercase tracking-widest px-2 py-0.5 ${c.deletedAt ? 'bg-error/15 text-error' : 'bg-success/15 text-success'}`}>
                       {c.deletedAt ? t('adminContent.deleted') : t('adminContent.active')}
                     </span>
                   </td>
-                  <td className="py-3 text-right whitespace-nowrap">
+                  <td className="py-3 text-end whitespace-nowrap">
                     <Link to={`/circles/${encodeURIComponent(c.id)}`}
-                      className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title={t('adminContent.view')} aria-label={t('adminContent.a11y.viewItem', { name: c.name ?? c.id })}>
+                      className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block me-1" title={t('adminContent.view')} aria-label={t('adminContent.a11y.viewItem', { name: c.name ?? c.id })}>
                       <ExternalLink size={13} />
                     </Link>
                     {!c.deletedAt && (
                       <button onClick={() => setDiscoveryItem(c)}
-                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title={t('adminContent.addToDiscovery')} aria-label={t('adminContent.a11y.addItemToDiscovery', { name: c.name ?? c.id })}>
+                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block me-1" title={t('adminContent.addToDiscovery')} aria-label={t('adminContent.a11y.addItemToDiscovery', { name: c.name ?? c.id })}>
                         <Compass size={13} />
                       </button>
                     )}
                     {!c.deletedAt && ownActorId && c.actorId === ownActorId && (
                       <Link to={`/admin/circles/${encodeURIComponent(c.id)}/edit`}
-                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title={t('common.edit')} aria-label={t('adminContent.a11y.editItem', { name: c.name ?? c.id })}>
+                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block me-1" title={t('common.edit')} aria-label={t('adminContent.a11y.editItem', { name: c.name ?? c.id })}>
                         <Pencil size={13} />
                       </Link>
                     )}

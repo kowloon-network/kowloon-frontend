@@ -172,7 +172,7 @@ export default function ReplyModal({ post, open, onClose, onReplied }) {
           </div>
           <div className="flex-1 min-w-0">
             <p dir="auto" className="font-display text-lg leading-tight tracking-wide line-clamp-2">{title}</p>
-            <p className="font-ui text-xs uppercase tracking-widest text-secondary-content/60 mt-0.5 truncate">
+            <p dir="auto" className="font-ui text-xs uppercase tracking-widest text-secondary-content/60 mt-0.5 truncate">
               {author.name ?? author.displayName ?? author.id ?? ''}
             </p>
           </div>
@@ -223,7 +223,7 @@ export default function ReplyModal({ post, open, onClose, onReplied }) {
                   />
 
                   {(children.length > 0 || composerOpen) && (
-                    <div className="ml-6 md:ml-11 pl-4 border-l-2 border-base-300">
+                    <div className="ms-6 md:ms-11 ps-4 border-s-2 border-base-300">
                       {children.map((child) => (
                         <Reply
                           key={child.id}

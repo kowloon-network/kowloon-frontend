@@ -114,7 +114,7 @@ export default function OAuthAuthorizePage() {
         </div>
 
         {status === 'error' && (
-          <div role="alert" className="mb-6 px-4 py-3 border-l-4 border-error bg-error/5">
+          <div role="alert" className="mb-6 px-4 py-3 border-s-4 border-error bg-error/5">
             <p className="font-ui text-xs uppercase tracking-widest text-error">{errorMsg}</p>
           </div>
         )}

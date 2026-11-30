@@ -98,7 +98,7 @@ export default function CircleForm({ initial, onSave, onCancel }) {
             <div className="relative w-24">
               <img src={iconPreview} alt={t('adminContent.iconAlt')} className="w-24 h-24 object-cover" />
               <button type="button" onClick={() => { setIconFile(null); setIconPreview(null) }}
-                className="absolute top-1 right-1 p-1 bg-base-100/90 text-base-content hover:text-error transition-colors" title={t('adminContent.removeIcon')} aria-label={t('adminContent.removeIcon')}>
+                className="absolute top-1 end-1 p-1 bg-base-100/90 text-base-content hover:text-error transition-colors" title={t('adminContent.removeIcon')} aria-label={t('adminContent.removeIcon')}>
                 <X size={12} />
               </button>
             </div>

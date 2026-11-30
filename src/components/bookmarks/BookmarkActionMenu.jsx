@@ -70,13 +70,13 @@ export default function BookmarkActionMenu({ node, allFolders = [], onMutated })
           <div
             onClick={(e) => e.stopPropagation()}
             role="menu"
-            className="absolute right-0 top-full mt-1 z-30 min-w-[10rem] bg-base-100 border-2 border-primary shadow-lg flex flex-col"
+            className="absolute end-0 top-full mt-1 z-30 min-w-[10rem] bg-base-100 border-2 border-primary shadow-lg flex flex-col"
           >
             <button
               type="button"
               onClick={() => { setOpen(false); setMode('edit') }}
               role="menuitem"
-              className="text-left px-4 py-2.5 font-ui text-sm text-base-content hover:bg-base-200 transition-colors"
+              className="text-start px-4 py-2.5 font-ui text-sm text-base-content hover:bg-base-200 transition-colors"
             >
               {t('common.edit')}
             </button>
@@ -84,7 +84,7 @@ export default function BookmarkActionMenu({ node, allFolders = [], onMutated })
               type="button"
               onClick={() => { setOpen(false); setMode('move') }}
               role="menuitem"
-              className="text-left px-4 py-2.5 font-ui text-sm text-base-content hover:bg-base-200 transition-colors"
+              className="text-start px-4 py-2.5 font-ui text-sm text-base-content hover:bg-base-200 transition-colors"
             >
               {t('bookmark.moveToFolder')}
             </button>
@@ -92,7 +92,7 @@ export default function BookmarkActionMenu({ node, allFolders = [], onMutated })
               type="button"
               onClick={handleDelete}
               role="menuitem"
-              className="text-left px-4 py-2.5 font-ui text-sm text-error hover:bg-base-200 transition-colors"
+              className="text-start px-4 py-2.5 font-ui text-sm text-error hover:bg-base-200 transition-colors"
             >
               {t('common.delete')}
             </button>
@@ -294,7 +294,7 @@ function MoveBookmarkModal({ node, allFolders, client, onClose, onMoved }) {
             type="button"
             onClick={() => setSelected(null)}
             aria-pressed={selected === null}
-            className={`flex items-center gap-2 px-6 py-3 text-left hover:bg-base-200 transition-colors border-b border-base-300 ${selected === null ? 'bg-primary/10' : ''}`}
+            className={`flex items-center gap-2 px-6 py-3 text-start hover:bg-base-200 transition-colors border-b border-base-300 ${selected === null ? 'bg-primary/10' : ''}`}
           >
             <FolderOpen size={16} className="text-base-content/55 shrink-0" />
             <span className="font-ui text-sm text-base-content">{t('bookmark.topLevel')}</span>
@@ -308,7 +308,7 @@ function MoveBookmarkModal({ node, allFolders, client, onClose, onMoved }) {
                 type="button"
                 onClick={() => setSelected(f.id)}
                 aria-pressed={selected === f.id}
-                className={`flex items-center gap-2 px-6 py-3 text-left hover:bg-base-200 transition-colors border-b border-base-300 last:border-b-0 ${selected === f.id ? 'bg-primary/10' : ''}`}
+                className={`flex items-center gap-2 px-6 py-3 text-start hover:bg-base-200 transition-colors border-b border-base-300 last:border-b-0 ${selected === f.id ? 'bg-primary/10' : ''}`}
               >
                 <Folder size={16} className="text-primary shrink-0" />
                 <span className="font-ui text-sm text-base-content truncate">{f.title || t('bookmark.untitledFolder')}</span>

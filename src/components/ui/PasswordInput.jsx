@@ -20,7 +20,7 @@ export default function PasswordInput({
         type={visible ? 'text' : 'password'}
         // Reserve room on the right for the toggle button so long values
         // don't slide under the eye.
-        className={`pr-9 ${className}`}
+        className={`pe-9 ${className}`}
       />
       <button
         type="button"
@@ -33,7 +33,7 @@ export default function PasswordInput({
           ? t('auth.hidePassword')
           : t('auth.showPassword')
         }
-        className="absolute right-1 top-1/2 -translate-y-1/2 p-1 text-base-content/40 hover:text-base-content transition-colors"
+        className="absolute end-1 top-1/2 -translate-y-1/2 p-1 text-base-content/40 hover:text-base-content transition-colors"
       >
         {visible ? <EyeOff size={16} /> : <Eye size={16} />}
       </button>

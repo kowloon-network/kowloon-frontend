@@ -134,7 +134,7 @@ export default function PostPage() {
         onClick={() => navigate(-1)}
         className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/65 hover:text-primary transition-colors self-start"
       >
-        <ArrowLeft size={13} aria-hidden="true" /> {t('common.back')}
+        <ArrowLeft size={13} aria-hidden="true" className="rtl:-scale-x-100" /> {t('common.back')}
       </button>
 
       <PostCard post={post} onDeleted={() => navigate(-1)} showFull />
@@ -164,7 +164,7 @@ export default function PostPage() {
                   />
 
                   {(children.length > 0 || composerOpen) && (
-                    <div className="ml-6 md:ml-11 pl-4 border-l-2 border-base-300">
+                    <div className="ms-6 md:ms-11 ps-4 border-s-2 border-base-300">
                       {children.map((child) => (
                         <Reply
                           key={child.id}

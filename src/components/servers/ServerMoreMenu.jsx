@@ -150,7 +150,7 @@ export default function ServerMoreMenu({ domain, client, authUser }) {
             type="button"
             role="menuitem"
             onClick={toggleBlock}
-            className={`w-full flex items-center gap-2 px-4 py-2.5 text-left font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors ${
+            className={`w-full flex items-center gap-2 px-4 py-2.5 text-start font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors ${
               state.blocked ? 'text-base-content' : 'text-error'
             }`}
           >
@@ -161,7 +161,7 @@ export default function ServerMoreMenu({ domain, client, authUser }) {
             type="button"
             role="menuitem"
             onClick={toggleMute}
-            className="w-full flex items-center gap-2 px-4 py-2.5 text-left font-ui text-xs uppercase tracking-widest text-base-content hover:bg-base-200 transition-colors"
+            className="w-full flex items-center gap-2 px-4 py-2.5 text-start font-ui text-xs uppercase tracking-widest text-base-content hover:bg-base-200 transition-colors"
           >
             <BellOff size={13} aria-hidden="true" />
             {state.muted ? t('server.unmuteServer') : t('server.muteServer')}

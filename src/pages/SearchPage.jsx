@@ -105,7 +105,7 @@ function AddToCircleModal({ user, authUser, client, onClose }) {
               onClick={() => handleAdd(circle)}
               disabled={!!adding}
               aria-busy={adding === circle.id}
-              className="flex items-center gap-3 px-6 py-3 text-left hover:bg-base-200 transition-colors border-b border-base-300 last:border-b-0 disabled:opacity-50"
+              className="flex items-center gap-3 px-6 py-3 text-start hover:bg-base-200 transition-colors border-b border-base-300 last:border-b-0 disabled:opacity-50"
             >
               {adding === circle.id
                 ? <Loader size={14} className="animate-spin shrink-0 text-base-content/40" aria-hidden="true" />
@@ -155,7 +155,7 @@ function UserResult({ user, authUser, client }) {
         <UserAvatar user={user} size="md" />
         <div className="flex flex-col gap-0.5 min-w-0">
           <span dir="auto" className="font-ui text-sm font-bold text-base-content">{user.displayName}</span>
-          <span className="font-ui text-xs uppercase tracking-widest text-base-content/50">{user.id}</span>
+          <span dir="auto" className="font-ui text-xs uppercase tracking-widest text-base-content/50">{user.id}</span>
           {user.profile?.description && (
             <p className="font-reading text-sm text-base-content/70 leading-snug mt-0.5 line-clamp-2">
               {user.profile.description}
@@ -164,7 +164,7 @@ function UserResult({ user, authUser, client }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 pl-[52px]">
+      <div className="flex items-center gap-2 ps-[52px]">
         {authUser && (
           <button
             onClick={() => setCircleModalOpen(true)}
@@ -370,7 +370,7 @@ function GoToResultCard({ item }) {
           </span>
         )}
       </div>
-      <ArrowRight size={16} className="text-base-content/30 shrink-0" aria-hidden="true" />
+      <ArrowRight size={16} className="text-base-content/30 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
     </Link>
   )
 }
@@ -382,7 +382,7 @@ function SectionHeader({ title, count, onSeeAll }) {
       <h2 className="font-display text-2xl tracking-wide">
         {title}
         {count > 0 && (
-          <span className="ml-2 font-ui text-sm text-base-content/40 normal-case tracking-normal">{count}</span>
+          <span className="ms-2 font-ui text-sm text-base-content/40 normal-case tracking-normal">{count}</span>
         )}
       </h2>
       {onSeeAll && (
@@ -614,7 +614,7 @@ export default function SearchPage() {
         <div className="relative">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40"
+            className="absolute start-3 top-1/2 -translate-y-1/2 text-base-content/40"
             aria-hidden="true"
           />
           <input
@@ -628,14 +628,14 @@ export default function SearchPage() {
             autoCapitalize="none"
             spellCheck="false"
             aria-label={t('common.search')}
-            className="w-full pl-9 pr-9 py-2.5 bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-ui text-sm text-base-content placeholder:text-base-content/30 transition-colors"
+            className="w-full ps-9 pe-9 py-2.5 bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-ui text-sm text-base-content placeholder:text-base-content/30 transition-colors"
           />
           {inputValue && (
             <button
               type="button"
               onClick={() => { setInputValue(''); setQuery('') }}
               aria-label={t('a11y.clearSearch')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors"
+              className="absolute end-3 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors"
             >
               <X size={14} aria-hidden="true" />
             </button>
@@ -648,7 +648,7 @@ export default function SearchPage() {
               key={st}
               onClick={() => setType(st)}
               aria-pressed={type === st}
-              className={`px-4 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 last:border-r-0 ${
+              className={`px-4 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-e border-base-300 last:border-e-0 ${
                 type === st
                   ? 'bg-secondary text-secondary-content'
                   : 'bg-base-200 text-base-content/60 hover:bg-base-300'

@@ -34,7 +34,7 @@ export function AdminFormShell({ backTo, backLabel, title, children }) {
         to={backTo}
         className="inline-flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors mb-3"
       >
-        <ArrowLeft size={13} aria-hidden="true" /> {backLabel}
+        <ArrowLeft size={13} aria-hidden="true" className="rtl:-scale-x-100" /> {backLabel}
       </Link>
       <h1 className="font-display text-4xl sm:text-5xl tracking-wide border-b-2 border-base-300 pb-4 mb-6">{title}</h1>
       {children}

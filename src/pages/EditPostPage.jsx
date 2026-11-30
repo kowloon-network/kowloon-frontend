@@ -91,10 +91,10 @@ function ReplyReactScope({ audience, canReply, canReact, onChangeReply, onChange
         aria-expanded={open}
         className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content transition-colors"
       >
-        {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+        {open ? <ChevronDown size={13} /> : <ChevronRight size={13} className="rtl:-scale-x-100" />}
         {t('composer.advanced')}
         {customized && (
-          <span className="text-primary ml-1">{t('composer.customized')}</span>
+          <span className="text-primary ms-1">{t('composer.customized')}</span>
         )}
       </button>
       {open && (
@@ -147,7 +147,7 @@ function TagsInput({ tags, onChange }) {
             type="button"
             onClick={() => onChange(tags.filter((t) => t !== tag))}
             aria-label={t('composer.removeTag', { tag })}
-            className="text-base-content/40 hover:text-error transition-colors leading-none ml-0.5"
+            className="text-base-content/40 hover:text-error transition-colors leading-none ms-0.5"
           >
             &times;
           </button>
@@ -511,11 +511,11 @@ export default function EditPostPage() {
             aria-label={t('common.back')}
             className="flex items-center gap-1.5 px-3 py-3 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content transition-colors"
           >
-            <ArrowLeft size={13} aria-hidden="true" />
+            <ArrowLeft size={13} aria-hidden="true" className="rtl:-scale-x-100" />
           </Link>
           <PostTypeSelector value={postType} onChange={setPostType} />
         </div>
-        <span className="font-ui text-xs uppercase tracking-widest text-base-content/40 pr-3">
+        <span className="font-ui text-xs uppercase tracking-widest text-base-content/40 pe-3">
           {t('composer.editing')}
         </span>
       </div>
@@ -571,7 +571,7 @@ export default function EditPostPage() {
                     <HeaderImage uri={featuredImage.previewUrl} info={{ focus: featuredImage.focus }} />
                   </button>
                 )}
-                <div className="absolute top-2 right-2 flex items-center gap-2">
+                <div className="absolute top-2 end-2 flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => artImageInputRef.current?.click()}

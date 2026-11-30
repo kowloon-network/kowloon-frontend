@@ -15,9 +15,9 @@ import { dismissToast } from '../../app/toastSlice'
 import router from '../../app/router'
 
 const KIND_META = {
-  success: { Icon: CheckCircle2, bar: 'border-l-success',  iconClass: 'text-success', role: 'status', aria: 'polite' },
-  info:    { Icon: Info,         bar: 'border-l-primary',  iconClass: 'text-primary', role: 'status', aria: 'polite' },
-  error:   { Icon: AlertCircle,  bar: 'border-l-error',    iconClass: 'text-error',   role: 'alert',  aria: 'assertive' },
+  success: { Icon: CheckCircle2, bar: 'border-s-success',  iconClass: 'text-success', role: 'status', aria: 'polite' },
+  info:    { Icon: Info,         bar: 'border-s-primary',  iconClass: 'text-primary', role: 'status', aria: 'polite' },
+  error:   { Icon: AlertCircle,  bar: 'border-s-error',    iconClass: 'text-error',   role: 'alert',  aria: 'assertive' },
 }
 
 // Brief grace period before a freshly-mounted toast accepts pointer events.
@@ -76,7 +76,7 @@ function Toast({ toast }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 16, transition: { duration: 0.2 } }}
       transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
-      className={`${armed ? 'pointer-events-auto' : 'pointer-events-none'} w-full lg:w-80 bg-base-100 border-2 border-base-300 border-l-4 ${meta.bar} flex items-start gap-3 px-4 py-3`}
+      className={`${armed ? 'pointer-events-auto' : 'pointer-events-none'} w-full lg:w-80 bg-base-100 border-2 border-base-300 border-s-4 ${meta.bar} flex items-start gap-3 px-4 py-3`}
     >
       <Icon size={18} className={`mt-0.5 shrink-0 ${meta.iconClass}`} aria-hidden="true" />
       <div className="flex-1 min-w-0">
@@ -105,7 +105,7 @@ export default function ToastStack() {
 
   return createPortal(
     <div
-      className="fixed z-[300] pointer-events-none flex flex-col gap-2 top-2 inset-x-2 items-stretch lg:top-4 lg:right-4 lg:left-auto lg:inset-x-auto lg:items-end lg:max-w-sm"
+      className="fixed z-[300] pointer-events-none flex flex-col gap-2 top-2 inset-x-2 items-stretch lg:top-4 lg:end-4 lg:start-auto lg:inset-x-auto lg:items-end lg:max-w-sm"
       aria-live="polite"
     >
       <AnimatePresence initial={false}>

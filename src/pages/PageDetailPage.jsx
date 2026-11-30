@@ -85,7 +85,7 @@ export default function PageDetailPage() {
         to="/pages"
         className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/65 hover:text-primary transition-colors self-start"
       >
-        <ArrowLeft size={13} />
+        <ArrowLeft size={13} className="rtl:-scale-x-100" />
         {t('pages.allPages')}
       </Link>
 

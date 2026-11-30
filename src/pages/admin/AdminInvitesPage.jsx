@@ -144,7 +144,7 @@ export default function AdminInvitesPage() {
       <div className="flex gap-0 mb-6">
         {FILTERS.map(([val, label]) => (
           <button key={val} onClick={() => setFilter(val)} aria-pressed={filter === val}
-            className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors ${
+            className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-e border-base-300 last:border-e-0 transition-colors ${
               filter === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
             }`}>
             {label}
@@ -160,9 +160,9 @@ export default function AdminInvitesPage() {
                 t('admin.invites.colType'), t('admin.invites.colCode'), t('admin.invites.colRecipient'),
                 t('admin.invites.colRedeemed'), t('admin.invites.colExpires'), t('admin.invites.colStatus'),
               ].map((h) => (
-                <th key={h} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h}</th>
+                <th key={h} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-start pb-2 pe-4 last:pe-0">{h}</th>
               ))}
-              <th className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">
+              <th className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-start pb-2 pe-4 last:pe-0">
                 <span className="sr-only">{t('admin.invites.colActions')}</span>
               </th>
             </tr>
@@ -170,32 +170,32 @@ export default function AdminInvitesPage() {
           <tbody>
             {invites.map((inv) => (
               <tr key={inv.id} className={`border-b border-base-300 hover:bg-base-200 ${!inv.active ? 'opacity-50' : ''}`}>
-                <td className="py-3 pr-4">
+                <td className="py-3 pe-4">
                   <span className="font-ui text-xs uppercase tracking-widest px-2 py-0.5 bg-base-200">{typeShort(inv.type)}</span>
                 </td>
-                <td className="py-3 pr-4">
+                <td className="py-3 pe-4">
                   <span className="font-mono text-xs">{inv.code}</span>
                   <CopyButton text={inv.url ?? inv.code} label={t('admin.invites.copyLinkFor', { code: inv.code })} />
                 </td>
-                <td className="py-3 pr-4 font-ui text-xs text-base-content/60 max-w-36 truncate">
+                <td className="py-3 pe-4 font-ui text-xs text-base-content/60 max-w-36 truncate">
                   {inv.email ?? inv.note ?? '—'}
                 </td>
-                <td className="py-3 pr-4 font-ui text-xs text-base-content/60">
+                <td className="py-3 pe-4 font-ui text-xs text-base-content/60">
                   {inv.type === 'open'
                     ? `${inv.redemptionCount ?? 0}${inv.maxRedemptions ? ` / ${inv.maxRedemptions}` : ''}`
                     : inv.usedAt ? fmtDate(inv.usedAt) : t('admin.invites.notRedeemedShort')
                   }
                 </td>
-                <td className="py-3 pr-4 font-ui text-xs text-base-content/50 whitespace-nowrap">{fmtDate(inv.expiresAt)}</td>
-                <td className="py-3 pr-4">
+                <td className="py-3 pe-4 font-ui text-xs text-base-content/50 whitespace-nowrap">{fmtDate(inv.expiresAt)}</td>
+                <td className="py-3 pe-4">
                   <span className={`font-ui text-xs uppercase tracking-widest px-2 py-0.5 ${inv.active ? 'bg-success/15 text-success' : 'bg-base-300 text-base-content/50'}`}>
                     {inv.active ? t('admin.active') : t('admin.inactive')}
                   </span>
                 </td>
-                <td className="py-3 text-right whitespace-nowrap">
+                <td className="py-3 text-end whitespace-nowrap">
                   {inv.qrCode && (
                     <button onClick={() => setQrInvite(inv)}
-                      className="p-1 text-base-content/30 hover:text-base-content transition-colors mr-1" title={t('admin.invites.showQr')} aria-label={t('admin.invites.showQr')}>
+                      className="p-1 text-base-content/30 hover:text-base-content transition-colors me-1" title={t('admin.invites.showQr')} aria-label={t('admin.invites.showQr')}>
                       <QrCode size={14} aria-hidden="true" />
                     </button>
                   )}

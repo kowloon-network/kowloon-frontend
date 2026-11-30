@@ -165,7 +165,7 @@ function SectionHeader({ section, onSave, onToggleActive, onAddServer, pending }
             <div className="flex gap-0 self-start">
               {['public', 'server'].map((v) => (
                 <button key={v} type="button" onClick={() => setTo(v)} aria-pressed={to === v}
-                  className={`px-3 py-1.5 font-ui text-[10px] uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors ${
+                  className={`px-3 py-1.5 font-ui text-[10px] uppercase tracking-widest border-e border-base-300 last:border-e-0 transition-colors ${
                     to === v ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
                   }`}>
                   {v === 'public' ? t('admin.public') : t('admin.discovery.serverOnly')}
@@ -296,7 +296,7 @@ function ItemRow({ item, isFirst, isLast, onMove, onToggleActive, onSaveNote, on
             <button onClick={saveNote} aria-label={t('common.save')} className="text-primary hover:text-primary/80 transition-colors"><Check size={13} aria-hidden="true" /></button>
           </div>
         ) : (
-          <button onClick={() => { setNote(item.note ?? ''); setEditingNote(true) }} className="block mt-0.5 text-left">
+          <button onClick={() => { setNote(item.note ?? ''); setEditingNote(true) }} className="block mt-0.5 text-start">
             <span className={`font-reading text-xs italic ${item.note ? 'text-base-content/50' : 'text-base-content/30'}`}>
               {item.note || t('admin.discovery.addCommentary')}
             </span>

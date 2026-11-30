@@ -193,6 +193,9 @@ export default function MediaLightbox({ items, index, onClose, onNavigate, edgeP
       role="dialog"
       aria-modal="true"
       aria-label={t('post.a11y.mediaViewer')}
+      // Swipes and the prev/next panes are laid out left-to-right; keep them
+      // that way in a mirrored (RTL) page so gestures don't invert.
+      dir="ltr"
       onClick={onClose}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
@@ -205,7 +208,7 @@ export default function MediaLightbox({ items, index, onClose, onNavigate, edgeP
         type="button"
         onClick={(e) => { e.stopPropagation(); onClose() }}
         aria-label={t('common.close')}
-        className="absolute top-4 right-4 z-10 text-white/80 hover:text-white p-2"
+        className="absolute top-4 end-4 z-10 text-white/80 hover:text-white p-2"
       >
         <X size={28} />
       </button>
@@ -216,7 +219,7 @@ export default function MediaLightbox({ items, index, onClose, onNavigate, edgeP
             type="button"
             onClick={(e) => { e.stopPropagation(); onNavigate(-1) }}
             aria-label={t('pagination.prev')}
-            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 p-2 text-white bg-black/50 hover:bg-black/80 transition-colors hidden pointer-fine:block"
+            className="absolute start-2 sm:start-4 top-1/2 -translate-y-1/2 z-10 p-2 text-white bg-black/50 hover:bg-black/80 transition-colors hidden pointer-fine:block"
           >
             <ChevronLeft size={36} />
           </button>
@@ -224,7 +227,7 @@ export default function MediaLightbox({ items, index, onClose, onNavigate, edgeP
             type="button"
             onClick={(e) => { e.stopPropagation(); onNavigate(1) }}
             aria-label={t('pagination.next')}
-            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 p-2 text-white bg-black/50 hover:bg-black/80 transition-colors hidden pointer-fine:block"
+            className="absolute end-2 sm:end-4 top-1/2 -translate-y-1/2 z-10 p-2 text-white bg-black/50 hover:bg-black/80 transition-colors hidden pointer-fine:block"
           >
             <ChevronRight size={36} />
           </button>
@@ -305,12 +308,12 @@ export default function MediaLightbox({ items, index, onClose, onNavigate, edgeP
       {edgePeek && canSlide && !zoomed && (
         <>
           {prevItem?.mediaType?.startsWith('image/') && (
-            <div className={`absolute inset-y-0 left-0 ${EDGE_PEEK_WIDTH} overflow-hidden pointer-events-none`}>
+            <div className={`absolute inset-y-0 start-0 ${EDGE_PEEK_WIDTH} overflow-hidden pointer-events-none`}>
               <img
                 src={prevItem.url}
                 alt=""
                 draggable={false}
-                className="absolute inset-y-0 left-0 h-full w-screen object-cover object-left"
+                className="absolute inset-y-0 start-0 h-full w-screen object-cover object-left"
                 style={{
                   filter: `brightness(${EDGE_PEEK_DIM})`,
                   transform: `translateX(${dragX}px)`,
@@ -320,12 +323,12 @@ export default function MediaLightbox({ items, index, onClose, onNavigate, edgeP
             </div>
           )}
           {nextItem?.mediaType?.startsWith('image/') && (
-            <div className={`absolute inset-y-0 right-0 ${EDGE_PEEK_WIDTH} overflow-hidden pointer-events-none`}>
+            <div className={`absolute inset-y-0 end-0 ${EDGE_PEEK_WIDTH} overflow-hidden pointer-events-none`}>
               <img
                 src={nextItem.url}
                 alt=""
                 draggable={false}
-                className="absolute inset-y-0 right-0 h-full w-screen object-cover object-right"
+                className="absolute inset-y-0 end-0 h-full w-screen object-cover object-right"
                 style={{
                   filter: `brightness(${EDGE_PEEK_DIM})`,
                   transform: `translateX(${dragX}px)`,

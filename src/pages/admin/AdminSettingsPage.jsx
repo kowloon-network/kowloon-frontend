@@ -97,7 +97,7 @@ function PasswordInput({ value, onChange, disabled, placeholder }) {
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
-        className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 pr-10 font-ui text-sm outline-none w-full disabled:opacity-50"
+        className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 pe-10 font-ui text-sm outline-none w-full disabled:opacity-50"
       />
       <button
         type="button"
@@ -105,7 +105,7 @@ function PasswordInput({ value, onChange, disabled, placeholder }) {
         tabIndex={-1}
         aria-label={show ? t('admin.settings.hidePassword') : t('admin.settings.showPassword')}
         aria-pressed={show}
-        className="absolute right-2 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors"
+        className="absolute end-2 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors"
       >
         {show ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
       </button>
@@ -126,7 +126,7 @@ function Toggle({ checked, onChange, disabled, label }) {
         onClick={() => !disabled && onChange(!checked)}
         className={`relative w-10 h-5 transition-colors shrink-0 ${checked ? 'bg-primary' : 'bg-base-300'} ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
       >
-        <div className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
+        <div className={`absolute top-0.5 start-0.5 w-4 h-4 bg-white transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
       </button>
       <span className={`font-ui text-sm ${checked ? 'text-base-content' : 'text-base-content/50'}`}>
         {label ?? (checked ? t('admin.settings.enabled') : t('admin.settings.disabled'))}
@@ -292,7 +292,7 @@ function ImageUploadField({ label, description, value, onUploaded, client }) {
         <div className="relative w-fit mb-1">
           <img src={sizedUrl(value, 400)} alt="" className="max-h-28 max-w-xs object-contain border border-base-300" />
           <button type="button" onClick={() => onUploaded('')} aria-label={t('admin.settings.removeImage')}
-            className="absolute top-1 right-1 bg-base-100 border border-base-300 p-0.5 text-base-content/50 hover:text-error transition-colors">
+            className="absolute top-1 end-1 bg-base-100 border border-base-300 p-0.5 text-base-content/50 hover:text-error transition-colors">
             <X size={12} aria-hidden="true" />
           </button>
         </div>
@@ -397,7 +397,7 @@ function CircleMemberPicker({ role, client }) {
               }
               <div className="flex-1 min-w-0">
                 {m.name && <p className="font-ui text-sm truncate">{m.name}</p>}
-                <p className="font-mono text-xs text-base-content/50 truncate">{m.id}</p>
+                <p dir="auto" className="font-mono text-xs text-base-content/50 truncate">{m.id}</p>
               </div>
               <button type="button" onClick={() => handleRemove(m.id)} disabled={pending.has(m.id)}
                 aria-label={t('admin.removeName', { name: m.name || m.id })}
@@ -433,14 +433,14 @@ function CircleMemberPicker({ role, client }) {
             return (
               <li key={user.id} className="flex items-center gap-3 border-b border-base-300 last:border-b-0 bg-base-100 hover:bg-base-200 transition-colors">
                 <button type="button" onClick={() => handleAdd(user)} disabled={already}
-                  className="flex items-center gap-3 px-3 py-2 flex-1 min-w-0 text-left disabled:opacity-40">
+                  className="flex items-center gap-3 px-3 py-2 flex-1 min-w-0 text-start disabled:opacity-40">
                   {user.icon
                     ? <img src={user.icon} alt="" className="w-7 h-7 object-cover shrink-0" />
                     : <div className="w-7 h-7 bg-base-300 shrink-0" />
                   }
                   <div className="flex-1 min-w-0">
                     <p className="font-ui text-sm truncate">{user.name}</p>
-                    <p className="font-mono text-xs text-base-content/50 truncate">{user.id}</p>
+                    <p dir="auto" className="font-mono text-xs text-base-content/50 truncate">{user.id}</p>
                   </div>
                   {!already && (
                     <span className="shrink-0 font-ui text-xs uppercase tracking-widest text-primary">{t('common.add')}</span>
@@ -507,7 +507,7 @@ function RulesEditor({ setting, client, onSaved }) {
       <ul className="flex flex-col gap-2">
         {rules.map((rule, i) => (
           <li key={rule.id} className="flex items-start gap-2 border border-base-300 bg-base-100 p-2">
-            <span className="font-ui text-xs text-base-content/40 mt-2 w-5 text-right tabular-nums shrink-0">{i + 1}</span>
+            <span className="font-ui text-xs text-base-content/40 mt-2 w-5 text-end tabular-nums shrink-0">{i + 1}</span>
             <textarea value={rule.text} onChange={(e) => update(i, e.target.value)}
               placeholder={t('admin.settings.markdownSupported')} rows={2} disabled={saving}
               aria-label={t('admin.settings.ruleN', { n: i + 1 })}
@@ -999,7 +999,7 @@ function FlagOptionsEditor({ setting, client, onSaved }) {
             {/* Slug + Label row */}
             <div className="flex items-center gap-2 flex-wrap">
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="font-ui text-xs uppercase tracking-widest text-base-content/40 w-10 text-right">{i + 1}</span>
+                <span className="font-ui text-xs uppercase tracking-widest text-base-content/40 w-10 text-end">{i + 1}</span>
                 <input
                   type="text"
                   value={item.slug}

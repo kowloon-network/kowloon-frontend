@@ -173,7 +173,7 @@ export default function FeedViewSelector({
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full mt-1 z-30 w-64 bg-base-100 border-2 border-base-300 shadow-lg flex flex-col max-h-[70vh]">
+        <div className="absolute start-0 top-full mt-1 z-30 w-64 bg-base-100 border-2 border-base-300 shadow-lg flex flex-col max-h-[70vh]">
           {showSearch && (
             <div className="flex items-center gap-2 px-3 py-2 border-b border-base-200 shrink-0">
               <Search size={12} className="text-base-content/40 shrink-0" />
@@ -256,7 +256,7 @@ export default function FeedViewSelector({
               <button
                 type="button"
                 onClick={() => { setOpen(false); onCreateCircle ? onCreateCircle() : navigate('/circles/new') }}
-                className="w-full text-left px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-primary hover:bg-base-200 transition-colors"
+                className="w-full text-start px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-primary hover:bg-base-200 transition-colors"
               >
                 {t('circle.new', { defaultValue: 'New circle…' })}
               </button>
@@ -286,7 +286,7 @@ function Row({ icon, label, summary, selected, onClick, pinned, onTogglePin }) {
         type="button"
         onClick={onClick}
         aria-current={selected ? 'true' : undefined}
-        className="flex items-center gap-3 min-w-0 flex-1 px-4 py-2.5 text-left"
+        className="flex items-center gap-3 min-w-0 flex-1 px-4 py-2.5 text-start"
       >
         {icon}
         <span className="flex flex-col min-w-0 flex-1">
@@ -306,7 +306,7 @@ function Row({ icon, label, summary, selected, onClick, pinned, onTogglePin }) {
           onClick={(e) => { e.stopPropagation(); onTogglePin() }}
           aria-label={pinned ? t('feed.unpin') : t('feed.pinToTop')}
           title={pinned ? t('feed.unpin') : t('feed.pinToTop')}
-          className={`shrink-0 p-2 mr-1 transition-colors ${
+          className={`shrink-0 p-2 me-1 transition-colors ${
             pinned
               ? (selected ? 'text-secondary-content' : 'text-primary')
               : (selected ? 'text-secondary-content/40 hover:text-secondary-content' : 'text-base-content/25 hover:text-base-content/60')

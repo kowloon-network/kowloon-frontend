@@ -174,7 +174,7 @@ export default function FeedDiscoverRow({ refreshKey = 0 }) {
       <div className="flex items-center justify-between mb-2">
         <h2 className="font-display text-lg tracking-wide leading-none">{t('nav.discover')}</h2>
         <Link to="/discover" className="flex items-center gap-0.5 font-ui text-[10px] uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors">
-          {t('discovery.seeAll')} <ChevronRight size={12} aria-hidden="true" />
+          {t('discovery.seeAll')} <ChevronRight size={12} aria-hidden="true" className="rtl:-scale-x-100" />
         </Link>
       </div>
       <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">

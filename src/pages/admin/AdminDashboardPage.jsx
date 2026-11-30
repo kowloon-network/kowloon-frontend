@@ -88,7 +88,7 @@ function HealthRow({ label, value }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-2 border-b border-base-300 min-w-0">
       <dt className="font-ui text-xs uppercase tracking-widest text-base-content/50 shrink-0">{label}</dt>
-      <dd className="font-ui text-sm tabular-nums text-right truncate">{value ?? '--'}</dd>
+      <dd className="font-ui text-sm tabular-nums text-end truncate">{value ?? '--'}</dd>
     </div>
   )
 }
@@ -167,7 +167,7 @@ export default function AdminDashboardPage() {
             className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-primary hover:translate-x-0.5 transition-transform"
           >
             {openTotal > REPORTS_SHOWN && <span>{t('admin.dash.openCount', { count: openTotal })}</span>}
-            <ArrowRight size={20} aria-hidden="true" />
+            <ArrowRight size={20} aria-hidden="true" className="rtl:-scale-x-100" />
           </Link>
         }
       >
@@ -205,7 +205,7 @@ export default function AdminDashboardPage() {
                     <span className="block font-ui text-sm font-medium">{t(label)}</span>
                     <span className="block font-ui text-xs text-base-content/50 truncate">{t(desc)}</span>
                   </span>
-                  <ChevronRight size={16} aria-hidden="true" className="text-base-content/30 group-hover:text-primary" />
+                  <ChevronRight size={16} aria-hidden="true" className="text-base-content/30 group-hover:text-primary rtl:-scale-x-100" />
                 </Link>
               ))}
             </div>
@@ -225,7 +225,7 @@ export default function AdminDashboardPage() {
               })}
             </span>
           </span>
-          <ChevronRight size={18} aria-hidden="true" className="text-base-content/40 transition-transform group-open:rotate-90" />
+          <ChevronRight size={18} aria-hidden="true" className="text-base-content/40 transition-transform group-open:rotate-90 rtl:-scale-x-100" />
         </summary>
         <div className="px-4 pb-4 grid sm:grid-cols-2 gap-x-8">
           <dl>

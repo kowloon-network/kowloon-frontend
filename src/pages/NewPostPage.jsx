@@ -48,10 +48,10 @@ function ReplyReactScope({ audience, canReply, canReact, onChangeReply, onChange
         aria-expanded={open}
         className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content transition-colors"
       >
-        {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+        {open ? <ChevronDown size={13} /> : <ChevronRight size={13} className="rtl:-scale-x-100" />}
         {t('composer.advanced')}
         {customized && (
-          <span className="text-primary ml-1">{t('composer.customized')}</span>
+          <span className="text-primary ms-1">{t('composer.customized')}</span>
         )}
       </button>
       {open && (
@@ -121,7 +121,7 @@ function TagsInput({ tags, onChange }) {
             type="button"
             onClick={() => onChange(tags.filter((t) => t !== tag))}
             aria-label={t('composer.removeTag', { tag })}
-            className="text-base-content/40 hover:text-error transition-colors leading-none ml-0.5"
+            className="text-base-content/40 hover:text-error transition-colors leading-none ms-0.5"
           >
             &times;
           </button>
@@ -173,7 +173,7 @@ function SortableMediaRow({ att, index, onUpdate, onRemove, isFeatured, onSetFea
           className="bg-transparent font-reading text-xs text-base-content/70 placeholder:text-base-content/30 outline-none" />
         {uploadError && <span className="font-ui text-xs uppercase tracking-widest text-error">{uploadError}</span>}
       </div>
-      <div className="flex flex-col items-end gap-1 shrink-0 text-right">
+      <div className="flex flex-col items-end gap-1 shrink-0 text-end">
         <button type="button" onClick={() => onRemove(index)}
           className="font-ui text-xs uppercase tracking-widest text-base-content/30 hover:text-error transition-colors">
           {t('composer.attachmentRemove')}
@@ -546,7 +546,7 @@ export default function NewPostPage() {
                 large
               />
               {fetchingMeta && (
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 font-ui text-xs uppercase tracking-widest text-base-content/40">
+                <span className="absolute end-4 top-1/2 -translate-y-1/2 font-ui text-xs uppercase tracking-widest text-base-content/40">
                   {t('common.loading')}
                 </span>
               )}
@@ -571,7 +571,7 @@ export default function NewPostPage() {
                   type="button"
                   onClick={() => { URL.revokeObjectURL(artFeaturedPreview); setArtFeaturedPreview(null); setArtFeaturedFile(null) }}
                   aria-label={t('composer.removeFeaturedImage')}
-                  className="absolute top-2 right-2 px-2 py-1 bg-black/50 text-white font-ui text-xs uppercase tracking-widest hover:bg-black/70 transition-colors"
+                  className="absolute top-2 end-2 px-2 py-1 bg-black/50 text-white font-ui text-xs uppercase tracking-widest hover:bg-black/70 transition-colors"
                 ><span aria-hidden="true">✕</span></button>
               </div>
             ) : (

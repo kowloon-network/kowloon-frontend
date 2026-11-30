@@ -288,7 +288,7 @@ export default function GroupsPage() {
             <button
               onClick={() => handleSort('popular')}
               aria-pressed={sort === 'popular'}
-              className={`px-4 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-l border-base-300 ${
+              className={`px-4 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-s border-base-300 ${
                 sort === 'popular'
                   ? 'bg-secondary text-secondary-content'
                   : 'text-base-content/60 hover:text-base-content hover:bg-base-200'

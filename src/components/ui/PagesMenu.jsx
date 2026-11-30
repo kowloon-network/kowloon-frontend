@@ -38,7 +38,7 @@ export default function PagesMenu() {
         <img src="/page.svg" alt="" aria-hidden="true" className="w-11 h-11 shrink-0 opacity-50" />
         <h3 className="font-display text-3xl tracking-wide text-base-content leading-none">{t('sidebar.pages')}</h3>
       </div>
-      <nav className="pl-[52px]">
+      <nav className="ps-[52px]">
         <ul className="flex flex-col gap-0">
           {pages.map((page) => (
             <li key={page.id}>
@@ -48,17 +48,17 @@ export default function PagesMenu() {
               >
                 {page.title ?? page.name}
                 {page.children?.length > 0 && (
-                  <ChevronRight className="w-3 h-3 text-base-content/55 group-hover:text-primary transition-colors" />
+                  <ChevronRight className="w-3 h-3 text-base-content/55 group-hover:text-primary transition-colors rtl:-scale-x-100" />
                 )}
               </Link>
 
               {page.children?.length > 0 && (
-                <ul className="flex flex-col gap-0 border-l-2 border-base-300 ml-2 mb-1">
+                <ul className="flex flex-col gap-0 border-s-2 border-base-300 ms-2 mb-1">
                   {page.children.map((child) => (
                     <li key={child.id}>
                       <Link
                         to={`/pages/${encodeURIComponent(child.slug ?? child.id)}`}
-                        className="block pl-3 py-1 font-ui text-sm uppercase tracking-widest text-base-content/70 hover:text-primary transition-colors"
+                        className="block ps-3 py-1 font-ui text-sm uppercase tracking-widest text-base-content/70 hover:text-primary transition-colors"
                       >
                         {child.title ?? child.name}
                       </Link>

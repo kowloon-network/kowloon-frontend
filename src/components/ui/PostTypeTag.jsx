@@ -13,7 +13,7 @@ export default function PostTypeTag({ type }) {
 
   return (
     <div
-      className="flex items-center gap-1.5 pl-1 pr-3 py-1 group"
+      className="flex items-center gap-1.5 ps-1 pe-3 py-1 group"
     >
       <PostTypeIcon type={type} size="sm" />
       <span className="font-ui text-xs uppercase tracking-widest text-base-content/30 group-hover:text-base-content/70 transition-colors">

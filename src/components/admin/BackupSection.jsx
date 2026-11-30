@@ -39,7 +39,7 @@ function Segmented({ value, onChange, options, disabled, label }) {
           aria-checked={value === val}
           disabled={disabled}
           onClick={() => onChange(val)}
-          className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors disabled:opacity-40 ${
+          className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-e border-base-300 last:border-e-0 transition-colors disabled:opacity-40 ${
             value === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
           }`}
         >
@@ -235,7 +235,7 @@ function ScheduleForm({ client, summary, onSaved }) {
 
       {enabled && (
         <p className={`font-ui text-sm ${tight ? 'text-warning' : 'text-base-content/70'}`}>
-          {tight && <AlertTriangle size={14} aria-hidden="true" className="inline -mt-0.5 mr-1.5" />}
+          {tight && <AlertTriangle size={14} aria-hidden="true" className="inline -mt-0.5 me-1.5" />}
           <Trans
             i18nKey={free != null ? 'admin.backups.usageFree' : 'admin.backups.usage'}
             values={{ size: formatBytes(steady), keep: draft.keep, free: free != null ? formatBytes(free) : '' }}

@@ -174,7 +174,7 @@ export default function ReactButton({ post, t, onReacted }) {
           role="menu"
           aria-label={t('post.reactPickerLabel')}
           style={{ bottom: popupBottom }}
-          className="fixed left-[5px] right-[5px] flex flex-wrap justify-center gap-0 bg-base-100 border-2 border-primary z-40"
+          className="fixed start-[5px] end-[5px] flex flex-wrap justify-center gap-0 bg-base-100 border-2 border-primary z-40"
         >
           {emojis.map(({ emoji, name }) => {
             const active = emoji === myReact

@@ -46,7 +46,7 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-screen bg-base-200 flex items-center justify-center">
         <div className="w-full max-w-sm mx-auto px-8">
-          <div role="alert" className="px-4 py-4 border-l-4 border-error bg-error/5">
+          <div role="alert" className="px-4 py-4 border-s-4 border-error bg-error/5">
             <p className="font-ui text-xs uppercase tracking-widest text-error">
               {t('auth.invalidResetLink')}
             </p>
@@ -96,7 +96,7 @@ export default function ResetPasswordPage() {
           </div>
 
           {error && (
-            <div role="alert" className="mb-6 px-4 py-3 border-l-4 border-error bg-error/5">
+            <div role="alert" className="mb-6 px-4 py-3 border-s-4 border-error bg-error/5">
               <p className="font-ui text-xs uppercase tracking-widest text-error">{error}</p>
             </div>
           )}

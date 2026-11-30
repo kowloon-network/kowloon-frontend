@@ -142,7 +142,7 @@ export default function AdminLogsPage() {
           </select>
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-2">
           <button type="button" onClick={() => load(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 font-ui text-xs uppercase tracking-widest border border-base-300 hover:border-primary text-base-content/60 hover:text-base-content transition-colors">
             <RefreshCw size={12} aria-hidden="true" />

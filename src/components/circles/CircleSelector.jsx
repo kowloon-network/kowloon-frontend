@@ -180,7 +180,7 @@ export default function CircleSelector({
 
       {/* Panel */}
       {open && (
-        <div className={`absolute left-0 z-30 w-64 bg-base-100 border-x-2 border-base-300 shadow-lg ${panelPos}`}>
+        <div className={`absolute start-0 z-30 w-64 bg-base-100 border-x-2 border-base-300 shadow-lg ${panelPos}`}>
 
           {/* Search — combobox input */}
           <div className="flex items-center gap-2 px-3 py-2 border-b-2 border-base-300">
@@ -221,7 +221,7 @@ export default function CircleSelector({
                     tabIndex={-1}
                     onClick={() => handleSelect(opt.id)}
                     onKeyDown={(e) => handleOptionKeyDown(e, i)}
-                    className={`w-full flex flex-col px-4 py-2.5 text-left transition-colors ${
+                    className={`w-full flex flex-col px-4 py-2.5 text-start transition-colors ${
                       value === opt.id
                         ? 'bg-secondary text-secondary-content'
                         : 'hover:bg-base-200 text-base-content'
@@ -260,7 +260,7 @@ export default function CircleSelector({
                     tabIndex={-1}
                     onClick={() => handleSelect(circle.id)}
                     onKeyDown={(e) => handleOptionKeyDown(e, i)}
-                    className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-left transition-colors ${
+                    className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-start transition-colors ${
                       value === circle.id
                         ? 'bg-secondary text-secondary-content'
                         : 'hover:bg-base-200 text-base-content'
@@ -300,7 +300,7 @@ export default function CircleSelector({
                     tabIndex={-1}
                     onClick={() => handleSelect(grp.id)}
                     onKeyDown={(e) => handleOptionKeyDown(e, i)}
-                    className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-left transition-colors ${
+                    className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-start transition-colors ${
                       value === grp.id
                         ? 'bg-secondary text-secondary-content'
                         : 'hover:bg-base-200 text-base-content'
@@ -325,7 +325,7 @@ export default function CircleSelector({
                     tabIndex={-1}
                     onClick={() => { setOpen(false); onCreateCircle ? onCreateCircle() : navigate('/circles/new') }}
                     onKeyDown={(e) => handleOptionKeyDown(e, i)}
-                    className="w-full px-4 py-2.5 text-left font-ui text-xs uppercase tracking-widest text-primary hover:bg-base-200 transition-colors"
+                    className="w-full px-4 py-2.5 text-start font-ui text-xs uppercase tracking-widest text-primary hover:bg-base-200 transition-colors"
                   >
                     {t('circle.new')}
                   </button>

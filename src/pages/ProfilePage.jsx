@@ -359,7 +359,7 @@ function DataExportSection({ client, t }) {
       </p>
 
       {exp?.status === 'done' && (
-        <div className="flex flex-col gap-1 border-l-4 border-l-primary bg-base-200 px-4 py-3">
+        <div className="flex flex-col gap-1 border-s-4 border-s-primary bg-base-200 px-4 py-3">
           <a
             href={exp.downloadUrl}
             className="self-start px-6 py-2.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90"
@@ -601,7 +601,7 @@ function Segmented({ options, value, onChange }) {
             type="button"
             onClick={() => onChange(key)}
             aria-pressed={active}
-            className={`px-3.5 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 last:border-r-0 ${
+            className={`px-3.5 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-e border-base-300 last:border-e-0 ${
               active ? 'bg-primary text-primary-content' : 'bg-base-100 text-base-content/60 hover:bg-base-200'
             }`}
           >
@@ -946,7 +946,7 @@ export default function ProfilePage() {
             {t('profile.title')}
           </h1>
         </div>
-        <div className="px-4 py-4 border-l-4 border-warning bg-warning/5 max-w-xl">
+        <div className="px-4 py-4 border-s-4 border-warning bg-warning/5 max-w-xl">
           <p className="font-ui text-xs uppercase tracking-widest text-warning">
             {t('profile.visitingNotice', { domain: homeDomain })}
           </p>
@@ -1170,7 +1170,7 @@ export default function ProfilePage() {
                   onClick={() => setTypography({ fontFamily: f.key })}
                   aria-pressed={active}
                   style={{ fontFamily: f.stack }}
-                  className={`px-4 py-2.5 border-2 text-left transition-colors ${
+                  className={`px-4 py-2.5 border-2 text-start transition-colors ${
                     active ? 'border-primary' : 'border-base-300 hover:border-base-content/30'
                   }`}
                 >
