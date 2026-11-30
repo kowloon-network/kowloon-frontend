@@ -190,6 +190,14 @@ export default function HomePage() {
     if (user && circlesStatus === 'idle') dispatch(fetchMyCircles())
   }, [user, circlesStatus, dispatch])
 
+  // A group's feed belongs in the main feed only for its MEMBERS (owner rule;
+  // the server also keeps group posts out of every other feed). A group view
+  // for a group you haven't joined -- e.g. a persisted/default view for a
+  // group you've since left -- is checked against your Groups circle before
+  // anything is fetched, and falls back to Community Posts if you're not in it.
+  const [groupCheck, setGroupCheck] = useState({ id: null, member: false })
+  const groupConfirmed = isGroupView && (!!joinedGroup || (groupCheck.id === view && groupCheck.member))
+
   // Resolve a circle/group the user doesn't own/hasn't joined so it still
   // labels and renders (mirrors mobile useFeedSubject). A 404 means it's gone
   // (deleted, or saved by another user) — fall back to Community Posts.
@@ -199,14 +207,28 @@ export default function HomePage() {
     // `subject.id === view`, so it's inert until a fresh one lands.
     if (!client || (!isCircleView && !isGroupView) || ownedCircle || joinedGroup) return
     let cancelled = false
-    const p = isCircleView
-      ? client.feeds.getCircle({ circleId: view })
-      : client.feeds.getGroup({ groupId: view })
-    Promise.resolve(p)
+    if (isGroupView) {
+      const groupsCircleId = user?.groups || user?.circles?.groups
+      Promise.all([
+        groupsCircleId ? client.feeds.getCircle({ circleId: groupsCircleId }) : null,
+        client.feeds.getGroup({ groupId: view }),
+      ])
+        .then(([circleRes, groupRes]) => {
+          if (cancelled) return
+          const c = circleRes?.item || circleRes?.circle || circleRes
+          const isMember = Array.isArray(c?.members) && c.members.some((m) => m?.id === view)
+          if (!isMember) { dispatch(setView('all')); return }
+          setGroupCheck({ id: view, member: true })
+          setSubject(groupRes?.item || groupRes?.group || groupRes || null)
+        })
+        .catch(() => { if (!cancelled) dispatch(setView('all')) })
+      return () => { cancelled = true }
+    }
+    Promise.resolve(client.feeds.getCircle({ circleId: view }))
       .then((res) => { if (!cancelled) setSubject(res?.item || res?.circle || res?.group || res || null) })
       .catch(() => { if (!cancelled) dispatch(setView('all')) })
     return () => { cancelled = true }
-  }, [client, view, isCircleView, isGroupView, ownedCircle, joinedGroup, dispatch])
+  }, [client, view, isCircleView, isGroupView, ownedCircle, joinedGroup, dispatch, user?.groups, user?.circles?.groups])
 
   const activeCircle = ownedCircle
   const lastSeenAt = activeCircle?.lastSeenAt ?? null
@@ -261,7 +283,10 @@ export default function HomePage() {
     return pageResult(res, page, { mapPublished: true })
   }, [client, view, isGroupView, isCircleView, activeTypes, user?.id, refreshKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const fetchFn = !sessionChecked ? null : user ? fetchAuthed : fetchPublic
+  // Group view: don't fetch until membership is confirmed (see groupCheck).
+  const fetchFn = !sessionChecked ? null
+    : user ? (isGroupView && !groupConfirmed ? null : fetchAuthed)
+    : fetchPublic
 
   const { items, hasMore, loading, loadingMore, error, loadMore, removeItem } = useFeed(fetchFn)
 

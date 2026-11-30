@@ -12,7 +12,7 @@
 
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Bookmark as BookmarkIcon, ExternalLink, Globe, Newspaper, Users } from 'lucide-react'
+import { Bookmark as BookmarkIcon, ExternalLink, Globe, Newspaper } from 'lucide-react'
 import CircleIcon from '../ui/CircleIcon'
 import CopyCircleMenu from '../circles/CopyCircleMenu'
 import sizedUrl from '../../lib/sizedUrl'
@@ -172,12 +172,12 @@ function GroupCard({ item, baseUrl, onDark }) {
         </div>
       </div>
       {blurb && <p className={`font-ui text-xs leading-relaxed mt-2 line-clamp-2 ${tk.blurb}`}>{blurb}</p>}
+      {/* Discover opens the group PAGE only -- that's where people find and
+          join a group. Its posts belong in your feeds only once you're a
+          member, so there's no "Posts" shortcut here. */}
       <div className="flex gap-2 mt-3">
         <Link to={`/groups/${encodeURIComponent(item.id)}`} className={`flex-1 text-center px-2 py-2 font-ui uppercase tracking-widest text-[10px] transition-colors ${tk.btn}`}>
           {t('discovery.view')}
-        </Link>
-        <Link to={`/groups/${encodeURIComponent(item.id)}/posts`} className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 font-ui uppercase tracking-widest text-[10px] transition-colors ${tk.btn}`}>
-          <Users size={11} aria-hidden="true" /> {t('discovery.posts')}
         </Link>
       </div>
     </div>
