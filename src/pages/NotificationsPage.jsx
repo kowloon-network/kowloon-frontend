@@ -9,7 +9,8 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { useTranslation, Trans } from 'react-i18next'
+import { notificationMessage } from '@kowloon/client'
 import { useClient } from '../hooks/useClient'
 import { MessageSquare, Heart, Users, Bell, Flag, X, Check, CheckCheck } from 'lucide-react'
 import Timestamp from '../components/ui/Timestamp'
@@ -81,22 +82,42 @@ function emitUnread(count) {
 // Renders the notification body using backend-supplied summary + href.
 // actorId is used to make the actor name a profile link.
 function NotifBody({ notif, onMarkRead }) {
+  const { t } = useTranslation()
   const actorProfileUrl = `/users/${encodeURIComponent(notif.actorId)}`
+  // Newer notifications carry a phrase key: show it in the reader's language,
+  // with the actor's name (<actor> in the phrase) as the profile link.
+  const message = notificationMessage(notif, t)
   // summary is e.g. "Miles Ahead reacted to your post" — we link the actor name portion
   const actorName = notif.actorName || notif.actorId
   const restOfSummary = notif.summary?.replace(actorName, '').trim()
   const href = typeof notif.href === 'string' ? notif.href.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]+/i, '') : null
 
+  const actorLink = (
+    <Link
+      to={actorProfileUrl}
+      onClick={(e) => { e.stopPropagation(); onMarkRead?.() }}
+      dir="auto"
+      className="font-bold hover:text-primary transition-colors"
+    />
+  )
+
   return (
     <p className="font-ui text-sm text-base-content/80 leading-snug">
-      <Link
-        to={actorProfileUrl}
-        onClick={(e) => { e.stopPropagation(); onMarkRead?.() }}
-        className="font-bold hover:text-primary transition-colors"
-      >
-        {actorName}
-      </Link>
-      {restOfSummary && <> {restOfSummary}</>}
+      {message ? (
+        <Trans i18nKey={message.key} values={message.vars} defaults={notif.summary} components={{ actor: actorLink }} />
+      ) : (
+        <>
+          <Link
+            to={actorProfileUrl}
+            onClick={(e) => { e.stopPropagation(); onMarkRead?.() }}
+            dir="auto"
+            className="font-bold hover:text-primary transition-colors"
+          >
+            {actorName}
+          </Link>
+          {restOfSummary && <> {restOfSummary}</>}
+        </>
+      )}
       {href && (
         <Link
           to={href}

@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
+import { notificationText } from '@kowloon/client'
 import { MessageSquare, Heart, UserPlus, Bell, Users, X } from 'lucide-react'
 import { useClient } from '../../hooks/useClient'
 import { useNotificationPoll } from '../../hooks/useNotificationPoll'
@@ -144,7 +145,7 @@ export default function NotificationToaster() {
         id:        n.id,
         type:      n.type,
         actorName: n.actorName ?? n.actor?.name ?? t('post.someone'),
-        summary:   n.summary  ?? '',
+        summary:   notificationText(n, t),
         href:      n.href     ?? null,
       }))
       // Newest at front; cap total visible
