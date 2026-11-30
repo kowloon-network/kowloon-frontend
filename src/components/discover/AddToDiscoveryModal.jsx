@@ -62,7 +62,7 @@ export default function AddToDiscoveryModal({ item, refType, open, onClose, onAd
           setSectionId(match.id)
         }
       })
-      .catch((err) => setSectionError(err?.message || 'Failed to load Discover sections'))
+      .catch((err) => setSectionError(err?.message || t('discovery.loadSectionsFailed')))
       .finally(() => setLoadingSection(false))
   }, [open, refType, client, t])
 
@@ -110,7 +110,7 @@ export default function AddToDiscoveryModal({ item, refType, open, onClose, onAd
           )}
           <div className="min-w-0 flex flex-col">
             <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/50">
-              {refType}
+              {t(`discovery.refTypes.${refType}`, refType)}
             </span>
             <span className="font-ui text-sm font-bold truncate">
               {preview.title || t('discovery.untitled')}
@@ -128,10 +128,11 @@ export default function AddToDiscoveryModal({ item, refType, open, onClose, onAd
         ) : (
           <>
             <div className="flex flex-col gap-1.5">
-              <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
+              <label htmlFor="discovery-note" className="font-ui text-xs uppercase tracking-widest text-base-content/60">
                 {t('discovery.commentary')}
               </label>
               <textarea
+                id="discovery-note"
                 value={note}
                 onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))}
                 maxLength={NOTE_MAX}
@@ -140,7 +141,8 @@ export default function AddToDiscoveryModal({ item, refType, open, onClose, onAd
                 className="bg-transparent font-ui text-sm border-2 border-base-300 p-2.5 outline-none focus:border-primary resize-none"
               />
               <span className="font-ui text-[10px] text-base-content/40 self-end">
-                {note.length}/{NOTE_MAX}
+                <span aria-hidden="true">{note.length}/{NOTE_MAX}</span>
+                <span className="sr-only">{t('discovery.a11y.noteLength', { count: note.length, max: NOTE_MAX })}</span>
               </span>
             </div>
 

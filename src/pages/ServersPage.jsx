@@ -26,6 +26,7 @@ function stripHtml(s) {
 }
 
 function ServerRow({ server }) {
+  const { t } = useTranslation()
   const icon = server.icon
   const desc = stripHtml(server.description)
   return (
@@ -36,13 +37,13 @@ function ServerRow({ server }) {
       {icon
         ? <img loading="lazy" src={sizedUrl(icon, 200)} alt="" className="w-11 h-11 object-cover shrink-0" style={hexMask} />
         : <div className="w-11 h-11 bg-secondary flex items-center justify-center shrink-0" style={hexMask}>
-            <Globe size={20} className="text-secondary-content opacity-70" />
+            <Globe size={20} className="text-secondary-content opacity-70" aria-hidden="true" />
           </div>}
       <div className="flex flex-col gap-1 min-w-0 flex-1">
         <span className="font-display text-2xl tracking-wide leading-none">{server.name || server.domain}</span>
         <span className="font-ui text-xs uppercase tracking-widest text-base-content/55">
           {server.domain}
-          {typeof server.userCount === 'number' ? ` · ${server.userCount.toLocaleString()} users` : ''}
+          {typeof server.userCount === 'number' ? ` · ${t('server.userCount', { count: server.userCount })}` : ''}
         </span>
         {desc && (
           <p className="font-reading text-sm text-base-content/70 leading-snug line-clamp-2 mt-0.5">{desc}</p>
@@ -68,11 +69,11 @@ export default function ServersPage() {
       const res = await client.feeds.getServers({ limit: 50, sort: 'name' })
       setServers(res?.orderedItems ?? res?.items ?? [])
     } catch (e) {
-      setError(e?.message || 'Could not load servers.')
+      setError(e?.message || t('server.serversLoadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client])
+  }, [client, t])
 
   useEffect(() => { load() }, [load])
 

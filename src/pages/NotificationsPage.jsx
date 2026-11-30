@@ -111,6 +111,7 @@ function NotifBody({ notif, onMarkRead }) {
 }
 
 function NotifCard({ notif, onActivate, onMarkRead, onDismiss }) {
+  const { t } = useTranslation()
   // Two independent signals, not one shape doing double duty (Notification.md):
   // a left-edge bar colored by notification type, a small dot for unread --
   // the icon itself stays a single muted ink color on both, so the bar
@@ -137,31 +138,37 @@ function NotifCard({ notif, onActivate, onMarkRead, onDismiss }) {
       className={`flex items-stretch gap-3 py-4 pr-2 -mr-2 border-b border-base-300 group cursor-pointer hover:bg-base-200 transition-colors ${notif.read ? 'opacity-60' : ''}`}
     >
       <div className={`w-1 shrink-0 ${barColor}`} aria-hidden="true" />
-      <div className="shrink-0 mt-1 text-base-content/50">{NOTIF_ICONS[notif.type] ?? <Bell size={14} />}</div>
+      <div className="shrink-0 mt-1 text-base-content/50" aria-hidden="true">{NOTIF_ICONS[notif.type] ?? <Bell size={14} />}</div>
       <div className="shrink-0 mt-1"><UserAvatar user={actor} size="sm" /></div>
       <div className="flex-1 min-w-0 flex flex-col gap-0.5">
         <NotifBody notif={notif} onMarkRead={() => onMarkRead(notif.id)} />
         <Timestamp date={notif.createdAt} />
       </div>
-      <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
         {!notif.read && (
           <button
             onClick={(e) => { e.stopPropagation(); onMarkRead(notif.id) }}
-            title="Mark as read"
+            title={t('notif.a11y.markRead')}
+            aria-label={t('notif.a11y.markRead')}
             className="p-1.5 text-base-content/40 hover:text-primary transition-colors"
           >
-            <Check size={13} />
+            <Check size={13} aria-hidden="true" />
           </button>
         )}
         <button
           onClick={(e) => { e.stopPropagation(); onDismiss(notif.id) }}
-          title="Dismiss"
+          title={t('notification.dismiss')}
+          aria-label={t('notif.a11y.dismiss')}
           className="p-1.5 text-base-content/40 hover:text-error transition-colors"
         >
-          <X size={13} />
+          <X size={13} aria-hidden="true" />
         </button>
       </div>
-      {!notif.read && <div className="w-2 h-2 bg-primary shrink-0 mt-2" />}
+      {!notif.read && (
+        <div className="w-2 h-2 bg-primary shrink-0 mt-2">
+          <span className="sr-only">{t('notif.a11y.unread')}</span>
+        </div>
+      )}
     </div>
   )
 }
@@ -188,11 +195,11 @@ export default function NotificationsPage() {
       setNotifications(items)
       emitUnread(items.filter((n) => !n.read).length)
     } catch (err) {
-      setError(err.message || 'Failed to load notifications.')
+      setError(err.message || t('notif.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client])
+  }, [client, t])
 
   useEffect(() => { load() }, [load])
 
@@ -240,19 +247,19 @@ export default function NotificationsPage() {
       <div className="flex items-end justify-between border-b-2 border-base-300 pb-4">
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-3xl tracking-wide leading-none">{t('notif.title')}</h1>
-          {unreadCount > 0 && <p className="font-ui text-sm uppercase tracking-widest text-base-content/50">{unreadCount} {t('notif.unread')}</p>}
+          {unreadCount > 0 && <p className="font-ui text-sm uppercase tracking-widest text-base-content/50">{t('notif.unreadCount', { count: unreadCount })}</p>}
         </div>
         {unreadCount > 0 && (
           <button onClick={markAllRead} className="flex items-center gap-1.5 px-4 py-2 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors">
-            <CheckCheck size={13} /> {t('notif.markAllRead')}
+            <CheckCheck size={13} aria-hidden="true" /> {t('notif.markAllRead')}
           </button>
         )}
       </div>
 
-      <div className="flex items-center gap-0 border-b border-base-300 pb-3 flex-wrap">
+      <div className="flex items-center gap-0 border-b border-base-300 pb-3 flex-wrap" role="group" aria-label={t('notif.a11y.filters')}>
         {FILTER_TYPES.map((type) => (
-          <button key={type} onClick={() => setFilter(type)} className={`flex items-center gap-1.5 px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 last:border-r-0 ${filter === type ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}>
-            {type !== 'all' && <span className={filter === type ? 'text-primary-content' : (NOTIF_COLORS[type] ?? '')}>{NOTIF_ICONS[type]}</span>}
+          <button key={type} onClick={() => setFilter(type)} aria-pressed={filter === type} className={`flex items-center gap-1.5 px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 last:border-r-0 ${filter === type ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}>
+            {type !== 'all' && <span aria-hidden="true" className={filter === type ? 'text-primary-content' : (NOTIF_COLORS[type] ?? '')}>{NOTIF_ICONS[type]}</span>}
             {FILTER_LABELS[type]}
           </button>
         ))}

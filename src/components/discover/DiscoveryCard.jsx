@@ -11,6 +11,7 @@
 // relative image URLs when the shelf shows a remote server's content.
 
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Bookmark as BookmarkIcon, ExternalLink, Globe, Newspaper, Users } from 'lucide-react'
 import CircleIcon from '../ui/CircleIcon'
 import CopyCircleMenu from '../circles/CopyCircleMenu'
@@ -74,6 +75,7 @@ function tokens(onDark) {
 }
 
 function PostCard({ item, baseUrl, onDark }) {
+  const { t } = useTranslation()
   // Content warning: no picture, and the warning instead of the post's words.
   const cw = useCompactWarning(item)
   const img = cw.hideImage ? null : resolveUrl(item.featuredImage, baseUrl)
@@ -100,20 +102,20 @@ function PostCard({ item, baseUrl, onDark }) {
       </Link>
     )
   }
-  const t = tokens(onDark)
+  const tk = tokens(onDark)
   return (
     <Link to={`/posts/${encodeURIComponent(item.id)}`} className={`${CARD_W} shrink-0 block ${onDark ? 'bg-black/40' : 'bg-base-200'}`}>
       <div className="p-3">
         <div className="flex items-center gap-1.5 mb-2">
-          <Newspaper size={12} className={t.meta} />
-          <span className={`font-ui uppercase tracking-widest text-[9px] ${t.meta}`}>{item.type || 'Post'}</span>
+          <Newspaper size={12} className={tk.meta} aria-hidden="true" />
+          <span className={`font-ui uppercase tracking-widest text-[9px] ${tk.meta}`}>{item.type || t('common.post')}</span>
         </div>
-        <p className={`font-ui text-sm font-bold leading-snug line-clamp-4 ${t.title}`}>{text}</p>
+        <p className={`font-ui text-sm font-bold leading-snug line-clamp-4 ${tk.title}`}>{text}</p>
         <div className="flex items-center gap-2 mt-3">
           {authorIcon
             ? <img src={sizedUrl(authorIcon, 100)} alt="" className="w-5 h-5 rounded-full object-cover" />
             : <div className={`w-5 h-5 rounded-full ${onDark ? 'bg-white/20' : 'bg-base-300'}`} />}
-          <span className={`font-ui text-[11px] truncate ${t.blurb}`}>{author.name || author.id}</span>
+          <span className={`font-ui text-[11px] truncate ${tk.blurb}`}>{author.name || author.id}</span>
         </div>
       </div>
       <NoteBlock note={item.note} />
@@ -122,26 +124,27 @@ function PostCard({ item, baseUrl, onDark }) {
 }
 
 function CircleCard({ item, baseUrl, onDark }) {
-  const t = tokens(onDark)
+  const { t } = useTranslation()
+  const tk = tokens(onDark)
   const blurb = item.summary || item.description
   const to = `/circles/${encodeURIComponent(item.id)}`
   return (
-    <div className={`${CARD_W} shrink-0 p-3 flex flex-col ${t.panel}`}>
+    <div className={`${CARD_W} shrink-0 p-3 flex flex-col ${tk.panel}`}>
       <div className="flex items-center gap-3">
         <HexAvatar url={resolveUrl(item.icon, baseUrl)} type="circle" size={40} />
         <div className="flex flex-col min-w-0 flex-1">
-          <span className={`font-ui text-sm font-bold truncate ${t.title}`}>{item.name}</span>
+          <span className={`font-ui text-sm font-bold truncate ${tk.title}`}>{item.name}</span>
           {typeof item.memberCount === 'number' && item.memberCount > 0 && (
-            <span className={`font-ui text-[10px] uppercase tracking-widest mt-0.5 ${t.meta}`}>
-              {item.memberCount} {item.memberCount === 1 ? 'member' : 'members'}
+            <span className={`font-ui text-[10px] uppercase tracking-widest mt-0.5 ${tk.meta}`}>
+              {t('common.members', { count: item.memberCount })}
             </span>
           )}
         </div>
       </div>
-      {blurb && <p className={`font-ui text-xs leading-relaxed mt-2 line-clamp-2 ${t.blurb}`}>{blurb}</p>}
+      {blurb && <p className={`font-ui text-xs leading-relaxed mt-2 line-clamp-2 ${tk.blurb}`}>{blurb}</p>}
       <div className="flex gap-2 mt-3 items-stretch">
-        <Link to={to} className={`flex-1 text-center px-2 py-2 font-ui uppercase tracking-widest text-[10px] transition-colors ${t.btn}`}>
-          View
+        <Link to={to} className={`flex-1 text-center px-2 py-2 font-ui uppercase tracking-widest text-[10px] transition-colors ${tk.btn}`}>
+          {t('discovery.view')}
         </Link>
         {/* Save = copy this circle into your own (reuses the app-wide CopyCircleMenu).
             Light chip so its default dark label stays legible on the dark panel. */}
@@ -152,28 +155,29 @@ function CircleCard({ item, baseUrl, onDark }) {
 }
 
 function GroupCard({ item, baseUrl, onDark }) {
-  const t = tokens(onDark)
+  const { t } = useTranslation()
+  const tk = tokens(onDark)
   const blurb = item.summary
   return (
-    <div className={`${CARD_W} shrink-0 p-3 flex flex-col ${t.panel}`}>
+    <div className={`${CARD_W} shrink-0 p-3 flex flex-col ${tk.panel}`}>
       <div className="flex items-center gap-3">
         <HexAvatar url={resolveUrl(item.icon, baseUrl)} type="group" size={40} />
         <div className="flex flex-col min-w-0 flex-1">
-          <span className={`font-ui text-sm font-bold truncate ${t.title}`}>{item.name}</span>
+          <span className={`font-ui text-sm font-bold truncate ${tk.title}`}>{item.name}</span>
           {typeof item.memberCount === 'number' && item.memberCount > 0 && (
-            <span className={`font-ui text-[10px] uppercase tracking-widest mt-0.5 ${t.meta}`}>
-              {item.memberCount} {item.memberCount === 1 ? 'member' : 'members'}
+            <span className={`font-ui text-[10px] uppercase tracking-widest mt-0.5 ${tk.meta}`}>
+              {t('common.members', { count: item.memberCount })}
             </span>
           )}
         </div>
       </div>
-      {blurb && <p className={`font-ui text-xs leading-relaxed mt-2 line-clamp-2 ${t.blurb}`}>{blurb}</p>}
+      {blurb && <p className={`font-ui text-xs leading-relaxed mt-2 line-clamp-2 ${tk.blurb}`}>{blurb}</p>}
       <div className="flex gap-2 mt-3">
-        <Link to={`/groups/${encodeURIComponent(item.id)}`} className={`flex-1 text-center px-2 py-2 font-ui uppercase tracking-widest text-[10px] transition-colors ${t.btn}`}>
-          View
+        <Link to={`/groups/${encodeURIComponent(item.id)}`} className={`flex-1 text-center px-2 py-2 font-ui uppercase tracking-widest text-[10px] transition-colors ${tk.btn}`}>
+          {t('discovery.view')}
         </Link>
-        <Link to={`/groups/${encodeURIComponent(item.id)}/posts`} className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 font-ui uppercase tracking-widest text-[10px] transition-colors ${t.btn}`}>
-          <Users size={11} /> Posts
+        <Link to={`/groups/${encodeURIComponent(item.id)}/posts`} className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 font-ui uppercase tracking-widest text-[10px] transition-colors ${tk.btn}`}>
+          <Users size={11} aria-hidden="true" /> {t('discovery.posts')}
         </Link>
       </div>
     </div>
@@ -181,7 +185,8 @@ function GroupCard({ item, baseUrl, onDark }) {
 }
 
 function LinkCard({ item, baseUrl, to, href, icon, onDark }) {
-  const t = tokens(onDark)
+  const { t } = useTranslation()
+  const tk = tokens(onDark)
   const img = resolveUrl(item.image, baseUrl)
   const inner = (
     <>
@@ -189,42 +194,43 @@ function LinkCard({ item, baseUrl, to, href, icon, onDark }) {
       <div className="p-3">
         <div className="flex items-center gap-1.5 mb-1">
           {icon}
-          <span className={`font-ui uppercase tracking-widest text-[9px] ${t.meta}`}>{item.refType}</span>
+          <span className={`font-ui uppercase tracking-widest text-[9px] ${tk.meta}`}>{t(`discovery.refTypes.${item.refType}`, item.refType)}</span>
         </div>
-        <p className={`font-ui text-sm font-bold leading-snug line-clamp-2 ${t.title}`}>{item.title || item.name}</p>
-        {item.summary && <p className={`font-ui text-xs leading-relaxed mt-1 line-clamp-2 ${t.blurb}`}>{item.summary}</p>}
+        <p className={`font-ui text-sm font-bold leading-snug line-clamp-2 ${tk.title}`}>{item.title || item.name}</p>
+        {item.summary && <p className={`font-ui text-xs leading-relaxed mt-1 line-clamp-2 ${tk.blurb}`}>{item.summary}</p>}
       </div>
     </>
   )
-  const cls = `${CARD_W} shrink-0 block overflow-hidden ${t.panel}`
+  const cls = `${CARD_W} shrink-0 block overflow-hidden ${tk.panel}`
   return href
     ? <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
     : <Link to={to} className={cls}>{inner}</Link>
 }
 
 function ServerCard({ item, baseUrl, onDark }) {
-  const t = tokens(onDark)
+  const { t } = useTranslation()
+  const tk = tokens(onDark)
   const icon = resolveUrl(item.icon, baseUrl)
   return (
-    <div className={`${CARD_W} shrink-0 p-3 flex flex-col ${t.panel}`}>
+    <div className={`${CARD_W} shrink-0 p-3 flex flex-col ${tk.panel}`}>
       <div className="flex items-center gap-3">
         {icon
           ? <img src={sizedUrl(icon, 200)} alt="" className="w-10 h-10 object-cover shrink-0 bg-base-200" />
           : <div className="w-10 h-10 bg-secondary flex items-center justify-center shrink-0">
-              <Globe size={20} className="text-secondary-content opacity-75" />
+              <Globe size={20} className="text-secondary-content opacity-75" aria-hidden="true" />
             </div>}
         <div className="flex flex-col min-w-0 flex-1">
-          <span className={`font-ui text-sm font-bold truncate ${t.title}`}>{item.name || item.domain}</span>
-          <span className={`font-ui text-[10px] uppercase tracking-widest mt-0.5 truncate ${t.meta}`}>
+          <span className={`font-ui text-sm font-bold truncate ${tk.title}`}>{item.name || item.domain}</span>
+          <span className={`font-ui text-[10px] uppercase tracking-widest mt-0.5 truncate ${tk.meta}`}>
             {item.domain}
-            {typeof item.userCount === 'number' ? `  ·  ${item.userCount.toLocaleString()} users` : ''}
+            {typeof item.userCount === 'number' ? `  ·  ${t('server.userCount', { count: item.userCount })}` : ''}
           </span>
         </div>
       </div>
-      {item.description && <p className={`font-ui text-xs leading-relaxed mt-2 line-clamp-2 ${t.blurb}`}>{item.description}</p>}
+      {item.description && <p className={`font-ui text-xs leading-relaxed mt-2 line-clamp-2 ${tk.blurb}`}>{item.description}</p>}
       <div className="flex gap-2 mt-3">
-        <Link to={`/server/${encodeURIComponent(item.domain)}`} className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 font-ui uppercase tracking-widest text-[10px] transition-colors ${t.btn}`}>
-          <Globe size={11} /> Visit
+        <Link to={`/server/${encodeURIComponent(item.domain)}`} className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 font-ui uppercase tracking-widest text-[10px] transition-colors ${tk.btn}`}>
+          <Globe size={11} aria-hidden="true" /> {t('discovery.visit')}
         </Link>
       </div>
     </div>
@@ -241,9 +247,9 @@ export default function DiscoveryCard({ item, baseUrl, onDark }) {
     case 'Group':
       return <GroupCard item={item} baseUrl={baseUrl} onDark={onDark} />
     case 'Bookmark':
-      return <LinkCard item={item} baseUrl={baseUrl} href={item.href} onDark={onDark} icon={<BookmarkIcon size={12} className={meta} />} />
+      return <LinkCard item={item} baseUrl={baseUrl} href={item.href} onDark={onDark} icon={<BookmarkIcon size={12} className={meta} aria-hidden="true" />} />
     case 'Page':
-      return <LinkCard item={item} baseUrl={baseUrl} to={`/pages/${encodeURIComponent(item.id)}`} onDark={onDark} icon={<ExternalLink size={12} className={meta} />} />
+      return <LinkCard item={item} baseUrl={baseUrl} to={`/pages/${encodeURIComponent(item.id)}`} onDark={onDark} icon={<ExternalLink size={12} className={meta} aria-hidden="true" />} />
     case 'Server':
       return <ServerCard item={item} baseUrl={baseUrl} onDark={onDark} />
     default:

@@ -5,7 +5,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { useTranslation } from 'react-i18next'
+import { useTranslation, Trans } from 'react-i18next'
 import { Search, X, Loader, Globe, ArrowRight, FileText, Users2, BookOpen } from 'lucide-react'
 import { parseKowloonId, NAVIGABLE_TYPES } from '@kowloon/client'
 import { useClient } from '../hooks/useClient'
@@ -65,6 +65,7 @@ const normalizeList = (type, list) => (list || []).map((i) => normalizeItem(type
 // ── Add-to-Circle modal ───────────────────────────────────────────────────────
 
 function AddToCircleModal({ user, authUser, client, onClose }) {
+  const { t } = useTranslation()
   const [circles, setCircles] = useState([])
   const [loading, setLoading] = useState(true)
   const [adding, setAdding] = useState(null)
@@ -80,21 +81,21 @@ function AddToCircleModal({ user, authUser, client, onClose }) {
     setAdding(circle.id)
     try {
       await client.activities.addToCircle({ circleId: circle.id, memberId: user.id })
-      toast.success(`${user.displayName} added to ${circle.name}`)
+      toast.success(t('server.addedToCircle', { name: user.displayName, circle: circle.name }))
       onClose()
     } catch (err) {
-      toast.error('Failed to add to circle', { detail: err.message })
+      toast.error(t('server.addToCircleFailed'), { detail: err.message })
       setAdding(null)
     }
   }
 
   return (
-    <Modal open title={`Add ${user.displayName} to Circle`} onClose={onClose}>
+    <Modal open title={t('profile.addToCircleTitle', { name: user.displayName })} onClose={onClose}>
       {loading ? (
         <Spinner centered />
       ) : circles.length === 0 ? (
         <p className="font-ui text-sm text-base-content/50 py-2">
-          No circles yet. <Link to="/circles/new" className="underline" onClick={onClose}>Create one first.</Link>
+          <Trans i18nKey="server.noCirclesCreate" components={{ 1: <Link to="/circles/new" className="underline" onClick={onClose} /> }} />
         </p>
       ) : (
         <div className="flex flex-col -mx-6">
@@ -103,10 +104,11 @@ function AddToCircleModal({ user, authUser, client, onClose }) {
               key={circle.id}
               onClick={() => handleAdd(circle)}
               disabled={!!adding}
+              aria-busy={adding === circle.id}
               className="flex items-center gap-3 px-6 py-3 text-left hover:bg-base-200 transition-colors border-b border-base-300 last:border-b-0 disabled:opacity-50"
             >
               {adding === circle.id
-                ? <Loader size={14} className="animate-spin shrink-0 text-base-content/40" />
+                ? <Loader size={14} className="animate-spin shrink-0 text-base-content/40" aria-hidden="true" />
                 : <CircleIcon type="circle" size="sm" className="shrink-0 opacity-50" />
               }
               <span className="font-ui text-sm">{circle.name}</span>
@@ -121,30 +123,31 @@ function AddToCircleModal({ user, authUser, client, onClose }) {
 // ── User result ───────────────────────────────────────────────────────────────
 
 function UserResult({ user, authUser, client }) {
+  const { t } = useTranslation()
   const isRemote = user.url && !user.url.startsWith(window.location.origin)
   const [circleModalOpen, setCircleModalOpen] = useState(false)
 
   const handleBlock = async () => {
     try {
       await client.activities.block({ userId: user.id })
-      toast.success(`${user.id} blocked`)
+      toast.success(t('profile.blocked', { name: user.id }))
     } catch (err) {
-      toast.error('Block failed', { detail: err.message })
+      toast.error(t('profile.blockFailed'), { detail: err.message })
     }
   }
 
   const handleMute = async () => {
     try {
       await client.activities.mute({ userId: user.id })
-      toast.success(`${user.id} muted`)
+      toast.success(t('profile.muted', { name: user.id }))
     } catch (err) {
-      toast.error('Mute failed', { detail: err.message })
+      toast.error(t('profile.muteFailed'), { detail: err.message })
     }
   }
 
   const profileLink = isRemote
-    ? <a href={user.url} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/70 hover:border-primary hover:text-primary transition-colors">View Profile</a>
-    : <Link to={`/users/${encodeURIComponent(user.id)}`} className="px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/70 hover:border-primary hover:text-primary transition-colors">View Profile</Link>
+    ? <a href={user.url} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/70 hover:border-primary hover:text-primary transition-colors">{t('nav.viewProfile')}</a>
+    : <Link to={`/users/${encodeURIComponent(user.id)}`} className="px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/70 hover:border-primary hover:text-primary transition-colors">{t('nav.viewProfile')}</Link>
 
   return (
     <div className="flex flex-col gap-3 py-4 border-b border-base-300">
@@ -167,24 +170,24 @@ function UserResult({ user, authUser, client }) {
             onClick={() => setCircleModalOpen(true)}
             className="px-3 py-1.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/80 transition-colors"
           >
-            Add to Circle
+            {t('profile.addToCircle')}
           </button>
         )}
         {profileLink}
         {authUser && (
           <>
-            <div className="w-px h-4 bg-base-300 mx-1" />
+            <div className="w-px h-4 bg-base-300 mx-1" aria-hidden="true" />
             <button
               onClick={handleMute}
               className="px-3 py-1.5 font-ui text-xs uppercase tracking-widest text-base-content/40 hover:text-base-content transition-colors"
             >
-              Mute
+              {t('common.mute')}
             </button>
             <button
               onClick={handleBlock}
               className="px-3 py-1.5 font-ui text-xs uppercase tracking-widest text-error/50 hover:text-error transition-colors"
             >
-              Block
+              {t('common.block')}
             </button>
           </>
         )}
@@ -205,20 +208,21 @@ function UserResult({ user, authUser, client }) {
 // ── Other result renderers ────────────────────────────────────────────────────
 
 function GroupResult({ group }) {
+  const { t } = useTranslation()
   return (
     <Link
       to={`/groups/${encodeURIComponent(group.id)}`}
       className="flex items-start gap-3 py-4 border-b border-base-300 hover:bg-base-200 px-2 -mx-2 transition-colors"
     >
       {group.icon
-        ? <img loading="lazy" src={sizedUrl(group.icon, 200)} alt={group.name} className="w-10 h-10 object-cover shrink-0" style={hexMask} />
+        ? <img loading="lazy" src={sizedUrl(group.icon, 200)} alt="" className="w-10 h-10 object-cover shrink-0" style={hexMask} />
         : <div className="w-10 h-10 bg-secondary flex items-center justify-center shrink-0" style={hexMask}>
             <CircleIcon type="group" size="md" className="opacity-70 text-secondary-content" />
           </div>
       }
       <div className="flex flex-col gap-0.5 min-w-0">
         <span className="font-display text-xl tracking-wide leading-none">{group.name}</span>
-        <span className="font-ui text-xs uppercase tracking-widest text-base-content/55">{group.memberCount} members</span>
+        <span className="font-ui text-xs uppercase tracking-widest text-base-content/55">{t('common.members', { count: group.memberCount ?? 0 })}</span>
         {group.summary && (
           <p className="font-reading text-sm text-base-content/70 leading-snug mt-0.5 line-clamp-2">{group.summary}</p>
         )}
@@ -276,6 +280,7 @@ function stripHtml(s) {
 
 // Shown when the query is a bare @domain — a link to that remote server.
 function ServerResultCard({ server, domain }) {
+  const { t } = useTranslation()
   const name = server?.name || domain
   const desc = stripHtml(server?.description)
   return (
@@ -286,13 +291,13 @@ function ServerResultCard({ server, domain }) {
       {server?.icon
         ? <img src={server.icon} alt="" className="w-11 h-11 object-cover shrink-0" style={hexMask} />
         : <div className="w-11 h-11 bg-secondary flex items-center justify-center shrink-0" style={hexMask}>
-            <Globe size={20} className="text-secondary-content opacity-70" />
+            <Globe size={20} className="text-secondary-content opacity-70" aria-hidden="true" />
           </div>
       }
       <div className="flex flex-col min-w-0 flex-1">
         <span className="font-display text-xl tracking-wide leading-none">{name}</span>
         <span className="font-ui text-xs uppercase tracking-widest text-base-content/55 mt-0.5">
-          {domain}{typeof server?.userCount === 'number' ? ` · ${server.userCount.toLocaleString()} users` : ''}
+          {domain}{typeof server?.userCount === 'number' ? ` · ${t('server.userCount', { count: server.userCount })}` : ''}
         </span>
         {desc && <p className="font-reading text-sm text-base-content/70 leading-snug mt-0.5 line-clamp-2">{desc}</p>}
       </div>
@@ -323,6 +328,7 @@ function goToPathFor(item) {
 }
 
 function GoToResultCard({ item }) {
+  const { t } = useTranslation()
   const objectType = item?.objectType || item?.type
   const path = goToPathFor(item)
   if (!path) return null
@@ -334,10 +340,7 @@ function GoToResultCard({ item }) {
 
   const sub =
     objectType === 'User' || objectType === 'Person' ? item.handle
-      : objectType === 'Post'   ? 'Post'
-      : objectType === 'Circle' ? 'Circle'
-      : objectType === 'Group'  ? 'Group'
-      : objectType === 'Page'   ? 'Page'
+      : ['Post', 'Circle', 'Group', 'Page'].includes(objectType) ? t(`search.objectTypes.${objectType}`)
       : null
 
   return (
@@ -367,12 +370,13 @@ function GoToResultCard({ item }) {
           </span>
         )}
       </div>
-      <ArrowRight size={16} className="text-base-content/30 shrink-0" />
+      <ArrowRight size={16} className="text-base-content/30 shrink-0" aria-hidden="true" />
     </Link>
   )
 }
 
 function SectionHeader({ title, count, onSeeAll }) {
+  const { t } = useTranslation()
   return (
     <div className="flex items-end justify-between border-b-2 border-base-300 pb-2 mb-0 mt-6 first:mt-0">
       <h2 className="font-display text-2xl tracking-wide">
@@ -386,7 +390,7 @@ function SectionHeader({ title, count, onSeeAll }) {
           onClick={onSeeAll}
           className="font-ui text-xs uppercase tracking-widest text-primary hover:text-primary/70 transition-colors pb-1"
         >
-          See all
+          {t('search.seeAll')}
         </button>
       )}
     </div>
@@ -630,19 +634,20 @@ export default function SearchPage() {
             <button
               type="button"
               onClick={() => { setInputValue(''); setQuery('') }}
-              aria-label="Clear search"
+              aria-label={t('a11y.clearSearch')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors"
             >
-              <X size={14} />
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-0 flex-wrap">
+        <div className="flex items-center gap-0 flex-wrap" role="group" aria-label={t('search.a11y.tabs')}>
           {SEARCH_TYPES.map((st) => (
             <button
               key={st}
               onClick={() => setType(st)}
+              aria-pressed={type === st}
               className={`px-4 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 last:border-r-0 ${
                 type === st
                   ? 'bg-secondary text-secondary-content'
@@ -658,13 +663,13 @@ export default function SearchPage() {
       {/* Remote-server lookup result (bare @domain) */}
       {isServerQuery && (
         <div className="flex flex-col gap-2">
-          <p className="font-ui text-[10px] uppercase tracking-widest text-base-content/40">Server</p>
+          <p className="font-ui text-[10px] uppercase tracking-widest text-base-content/40">{t('search.server')}</p>
           {serverLoading ? (
             <Spinner />
           ) : serverResult ? (
             <ServerResultCard server={serverResult} domain={serverDomain} />
           ) : (
-            <EmptyState message={`No Kowloon server found at ${serverDomain}.`} />
+            <EmptyState message={t('search.noServerAt', { domain: serverDomain })} />
           )}
         </div>
       )}
@@ -689,7 +694,7 @@ export default function SearchPage() {
 
       {!loading && !q && (
         <div className="py-16 text-center">
-          <Search size={28} className="mx-auto mb-4 text-base-content/20" />
+          <Search size={28} className="mx-auto mb-4 text-base-content/20" aria-hidden="true" />
           <p className="font-ui text-sm uppercase tracking-widest text-base-content/40">
             {t('search.prompt')}
           </p>

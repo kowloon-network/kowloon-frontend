@@ -7,7 +7,7 @@
 import { useParams, Link } from 'react-router-dom'
 import { useEffect, useState, useCallback } from 'react'
 import { useSelector } from 'react-redux'
-import { useTranslation } from 'react-i18next'
+import { useTranslation, Trans } from 'react-i18next'
 import { Globe, ExternalLink, Users, MapPin, PlusCircle, ChevronRight, Loader } from 'lucide-react'
 import { useClient } from '../hooks/useClient'
 import { toast } from '../app/toast'
@@ -33,12 +33,13 @@ const hexMask = {
   maskPosition: 'center',
 }
 
+// labelKey is a phrasebook key, resolved with t() at render time.
 const TABS = [
-  { key: 'posts',    label: 'Public Posts' },
-  { key: 'circles',  label: 'Circles'      },
-  { key: 'groups',   label: 'Groups'       },
-  { key: 'pages',    label: 'Pages'        },
-  { key: 'discover', label: 'Discover'     },
+  { key: 'posts',    labelKey: 'server.publicPosts' },
+  { key: 'circles',  labelKey: 'nav.circles'        },
+  { key: 'groups',   labelKey: 'nav.groups'         },
+  { key: 'pages',    labelKey: 'nav.pages'          },
+  { key: 'discover', labelKey: 'nav.discover'       },
 ]
 
 function stripHtml(s) {
@@ -55,6 +56,7 @@ function resolveUrl(url, baseUrl) {
 // ── Add-to-Circle modal — adds `@<domain>` to one of the viewer's circles. ──────
 
 function AddServerToCircleModal({ domain, authUser, client, onClose }) {
+  const { t } = useTranslation()
   const [circles, setCircles] = useState([])
   const [loading, setLoading] = useState(true)
   const [adding, setAdding] = useState(null)
@@ -70,21 +72,21 @@ function AddServerToCircleModal({ domain, authUser, client, onClose }) {
     setAdding(circle.id)
     try {
       await client.activities.addToCircle({ circleId: circle.id, memberId: `@${domain}` })
-      toast.success(`${domain} added to ${circle.name}`)
+      toast.success(t('server.addedToCircle', { name: domain, circle: circle.name }))
       onClose()
     } catch (err) {
-      toast.error('Failed to add to circle', { detail: err.message })
+      toast.error(t('server.addToCircleFailed'), { detail: err.message })
       setAdding(null)
     }
   }
 
   return (
-    <Modal open title={`Add ${domain} to Circle`} onClose={onClose}>
+    <Modal open title={t('profile.addToCircleTitle', { name: domain })} onClose={onClose}>
       {loading ? (
         <Spinner centered />
       ) : circles.length === 0 ? (
         <p className="font-ui text-sm text-base-content/50 py-2">
-          No circles yet. <Link to="/circles/new" className="underline" onClick={onClose}>Create one first.</Link>
+          <Trans i18nKey="server.noCirclesCreate" components={{ 1: <Link to="/circles/new" className="underline" onClick={onClose} /> }} />
         </p>
       ) : (
         <div className="flex flex-col -mx-6">
@@ -93,10 +95,11 @@ function AddServerToCircleModal({ domain, authUser, client, onClose }) {
               key={circle.id}
               onClick={() => handleAdd(circle)}
               disabled={!!adding}
+              aria-busy={adding === circle.id}
               className="flex items-center gap-3 px-6 py-3 text-left hover:bg-base-200 transition-colors border-b border-base-300 last:border-b-0 disabled:opacity-50"
             >
               {adding === circle.id
-                ? <Loader size={14} className="animate-spin shrink-0 text-base-content/40" />
+                ? <Loader size={14} className="animate-spin shrink-0 text-base-content/40" aria-hidden="true" />
                 : <CircleIcon type="circle" size="sm" className="shrink-0 opacity-50" />}
               <span className="font-ui text-sm">{circle.name}</span>
             </button>
@@ -110,6 +113,7 @@ function AddServerToCircleModal({ domain, authUser, client, onClose }) {
 // ── Cached entity row (Circles / Groups) ────────────────────────────────────────
 
 function EntityRow({ item, to, type }) {
+  const { t } = useTranslation()
   const blurb = stripHtml(item.summary || item.description)
   const inner = (
     <>
@@ -122,7 +126,7 @@ function EntityRow({ item, to, type }) {
         <span className="font-ui text-sm font-bold text-base-content truncate">{item.name}</span>
         {typeof item.memberCount === 'number' && item.memberCount > 0 && (
           <span className="font-ui text-xs uppercase tracking-widest text-base-content/50">
-            {item.memberCount.toLocaleString()} members
+            {t('common.members', { count: item.memberCount })}
           </span>
         )}
         {blurb && <p className="font-reading text-sm text-base-content/70 leading-snug line-clamp-2">{blurb}</p>}
@@ -137,10 +141,11 @@ function EntityRow({ item, to, type }) {
 // ── Popular Media strip ─────────────────────────────────────────────────────────
 
 function MediaStrip({ items, baseUrl, onDiscoverMore }) {
+  const { t } = useTranslation()
   if (!items?.length) return null
   return (
     <div className="flex flex-col gap-2">
-      <p className="font-ui text-[11px] uppercase tracking-widest text-base-content/55">Popular Media</p>
+      <h2 className="font-ui text-[11px] uppercase tracking-widest text-base-content/55">{t('server.popularMedia')}</h2>
       <div className="flex gap-2 overflow-x-auto pb-2">
         {items.map((item, i) => (
           <DiscoverMediaTile key={`${item.id}:${i}`} item={item} size={140} baseUrl={baseUrl} showAuthor />
@@ -152,8 +157,8 @@ function MediaStrip({ items, baseUrl, onDiscoverMore }) {
             style={{ width: 140, height: 140 }}
             className="shrink-0 bg-secondary flex flex-col items-center justify-center gap-1 hover:opacity-90 transition-opacity"
           >
-            <ChevronRight size={22} className="text-secondary-content" />
-            <span className="font-ui uppercase tracking-widest text-[9px] text-secondary-content">Discover More</span>
+            <ChevronRight size={22} className="text-secondary-content" aria-hidden="true" />
+            <span className="font-ui uppercase tracking-widest text-[9px] text-secondary-content">{t('server.discoverMore')}</span>
           </button>
         )}
       </div>
@@ -174,19 +179,21 @@ function StatPill({ label, value }) {
 }
 
 function TabBar({ tab, onSelect }) {
+  const { t } = useTranslation()
   return (
-    <div className="flex gap-0 overflow-x-auto border-b-2 border-base-300">
+    <div className="flex gap-0 overflow-x-auto border-b-2 border-base-300" role="group" aria-label={t('server.a11y.tabs')}>
       {TABS.map((tItem) => (
         <button
           key={tItem.key}
           onClick={() => onSelect(tItem.key)}
+          aria-pressed={tab === tItem.key}
           className={`px-4 py-3 font-ui uppercase tracking-widest text-[11px] whitespace-nowrap transition-colors border-b-2 -mb-0.5 ${
             tab === tItem.key
               ? 'text-base-content border-primary font-bold'
               : 'text-base-content/50 border-transparent hover:text-base-content'
           }`}
         >
-          {tItem.label}
+          {t(tItem.labelKey)}
         </button>
       ))}
     </div>
@@ -230,11 +237,11 @@ export default function ServerPage() {
       const res = await client.feeds.getServer({ domain })
       setServer(res?.server ?? res?.item ?? res ?? null)
     } catch (err) {
-      setError(err?.message || 'Could not load this server.')
+      setError(err?.message || t('server.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client, domain])
+  }, [client, domain, t])
 
   const loadPosts = useCallback(async ({ page = 1, append = false } = {}) => {
     if (!domain) return
@@ -269,12 +276,12 @@ export default function ServerPage() {
       setPostsTotal(data.totalItems ?? items.length)
       setPostsPage(page)
     } catch (e) {
-      setPostsError(e?.name === 'AbortError' ? 'Request timed out.' : (e?.message || 'Could not load posts.'))
+      setPostsError(e?.name === 'AbortError' ? t('server.timedOut') : (e?.message || t('server.postsLoadFailed')))
     } finally {
       setPostsLoading(false)
       setLoadingMore(false)
     }
-  }, [domain, remoteBase, client])
+  }, [domain, remoteBase, client, t])
 
   const loadDiscover = useCallback(async () => {
     if (!domain) return
@@ -298,12 +305,12 @@ export default function ServerPage() {
       setRecSections(sections)
       setRecBg(data.background ? resolveUrl(data.background, remoteBase) : null)
     } catch (e) {
-      setRecError(e?.name === 'AbortError' ? 'Request timed out.' : (e?.message || "Could not load this server's Discover."))
+      setRecError(e?.name === 'AbortError' ? t('server.timedOut') : (e?.message || t('server.discoverLoadFailed')))
       setRecSections([])
     } finally {
       setRecLoading(false)
     }
-  }, [domain, remoteBase, client])
+  }, [domain, remoteBase, client, t])
 
   useEffect(() => { load() }, [load])
 
@@ -371,7 +378,7 @@ export default function ServerPage() {
         </div>
 
         {server.stale && (
-          <p className="font-ui text-xs text-warning">Showing cached data — server unreachable</p>
+          <p className="font-ui text-xs text-warning">{t('server.stale')}</p>
         )}
 
         {server.description && (
@@ -382,16 +389,16 @@ export default function ServerPage() {
 
         {server.location?.name && (
           <div className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/50">
-            <MapPin size={13} /> {server.location.name}
+            <MapPin size={13} aria-hidden="true" /> {server.location.name}
           </div>
         )}
 
         {/* Stat pills */}
         <div className="flex flex-wrap gap-8 mt-1">
-          <StatPill label="Users" value={server.userCount} />
-          <StatPill label="Posts" value={server.postCount} />
+          <StatPill label={t('server.users')} value={server.userCount} />
+          <StatPill label={t('server.posts')} value={server.postCount} />
           {server.openRegistrations != null && (
-            <StatPill label="Registration" value={server.openRegistrations ? 'Open' : 'Closed'} />
+            <StatPill label={t('server.registration')} value={server.openRegistrations ? t('server.open') : t('server.closed')} />
           )}
         </div>
 
@@ -402,7 +409,7 @@ export default function ServerPage() {
               onClick={() => setPickerOpen(true)}
               className="flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 transition-opacity"
             >
-              <PlusCircle size={14} /> Add to Circle
+              <PlusCircle size={14} aria-hidden="true" /> {t('profile.addToCircle')}
             </button>
           )}
           <a
@@ -411,7 +418,7 @@ export default function ServerPage() {
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-primary hover:opacity-70 transition-opacity"
           >
-            <ExternalLink size={11} /> {t('server.visit', { domain })}
+            <ExternalLink size={11} aria-hidden="true" /> {t('server.visit', { domain })}
           </a>
           {authUser && (
             <ServerMoreMenu domain={domain} client={client} authUser={authUser} />
@@ -433,7 +440,7 @@ export default function ServerPage() {
           ) : postsError ? (
             <ErrorState message={postsError} onRetry={() => loadPosts({ page: 1 })} />
           ) : posts.length === 0 ? (
-            <EmptyState message="No public posts yet." />
+            <EmptyState message={t('server.noPublicPosts')} />
           ) : (
             <div className="flex flex-col">
               {posts.map((post) => <PostCard key={post.id} post={post} />)}
@@ -446,7 +453,7 @@ export default function ServerPage() {
                       onClick={() => loadPosts({ page: postsPage + 1, append: true })}
                       className="px-6 py-3 border-2 border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/70 hover:border-primary hover:text-primary transition-colors"
                     >
-                      Load more
+                      {t('common.loadMore')}
                     </button>
                   )}
                 </div>
@@ -457,7 +464,7 @@ export default function ServerPage() {
 
         {tab === 'circles' && (
           circles.length === 0 ? (
-            <EmptyState message="No public circles cached." />
+            <EmptyState message={t('server.noCachedCircles')} />
           ) : (
             <div className="flex flex-col">
               {circles.map((c) => (
@@ -469,7 +476,7 @@ export default function ServerPage() {
 
         {tab === 'groups' && (
           groups.length === 0 ? (
-            <EmptyState message="No public groups cached." />
+            <EmptyState message={t('server.noCachedGroups')} />
           ) : (
             <div className="flex flex-col">
               {groups.map((g) => (
@@ -481,7 +488,7 @@ export default function ServerPage() {
 
         {tab === 'pages' && (
           pages.length === 0 ? (
-            <EmptyState message="No public pages cached." />
+            <EmptyState message={t('server.noCachedPages')} />
           ) : (
             <div className="flex flex-col">
               {pages.map((p) => (
@@ -492,9 +499,9 @@ export default function ServerPage() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 py-3 border-b border-base-300 hover:bg-base-200 px-2 -mx-2 transition-colors"
                 >
-                  <ExternalLink size={12} className="text-base-content/40 shrink-0" />
+                  <ExternalLink size={12} className="text-base-content/40 shrink-0" aria-hidden="true" />
                   <span className="font-ui text-sm text-base-content truncate flex-1">{p.title || p.name}</span>
-                  <ChevronRight size={14} className="text-base-content/40 shrink-0" />
+                  <ChevronRight size={14} className="text-base-content/40 shrink-0" aria-hidden="true" />
                 </a>
               ))}
             </div>
@@ -514,7 +521,7 @@ export default function ServerPage() {
             <div className="absolute inset-0 bg-black/40" aria-hidden="true" />
             <div className="relative z-10 py-3">
               {recLoading ? (
-                <div className="py-16 flex justify-center"><span className="loading loading-spinner loading-lg text-white/70" /></div>
+                <div className="py-16 flex justify-center"><span className="loading loading-spinner loading-lg text-white/70" role="status" aria-label={t('common.loading')} /></div>
               ) : recError ? (
                 <div className="bg-black/50 px-6 py-16 flex flex-col items-center gap-4">
                   <p className="font-ui text-sm text-white text-center">{recError}</p>
@@ -522,13 +529,13 @@ export default function ServerPage() {
                     onClick={loadDiscover}
                     className="px-5 py-2.5 bg-white/10 hover:bg-white/20 font-ui text-xs uppercase tracking-widest text-white transition-colors"
                   >
-                    Retry
+                    {t('feed.retry')}
                   </button>
                 </div>
               ) : !recSections || recSections.length === 0 ? (
                 <div className="bg-black/50 px-6 py-16">
                   <p className="font-ui text-base text-white/80 text-center">
-                    This server hasn't featured anything to discover yet.
+                    {t('server.noDiscover')}
                   </p>
                 </div>
               ) : (

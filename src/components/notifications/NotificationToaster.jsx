@@ -8,6 +8,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 import { MessageSquare, Heart, UserPlus, Bell, Users, X } from 'lucide-react'
 import { useClient } from '../../hooks/useClient'
 import { useNotificationPoll } from '../../hooks/useNotificationPoll'
@@ -36,6 +37,7 @@ const TYPE_ACCENT = {
 // ── Single toast ──────────────────────────────────────────────────────────────
 
 function Toast({ toast, onDismiss }) {
+  const { t } = useTranslation()
   const navigate  = useNavigate()
   const client    = useClient()
   const [pct, setPct] = useState(100)
@@ -88,10 +90,10 @@ function Toast({ toast, onDismiss }) {
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onDismiss(toast.id) }}
-          aria-label="Dismiss notification"
+          aria-label={t('notif.a11y.dismiss')}
           className="shrink-0 p-0.5 -mr-0.5 text-base-content/25 hover:text-base-content/70 transition-colors"
         >
-          <X size={11} />
+          <X size={11} aria-hidden="true" />
         </button>
       </div>
 
@@ -111,12 +113,13 @@ export default function NotificationToaster() {
   const user          = useSelector((s) => s.auth.user)
   const toastsEnabled = useSelector((s) => s.auth.user?.prefs?.notifications?.toasts ?? true)
   const poll          = useNotificationPoll()
+  const { t }         = useTranslation()
   const [toasts, setToasts] = useState([])
   const seenIds   = useRef(new Set())
   const baselined = useRef(null) // userId the seen-set was baselined for
 
   const dismiss = useCallback((id) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id))
+    setToasts((prev) => prev.filter((x) => x.id !== id))
   }, [])
 
   useEffect(() => {
@@ -140,21 +143,21 @@ export default function NotificationToaster() {
       const incoming = fresh.slice(0, MAX_VISIBLE).map((n) => ({
         id:        n.id,
         type:      n.type,
-        actorName: n.actorName ?? n.actor?.name ?? 'Someone',
+        actorName: n.actorName ?? n.actor?.name ?? t('post.someone'),
         summary:   n.summary  ?? '',
         href:      n.href     ?? null,
       }))
       // Newest at front; cap total visible
       return [...incoming, ...prev].slice(0, MAX_VISIBLE)
     })
-  }, [poll, toastsEnabled])
+  }, [poll, toastsEnabled, t])
 
   if (!user || toasts.length === 0) return null
 
   return createPortal(
     <div
       role="region"
-      aria-label="Incoming notifications"
+      aria-label={t('notif.a11y.incoming')}
       aria-live="polite"
       aria-atomic="false"
       className="fixed bottom-5 right-5 z-[200] flex flex-col-reverse gap-2 pointer-events-none"
@@ -165,9 +168,9 @@ export default function NotificationToaster() {
           to   { opacity: 1; transform: translateX(0); }
         }
       `}</style>
-      {toasts.map((t) => (
-        <div key={t.id} className="pointer-events-auto">
-          <Toast toast={t} onDismiss={dismiss} />
+      {toasts.map((item) => (
+        <div key={item.id} className="pointer-events-auto">
+          <Toast toast={item} onDismiss={dismiss} />
         </div>
       ))}
     </div>,

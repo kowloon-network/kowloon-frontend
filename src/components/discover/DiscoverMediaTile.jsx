@@ -9,6 +9,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Music, Play, X } from 'lucide-react'
 import AudioPlayer from '../ui/AudioPlayer'
 import sizedUrl from '../../lib/sizedUrl'
@@ -25,18 +26,21 @@ function resolveUrl(url, baseUrl) {
 
 // Fullscreen video overlay — autoplays, native controls, click backdrop / X closes.
 function FullscreenVideo({ src, onClose }) {
+  const { t } = useTranslation()
   return createPortal(
     <div
       className="fixed inset-0 z-[300] bg-black/90 flex items-center justify-center"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
     >
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close"
+        aria-label={t('common.close')}
         className="absolute top-5 right-5 z-10 bg-black/55 p-2 text-white hover:text-white/70 transition-colors"
       >
-        <X size={22} strokeWidth={2} />
+        <X size={22} strokeWidth={2} aria-hidden="true" />
       </button>
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <video
@@ -57,7 +61,7 @@ function AuthorOverlay({ author, baseUrl }) {
   return (
     <>
       <div className="absolute inset-x-0 bottom-0 h-9 bg-black/50 pointer-events-none" />
-      <div className="absolute inset-x-0 bottom-0 px-2 py-1.5 flex items-center gap-1.5 pointer-events-none">
+      <div className="absolute inset-x-0 bottom-0 px-2 py-1.5 flex items-center gap-1.5 pointer-events-none" aria-hidden="true">
         {icon
           ? <img src={sizedUrl(icon, 100)} alt="" className="w-4 h-4 rounded-full object-cover shrink-0" />
           : <div className="w-4 h-4 rounded-full bg-white/30 shrink-0" />}
@@ -69,12 +73,14 @@ function AuthorOverlay({ author, baseUrl }) {
 
 export default function DiscoverMediaTile({ item, size = 150, baseUrl, showAuthor }) {
   const [videoOpen, setVideoOpen] = useState(false)
+  const { t } = useTranslation()
   const cw = useCompactWarning(item)
   const kind = item.mediaKind || 'image'
   const img = resolveUrl(item.mediaImage || item.featuredImage, baseUrl)
   const playUrl = resolveUrl(item.mediaUrl, baseUrl)
   const author = item.actor || {}
   const dims = { width: size, height: size }
+  const authorName = author.name || author.id || ''
 
   // ── Behind a content warning or sensitive: a plain tile that opens the
   // post, where the reader can choose to see it. ──
@@ -83,10 +89,11 @@ export default function DiscoverMediaTile({ item, size = 150, baseUrl, showAutho
       <Link
         to={`/posts/${encodeURIComponent(item.id)}`}
         style={dims}
+        aria-label={t('discovery.a11y.openPost', { name: authorName })}
         className="shrink-0 relative flex items-center justify-center bg-base-200 overflow-hidden p-2"
       >
         <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/60 text-center line-clamp-4">
-          {cw.text || 'Sensitive media'}
+          {cw.text || t('post.cw.sensitiveMedia')}
         </span>
         {showAuthor && <AuthorOverlay author={author} baseUrl={baseUrl} />}
       </Link>
@@ -109,13 +116,14 @@ export default function DiscoverMediaTile({ item, size = 150, baseUrl, showAutho
         <button
           type="button"
           onClick={() => setVideoOpen(true)}
+          aria-label={t('discovery.a11y.playVideo', { name: authorName })}
           style={dims}
           className="shrink-0 relative block bg-neutral-900 overflow-hidden group"
         >
           {img
             ? <img src={sizedUrl(img, 400)} alt="" className="w-full h-full object-cover" />
             : <div className="w-full h-full" />}
-          <span className="absolute top-1.5 right-1.5 w-[30px] h-[30px] rounded-full bg-black/45 flex items-center justify-center">
+          <span aria-hidden="true" className="absolute top-1.5 right-1.5 w-[30px] h-[30px] rounded-full bg-black/45 flex items-center justify-center">
             <Play size={14} className="text-white translate-x-px" fill="currentColor" strokeWidth={0} />
           </span>
           {showAuthor && <AuthorOverlay author={author} baseUrl={baseUrl} />}
@@ -130,13 +138,14 @@ export default function DiscoverMediaTile({ item, size = 150, baseUrl, showAutho
     <Link
       to={`/posts/${encodeURIComponent(item.id)}`}
       style={dims}
+      aria-label={t('discovery.a11y.openPost', { name: authorName })}
       className="shrink-0 relative block bg-base-300 overflow-hidden"
     >
       {kind === 'image' && img ? (
         <img src={sizedUrl(img, 400)} alt="" className="w-full h-full object-cover" />
       ) : (
         <div className="w-full h-full flex items-center justify-center bg-secondary">
-          <Music size={24} className="text-secondary-content opacity-80" />
+          <Music size={24} className="text-secondary-content opacity-80" aria-hidden="true" />
         </div>
       )}
       {showAuthor && <AuthorOverlay author={author} baseUrl={baseUrl} />}

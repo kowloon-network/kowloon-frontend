@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { ChevronRight, Newspaper, Users, Globe, Bookmark as BookmarkIcon, FileText } from 'lucide-react'
 import { useClient } from '../../hooks/useClient'
 import CircleIcon from '../ui/CircleIcon'
@@ -66,13 +67,14 @@ function PostImageCard({ item, img }) {
 
 // A text post: type label, as much preview as fits, author at the foot.
 function PostTextCard({ item, warning }) {
+  const { t } = useTranslation()
   const author = item.actor || {}
   const text = warning || item.title || item.summary || item.preview || ''
   return (
     <Link to={`/posts/${encodeURIComponent(item.id)}`} className={`${squareCls} flex flex-col p-3`} style={sq}>
       <div className="flex items-center gap-1.5 mb-1.5">
-        <Newspaper size={11} className="text-base-content/40" />
-        <span className="font-ui uppercase tracking-widest text-[9px] text-base-content/45">{item.type || 'Post'}</span>
+        <Newspaper size={11} className="text-base-content/40" aria-hidden="true" />
+        <span className="font-ui uppercase tracking-widest text-[9px] text-base-content/45">{item.type || t('common.post')}</span>
       </div>
       <p className="font-ui text-[11px] leading-snug text-base-content line-clamp-5 flex-1">{text}</p>
       <div className="flex items-center gap-1.5 mt-2">
@@ -86,6 +88,7 @@ function PostTextCard({ item, warning }) {
 }
 
 function EntityCard({ item, to, type }) {
+  const { t } = useTranslation()
   const blurb = item.summary || item.description
   return (
     <Link to={to} className={`${squareCls} flex flex-col p-3`} style={sq}>
@@ -93,7 +96,7 @@ function EntityCard({ item, to, type }) {
       <span className="font-ui text-sm font-bold truncate mt-2 text-base-content">{item.name}</span>
       {typeof item.memberCount === 'number' && item.memberCount > 0 && (
         <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/45 mt-0.5">
-          {item.memberCount} {item.memberCount === 1 ? 'member' : 'members'}
+          {t('common.members', { count: item.memberCount })}
         </span>
       )}
       {blurb && <p className="font-ui text-[11px] leading-snug text-base-content/70 line-clamp-3 mt-1">{blurb}</p>}
@@ -102,11 +105,12 @@ function EntityCard({ item, to, type }) {
 }
 
 function LinkySquare({ item, to, href, Icon }) {
+  const { t } = useTranslation()
   const inner = (
     <>
       <div className="flex items-center gap-1.5 mb-1.5">
-        <Icon size={11} className="text-base-content/40" />
-        <span className="font-ui uppercase tracking-widest text-[9px] text-base-content/45">{item.refType}</span>
+        <Icon size={11} className="text-base-content/40" aria-hidden="true" />
+        <span className="font-ui uppercase tracking-widest text-[9px] text-base-content/45">{t(`discovery.refTypes.${item.refType}`, item.refType)}</span>
       </div>
       <p className="font-ui text-sm font-bold leading-snug line-clamp-2 text-base-content">{item.title || item.name}</p>
       {item.summary && <p className="font-ui text-[11px] leading-snug text-base-content/70 line-clamp-3 mt-1">{item.summary}</p>}
@@ -132,6 +136,7 @@ function SquareCard({ item }) {
 
 export default function FeedDiscoverRow({ refreshKey = 0 }) {
   const client = useClient()
+  const { t } = useTranslation()
   const [items, setItems] = useState([])
 
   useEffect(() => {
@@ -167,9 +172,9 @@ export default function FeedDiscoverRow({ refreshKey = 0 }) {
   return (
     <div className="mb-5 -mt-1">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="font-display text-lg tracking-wide leading-none">Discover</h2>
+        <h2 className="font-display text-lg tracking-wide leading-none">{t('nav.discover')}</h2>
         <Link to="/discover" className="flex items-center gap-0.5 font-ui text-[10px] uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors">
-          See all <ChevronRight size={12} />
+          {t('discovery.seeAll')} <ChevronRight size={12} aria-hidden="true" />
         </Link>
       </div>
       <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">

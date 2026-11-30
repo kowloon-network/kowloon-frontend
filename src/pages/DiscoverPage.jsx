@@ -31,6 +31,7 @@ const hexMask = {
 // ── HeartButton ───────────────────────────────────────────────────────────────
 
 function HeartButton({ circle, client }) {
+  const { t } = useTranslation()
   const [reacted, setReacted] = useState(circle.userReacted ?? false)
   const [count, setCount] = useState(circle.reactCount ?? 0)
   const [busy, setBusy] = useState(false)
@@ -45,7 +46,7 @@ function HeartButton({ circle, client }) {
       setReacted(true)
       setCount((n) => n + 1)
     } catch (err) {
-      toast.error('Could not react', { detail: err.message })
+      toast.error(t('discovery.reactFailed'), { detail: err.message })
     }
     setBusy(false)
   }
@@ -54,13 +55,20 @@ function HeartButton({ circle, client }) {
     <button
       onClick={handleReact}
       disabled={busy || reacted}
-      title={reacted ? 'Liked' : 'Like this circle'}
+      title={reacted ? t('discovery.liked') : t('discovery.likeCircle')}
+      aria-label={reacted ? t('discovery.liked') : t('discovery.likeCircle')}
+      aria-pressed={reacted}
       className={`flex items-center gap-1 font-ui text-xs transition-colors shrink-0 disabled:cursor-default ${
         reacted ? 'text-error' : 'text-white/40 hover:text-error'
       }`}
     >
-      <Heart size={14} fill={reacted ? 'currentColor' : 'none'} />
-      {count > 0 ? <span>{count}</span> : null}
+      <Heart size={14} fill={reacted ? 'currentColor' : 'none'} aria-hidden="true" />
+      {count > 0 ? (
+        <span>
+          <span aria-hidden="true">{count}</span>
+          <span className="sr-only">{t('discovery.a11y.likeCount', { count })}</span>
+        </span>
+      ) : null}
     </button>
   )
 }
@@ -71,7 +79,7 @@ function CircleCard({ circle, isLoggedIn, client }) {
   const { t } = useTranslation()
   return (
     <div className="flex items-start gap-4 py-5 border-b border-white/10 group">
-      <Link to={`/circles/${encodeURIComponent(circle.id)}`} className="shrink-0 mt-1">
+      <Link to={`/circles/${encodeURIComponent(circle.id)}`} className="shrink-0 mt-1" aria-hidden="true" tabIndex={-1}>
         {circle.icon ? (
           <img
             loading="lazy"
@@ -105,7 +113,7 @@ function CircleCard({ circle, isLoggedIn, client }) {
                   >
                     {circle.actor.name ?? circle.actor.displayName ?? circle.actorId}
                   </Link>
-                  <span>·</span>
+                  <span aria-hidden="true">·</span>
                 </>
               )}
               <span>{t('common.members', { count: circle.memberCount ?? 0 })}</span>
@@ -133,6 +141,7 @@ function CircleCard({ circle, isLoggedIn, client }) {
 // ── UserRow ───────────────────────────────────────────────────────────────────
 
 function UserRow({ user }) {
+  const { t } = useTranslation()
   const displayName = user.profile?.name ?? user.username ?? user.id
   const icon = user.profile?.icon
 
@@ -141,7 +150,7 @@ function UserRow({ user }) {
       {icon ? (
         <img
           src={sizedUrl(icon, 100)}
-          alt={displayName}
+          alt=""
           className="w-9 h-9 object-cover rounded-full shrink-0"
         />
       ) : (
@@ -160,7 +169,7 @@ function UserRow({ user }) {
         to={`/users/${encodeURIComponent(user.id)}`}
         className="font-ui text-xs uppercase tracking-widest text-white/60 hover:text-primary transition-colors shrink-0"
       >
-        View
+        {t('discovery.view')}
       </Link>
     </div>
   )
@@ -220,9 +229,9 @@ export default function DiscoverPage() {
     client.feeds
       .getCircles({ sort: 'reacts', limit: 20 })
       .then((res) => setCircles(res?.orderedItems ?? []))
-      .catch((e) => setCirclesError(e?.message || 'Could not load circles.'))
+      .catch((e) => setCirclesError(e?.message || t('discovery.circlesLoadFailed')))
       .finally(() => setCirclesLoading(false))
-  }, [client])
+  }, [client, t])
 
   // Debounced user search
   useEffect(() => {
@@ -275,29 +284,30 @@ export default function DiscoverPage() {
             <button
               onClick={dismissBanner}
               className="absolute top-3 right-3 text-white/60 hover:text-white transition-colors"
-              aria-label="Dismiss"
+              aria-label={t('a11y.dismiss')}
             >
-              <X size={16} />
+              <X size={16} aria-hidden="true" />
             </button>
-            <p className="font-display text-3xl text-white mb-1">Welcome to Kowloon.</p>
+            <p className="font-display text-3xl text-white mb-1">{t('discovery.welcomeTitle')}</p>
             <p className="font-reading text-base text-white/80 leading-relaxed">
-              Explore what the server recommends below, or search for people to add to your circles.
+              {t('discovery.welcomeBody')}
             </p>
           </div>
         )}
 
         {/* Header — slim screen title like the app (which shows "Discover" in the
             top bar, then goes straight to search + shelves). No oversized hero. */}
-        <h1 className="font-display text-3xl tracking-wide leading-none text-white">Discover</h1>
+        <h1 className="font-display text-3xl tracking-wide leading-none text-white">{t('nav.discover')}</h1>
 
         {/* Search */}
         <div className="relative">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50 pointer-events-none" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50 pointer-events-none" aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('search.peoplePlaceholder')}
+            aria-label={t('search.peoplePlaceholder')}
             className="w-full bg-black/30 border border-white/15 pl-9 pr-4 py-2.5 font-ui text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white/40"
           />
         </div>
@@ -305,15 +315,15 @@ export default function DiscoverPage() {
         {/* User results */}
         {showUserResults && (
           <div className="bg-black/50 px-4 py-3 flex flex-col gap-1">
-            <p className="font-ui text-[10px] uppercase tracking-widest text-white/50 mb-1">People</p>
+            <h2 className="font-ui text-[10px] uppercase tracking-widest text-white/50 mb-1">{t('search.people')}</h2>
             {usersLoading ? (
-              <div className="py-6 flex justify-center"><span className="loading loading-spinner text-white/70" /></div>
+              <div className="py-6 flex justify-center"><span className="loading loading-spinner text-white/70" role="status" aria-label={t('common.loading')} /></div>
             ) : users.length > 0 ? (
               <div className="flex flex-col">
                 {users.map((u) => <UserRow key={u.id} user={u} />)}
               </div>
             ) : (
-              <p className="font-ui text-sm text-white/50 py-3">No people found for "{query.trim()}".</p>
+              <p className="font-ui text-sm text-white/50 py-3">{t('discovery.noPeople', { query: query.trim() })}</p>
             )}
           </div>
         )}
@@ -321,20 +331,20 @@ export default function DiscoverPage() {
         {/* Curated shelves (server Discover items); fall back to popular circles. */}
         {!showUserResults && (
           recsLoading ? (
-            <div className="py-16 flex justify-center"><span className="loading loading-spinner loading-lg text-white/70" /></div>
+            <div className="py-16 flex justify-center"><span className="loading loading-spinner loading-lg text-white/70" role="status" aria-label={t('common.loading')} /></div>
           ) : sections.length > 0 ? (
             <div className="flex flex-col">
               {sections.map((s) => <DiscoveryShelf key={s.id} section={s} baseUrl={baseUrl} onDark />)}
             </div>
           ) : (
             <div className="bg-black/45 px-4 py-4">
-              <p className="font-ui text-[10px] uppercase tracking-widest text-white/50 mb-1">Popular Circles</p>
+              <h2 className="font-ui text-[10px] uppercase tracking-widest text-white/50 mb-1">{t('sidebar.popularCircles')}</h2>
               {circlesLoading ? (
-                <div className="py-8 flex justify-center"><span className="loading loading-spinner text-white/70" /></div>
+                <div className="py-8 flex justify-center"><span className="loading loading-spinner text-white/70" role="status" aria-label={t('common.loading')} /></div>
               ) : circlesError ? (
                 <p className="font-ui text-sm text-error">{circlesError}</p>
               ) : circles.length === 0 ? (
-                <EmptyState message="No public circles yet. Be the first to create one." />
+                <EmptyState message={t('discovery.noPublicCircles')} />
               ) : (
                 <div className="flex flex-col">
                   {circles.map((circle) => (
