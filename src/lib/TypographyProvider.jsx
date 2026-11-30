@@ -12,6 +12,7 @@ import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { useClient } from '../hooks/useClient'
 import { patchUser } from '../features/auth/authSlice'
+import { toast } from '../app/toast'
 import {
   DEFAULT_TYPOGRAPHY,
   normalizeTypography,
@@ -57,7 +58,7 @@ export function TypographyProvider({ children }) {
         pendingRef.current = null
         syncTimer.current = null
         if (val) {
-          client.activities.updateProfile({ prefs: { typography: val } }).catch(() => {})
+          client.activities.updateProfile({ prefs: { typography: val } }).catch((e) => toast.error("Couldn't save that setting", { detail: e?.message }))
         }
       }, SYNC_DEBOUNCE_MS)
     }

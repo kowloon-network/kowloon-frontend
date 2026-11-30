@@ -13,6 +13,7 @@ import { setActiveTheme } from '../features/theme/themeSlice'
 import { patchUser, logoutAsync } from '../features/auth/authSlice'
 import { useNavigate } from 'react-router-dom'
 import { useTypography } from '../lib/TypographyProvider'
+import { toast } from '../app/toast'
 import {
   FONTS,
   FONT_SIZE_ORDER, FONT_SIZE_LABELS,
@@ -809,18 +810,25 @@ export default function ProfilePage() {
     setPrefs(nextPrefs)
     dispatch(patchUser({ prefs: nextPrefs }))
     if (client?.auth?._user) client.auth._user.prefs = nextPrefs
-    client?.activities?.updateProfile?.({ updates: { prefs: payload } }).catch(() => {})
+    client?.activities?.updateProfile?.({ updates: { prefs: payload } }).catch((e) => toast.error("Couldn't save that setting", { detail: e?.message }))
   }, [client, dispatch])
 
   // Save state
   const [saving, setSaving] = useState(false)
   const [saved, setSaved]   = useState(false)
   const [error, setError]   = useState(null)
+  // Uploads in flight: Save waits for them, and a failed upload says so and
+  // puts the old picture back (2026-11-29 audit: a failed upload looked
+  // saved, and Save mid-upload stored the old picture).
+  const [uploading, setUploading] = useState(0)
 
   const handleIconFile = async (e) => {
     const file = e.target.files?.[0]
     if (!file) return
+    const previous = iconPreview
     setIconPreview(URL.createObjectURL(file))
+    setUploading((n) => n + 1)
+    setError(null)
     try {
       const res = await client.files.upload({
         file,
@@ -833,15 +841,21 @@ export default function ProfilePage() {
       } else if (res?.file?.url) {
         setIconUrl(res.file.url)
       }
-    } catch {
-      // Preview stays; save will use previous iconUrl if upload failed
+    } catch (err) {
+      setIconPreview(previous)
+      setError(t('profile.uploadFailed', { defaultValue: "That picture didn't upload: {{msg}}", msg: err?.message || 'please try again' }))
+    } finally {
+      setUploading((n) => n - 1)
     }
   }
 
   const handleFeaturedFile = async (e) => {
     const file = e.target.files?.[0]
     if (!file) return
+    const previous = featuredPreview
     setFeaturedPreview(URL.createObjectURL(file))
+    setUploading((n) => n + 1)
+    setError(null)
     try {
       const res = await client.files.upload({
         file,
@@ -854,8 +868,11 @@ export default function ProfilePage() {
       } else if (res?.file?.url) {
         setFeaturedUrl(res.file.url)
       }
-    } catch {
-      // Preview stays; save will use previous featuredUrl if upload failed
+    } catch (err) {
+      setFeaturedPreview(previous)
+      setError(t('profile.uploadFailed', { defaultValue: "That picture didn't upload: {{msg}}", msg: err?.message || 'please try again' }))
+    } finally {
+      setUploading((n) => n - 1)
     }
   }
 
@@ -870,7 +887,7 @@ export default function ProfilePage() {
   const handleThemeSelect = (themeId) => {
     dispatch(setActiveTheme(themeId))
     if (client) {
-      client.activities.updateProfile({ prefs: { theme: themeId } }).catch(() => {})
+      client.activities.updateProfile({ prefs: { theme: themeId } }).catch((e) => toast.error("Couldn't save that setting", { detail: e?.message }))
     }
   }
 
@@ -1241,7 +1258,7 @@ export default function ProfilePage() {
         <button
           type="button"
           onClick={handleSave}
-          disabled={saving}
+          disabled={saving || uploading > 0}
           className="px-6 py-2.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
         >
           {saving

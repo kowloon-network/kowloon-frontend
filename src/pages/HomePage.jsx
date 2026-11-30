@@ -22,6 +22,7 @@ import FeedDiscoverRow from '../components/discover/FeedDiscoverRow'
 import CopyCircleMenu from '../components/circles/CopyCircleMenu'
 import NewCircleModal from '../components/circles/NewCircleModal'
 import RssFeedLink from '../components/ui/RssFeedLink'
+import { toast } from '../app/toast'
 import { useTrackScrollAnchor, useRestoreScrollAnchor } from '../hooks/useScrollAnchor'
 
 // Normalize a page-based feed response into { items, nextCursor, hasMore }.
@@ -277,11 +278,11 @@ export default function HomePage() {
 
   const handleSetDefaultView = () => {
     dispatch(setDefaultView(view))
-    client?.activities?.updateProfile?.({ updates: { prefs: { defaultFeedView: view } } }).catch(() => {})
+    client?.activities?.updateProfile?.({ updates: { prefs: { defaultFeedView: view } } }).catch((e) => toast.error("Couldn't save that setting", { detail: e?.message }))
   }
   const handleSetDefaultTypes = () => {
     dispatch(setDefaultTypes(activeTypes))
-    client?.activities?.updateProfile?.({ updates: { prefs: { defaultPostView: activeTypes } } }).catch(() => {})
+    client?.activities?.updateProfile?.({ updates: { prefs: { defaultPostView: activeTypes } } }).catch((e) => toast.error("Couldn't save that setting", { detail: e?.message }))
   }
 
   // ── Logged-in view ────────────────────────────────────────────────────────
