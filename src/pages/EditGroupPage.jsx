@@ -1,12 +1,14 @@
 // EditGroupPage — edit group settings. Owner/admins only.
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useClient } from '../hooks/useClient'
 import GroupForm from '../components/groups/GroupForm'
 import Spinner from '../components/ui/Spinner'
 import ErrorState from '../components/ui/ErrorState'
 
 export default function EditGroupPage() {
+  const { t } = useTranslation()
   const { id } = useParams()
   const client = useClient()
   const navigate = useNavigate()
@@ -24,11 +26,11 @@ export default function EditGroupPage() {
       const res = await client.feeds.getGroup({ groupId: id })
       setGroup(res?.item ?? res)
     } catch (err) {
-      setLoadError(err.message || 'Failed to load group.')
+      setLoadError(err.message || t('group.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client, id])
+  }, [client, id, t])
 
   useEffect(() => { load() }, [load])
 
@@ -74,7 +76,7 @@ export default function EditGroupPage() {
 
       navigate(`/groups/${encodeURIComponent(id)}`)
     } catch (err) {
-      setSubmitError(err.message || 'Failed to save changes.')
+      setSubmitError(err.message || t('composer.saveFailed'))
       setSubmitting(false)
     }
   }

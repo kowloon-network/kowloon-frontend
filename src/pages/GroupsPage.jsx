@@ -20,12 +20,8 @@ const hexMask = {
   maskPosition: 'center',
 }
 
-const POLICY_LABELS = {
-  open:           'Open',
-  serverOpen:     'Server members',
-  serverApproval: 'Approval required',
-  approvalOnly:   'By invitation',
-}
+// Short policy labels: group.policyShort.<value> in the phrasebook.
+const POLICY_VALUES = ['open', 'serverOpen', 'serverApproval', 'approvalOnly', 'inviteOnly']
 
 const MOCK_GROUPS = [
   {
@@ -101,7 +97,7 @@ const MOCK_GROUPS = [
 function GroupAvatar({ group }) {
   if (group.icon) {
     return (
-      <img loading="lazy" src={sizedUrl(group.icon, 200)} alt={group.name} className="w-14 h-14 object-cover shrink-0" style={hexMask} />
+      <img loading="lazy" src={sizedUrl(group.icon, 200)} alt="" className="w-14 h-14 object-cover shrink-0" style={hexMask} />
     )
   }
   return (
@@ -113,11 +109,18 @@ function GroupAvatar({ group }) {
 
 function GroupBrowseCard({ group, isLoggedIn }) {
   const { t } = useTranslation()
-  const policy = POLICY_LABELS[group.rsvpPolicy] ?? group.rsvpPolicy
+  const policy = POLICY_VALUES.includes(group.rsvpPolicy)
+    ? t(`group.policyShort.${group.rsvpPolicy}`)
+    : group.rsvpPolicy
 
   return (
     <div className="flex items-start gap-4 py-5 border-b border-base-300 group">
-      <Link to={`/groups/${encodeURIComponent(group.id)}`} className="shrink-0 mt-1">
+      <Link
+        to={`/groups/${encodeURIComponent(group.id)}`}
+        className="shrink-0 mt-1"
+        aria-hidden="true"
+        tabIndex={-1}
+      >
         <GroupAvatar group={group} />
       </Link>
 
@@ -212,11 +215,11 @@ export default function GroupsPage() {
       const res = await client.feeds.getUserGroups({ userId: user.id })
       setMine(res?.orderedItems ?? res?.items ?? [])
     } catch (err) {
-      setMineError(err.message || 'Failed to load your groups.')
+      setMineError(err.message || t('groups.loadMineFailed'))
     } finally {
       setMineLoading(false)
     }
-  }, [client, user?.id])
+  }, [client, user?.id, t])
 
   const load = useCallback(async (sortOrder, pageNum) => {
     if (!client) {
@@ -235,11 +238,11 @@ export default function GroupsPage() {
       setTotalItems(res.totalItems ?? 0)
       setItemsPerPage(res.itemsPerPage ?? 20)
     } catch (err) {
-      setError(err.message || 'Failed to load groups.')
+      setError(err.message || t('groups.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client])
+  }, [client, t])
 
   useEffect(() => { if (tab === 'browse') load(sort, page) }, [tab, sort, page, load])
   useEffect(() => { if (tab === 'mine') loadMine() }, [tab, loadMine])
@@ -263,7 +266,7 @@ export default function GroupsPage() {
           </h1>
           {tab === 'browse' && totalItems > 0 && !loading && (
             <p className="font-ui text-sm uppercase tracking-widest text-base-content/50">
-              {totalItems.toLocaleString()} {t('groups.total')}
+              {t('groups.totalCount', { count: totalItems })}
             </p>
           )}
         </div>
@@ -273,6 +276,7 @@ export default function GroupsPage() {
           <div className="flex items-center gap-0 border border-base-300">
             <button
               onClick={() => handleSort('date')}
+              aria-pressed={sort === 'date'}
               className={`px-4 py-2 font-ui text-xs uppercase tracking-widest transition-colors ${
                 sort === 'date'
                   ? 'bg-secondary text-secondary-content'
@@ -283,6 +287,7 @@ export default function GroupsPage() {
             </button>
             <button
               onClick={() => handleSort('popular')}
+              aria-pressed={sort === 'popular'}
               className={`px-4 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-l border-base-300 ${
                 sort === 'popular'
                   ? 'bg-secondary text-secondary-content'
@@ -308,8 +313,10 @@ export default function GroupsPage() {
 
       {/* My / Browse tabs — logged-in users only */}
       {user && (
-        <div className="flex items-center gap-0 border-b border-base-300 -mt-2">
+        <div role="tablist" className="flex items-center gap-0 border-b border-base-300 -mt-2">
           <button
+            role="tab"
+            aria-selected={tab === 'mine'}
             onClick={() => setTab('mine')}
             className={`px-5 py-3 font-ui text-xs uppercase tracking-widest transition-colors border-b-2 -mb-px ${
               tab === 'mine'
@@ -320,6 +327,8 @@ export default function GroupsPage() {
             {t('groups.mine')}
           </button>
           <button
+            role="tab"
+            aria-selected={tab === 'browse'}
             onClick={() => setTab('browse')}
             className={`px-5 py-3 font-ui text-xs uppercase tracking-widest transition-colors border-b-2 -mb-px ${
               tab === 'browse'

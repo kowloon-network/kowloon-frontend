@@ -4,12 +4,14 @@
 
 import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 import { useClient } from '../hooks/useClient'
 import CircleForm from '../components/circles/CircleForm'
 import { fetchMyCircles } from '../features/circles/myCirclesSlice'
 
 export default function NewCirclePage() {
+  const { t } = useTranslation()
   const client = useClient()
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -46,7 +48,7 @@ export default function NewCirclePage() {
       })
 
       const circleId = res?.createdId ?? res?.activity?.objectId ?? res?.result?.id
-      if (!circleId) throw new Error('Circle created but ID not returned')
+      if (!circleId) throw new Error(t('circle.createdNoId'))
 
       // 3. Batch-add initial members
       if (members.length > 0) {
@@ -56,7 +58,7 @@ export default function NewCirclePage() {
       dispatch(fetchMyCircles())
       navigate(`/circles/${encodeURIComponent(circleId)}`)
     } catch (err) {
-      setError(err.message || 'Failed to create circle.')
+      setError(err.message || t('circle.createFailed'))
       setSubmitting(false)
     }
   }

@@ -2,9 +2,11 @@
 // Props: group object
 
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import VisibilityTag from '../ui/VisibilityTag'
 
 export default function GroupCard({ group }) {
+  const { t } = useTranslation()
   return (
     <div className="flex flex-col gap-2 py-4 border-b border-base-300">
       <div className="flex items-center gap-2">
@@ -21,7 +23,7 @@ export default function GroupCard({ group }) {
       )}
       {group?.memberCount != null && (
         <span className="font-ui text-xs uppercase tracking-widest text-base-content/50">
-          {group.memberCount} members
+          {t('common.members', { count: group.memberCount })}
         </span>
       )}
     </div>

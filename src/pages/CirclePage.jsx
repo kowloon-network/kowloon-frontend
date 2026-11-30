@@ -5,7 +5,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { setView } from '../app/feedSlice'
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Share2, Heart, Pencil, Trash2, X, Check, UserPlus, UserMinus, Loader, Compass } from 'lucide-react'
 import { useClient } from '../hooks/useClient'
 import UserAvatar from '../components/ui/UserAvatar'
@@ -38,6 +38,7 @@ const hexMask = {
 // ── MemberRow ─────────────────────────────────────────────────────────────────
 
 function MemberRow({ member, isOwner, onRemove, removing }) {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center gap-3 py-4 border-b border-base-300 last:border-b-0 px-2 group">
       <Link
@@ -45,7 +46,7 @@ function MemberRow({ member, isOwner, onRemove, removing }) {
         className="flex items-center gap-3 flex-1 min-w-0 hover:opacity-80 transition-opacity"
       >
         {member.icon
-          ? <img loading="lazy" src={sizedUrl(member.icon, 200)} alt={member.name} className="w-10 h-10 rounded-full object-cover shrink-0" />
+          ? <img loading="lazy" src={sizedUrl(member.icon, 200)} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
           : <div className="w-10 h-10 bg-base-300 shrink-0 flex items-center justify-center" style={hexMask}>
               <CircleIcon type="circle" size="sm" />
             </div>
@@ -59,7 +60,8 @@ function MemberRow({ member, isOwner, onRemove, removing }) {
         <button
           onClick={() => onRemove(member.id)}
           disabled={removing}
-          aria-label={`Remove ${member.name ?? member.id}`}
+          aria-label={t('circle.a11y.removeMember', { name: member.name ?? member.id })}
+          aria-busy={removing}
           className="shrink-0 flex items-center gap-1 px-2.5 py-1 border border-error/30 font-ui text-xs uppercase tracking-widest text-error/60 hover:border-error hover:text-error transition-colors opacity-0 group-hover:opacity-100 disabled:opacity-30"
         >
           {removing ? <Loader size={11} className="animate-spin" /> : <UserMinus size={11} />}
@@ -101,17 +103,17 @@ function AddMemberRow({ circleId, onAdded }) {
       try {
         const res = await client.feeds.http.get('/users/search', { params: { q } })
         const items = res?.orderedItems ?? res?.items ?? []
-        if (items.length === 0) setError('No users found')
+        if (items.length === 0) setError(t('circle.noUsersFound'))
         setResults(items)
       } catch (err) {
-        setError(err.message || 'Search failed')
+        setError(err.message || t('circle.searchFailed'))
         setResults([])
       } finally {
         setLoading(false)
       }
     }, 350)
     return () => clearTimeout(debounceRef.current)
-  }, [input, client])
+  }, [input, client, t])
 
   const handleAdd = async (user) => {
     setAdding(user.id)
@@ -122,7 +124,7 @@ function AddMemberRow({ circleId, onAdded }) {
       setInput('')
       setResults([])
     } catch (err) {
-      setError(err.message || 'Failed to add member')
+      setError(err.message || t('circle.addMemberFailed'))
     } finally {
       setAdding(null)
     }
@@ -136,6 +138,7 @@ function AddMemberRow({ circleId, onAdded }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={t('circle.addMemberPlaceholder')}
+          aria-label={t('circle.addMemberHeading')}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="none"
@@ -154,7 +157,7 @@ function AddMemberRow({ circleId, onAdded }) {
           {results.map((user) => (
             <div key={user.id} className="flex items-center gap-3 px-3 py-2 bg-base-200 border-b border-base-300 last:border-b-0">
               {user.icon
-                ? <img loading="lazy" src={sizedUrl(user.icon, 200)} alt={user.name} className="w-8 h-8 rounded-full object-cover shrink-0" />
+                ? <img loading="lazy" src={sizedUrl(user.icon, 200)} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
                 : <div className="w-8 h-8 rounded-full bg-base-300 shrink-0" />
               }
               <div className="flex flex-col gap-0 flex-1 min-w-0">
@@ -187,9 +190,9 @@ export default function CirclePage() {
   const authUser = useSelector((state) => state.auth.user)
   const { t } = useTranslation()
   const visibilityOptions = [
-    { value: '@public', label: 'Public' },
-    { value: '@server', label: 'Server only' },
-    { value: authUser?.id ?? '', label: 'Private (only you)' },
+    { value: '@public', label: t('circle.public') },
+    { value: '@server', label: t('group.visOption.server') },
+    { value: authUser?.id ?? '', label: t('circle.privateOnlyYou') },
   ]
 
   const [circle, setCircle]   = useState(null)
@@ -229,11 +232,11 @@ export default function CirclePage() {
       setCircle(raw)
       setMembers(raw?.members ?? [])
     } catch (err) {
-      setError(err.message || 'Failed to load circle.')
+      setError(err.message || t('circle.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client, id])
+  }, [client, id, t])
 
   useEffect(() => { load() }, [load])
 
@@ -260,7 +263,7 @@ export default function CirclePage() {
         setReactCount((n) => n + 1)
       }
     } catch (e) {
-      toast.error("That didn't work", { detail: e?.message })
+      toast.error(t('circle.didntWork'), { detail: e?.message })
     }
     setReacting(false)
   }
@@ -339,7 +342,7 @@ export default function CirclePage() {
       }))
       setEditing(false)
     } catch (err) {
-      setSaveError(err.message || 'Failed to save changes.')
+      setSaveError(err.message || t('composer.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -354,7 +357,7 @@ export default function CirclePage() {
       const serverOwned = /^@[^@]+$/.test(circle.actorId || '')
       navigate(serverOwned ? '/admin/circles' : '/circles', { replace: true })
     } catch (err) {
-      setError(err.message || 'Failed to delete circle.')
+      setError(err.message || t('circle.deleteFailed'))
       setDeleting(false)
     }
   }
@@ -437,9 +440,11 @@ export default function CirclePage() {
             onClick={() => editing && !isSystem && iconInputRef.current?.click()}
             className={editing && !isSystem ? 'cursor-pointer opacity-80 hover:opacity-100 transition-opacity shrink-0' : 'shrink-0 cursor-default'}
             aria-label={editing && !isSystem ? t('circle.changeIcon') : undefined}
+            aria-hidden={editing && !isSystem ? undefined : true}
+            tabIndex={editing && !isSystem ? undefined : -1}
           >
             {currentIcon
-              ? <img src={sizedUrl(currentIcon, 200)} alt={circle.name} className="w-20 h-20 object-cover" style={hexMask} />
+              ? <img src={sizedUrl(currentIcon, 200)} alt="" className="w-20 h-20 object-cover" style={hexMask} />
               : <div className="w-20 h-20 bg-secondary flex items-center justify-center" style={hexMask}>
                   <CircleIcon type="circle" size="lg" className="text-secondary-content opacity-70" />
                 </div>
@@ -460,6 +465,7 @@ export default function CirclePage() {
                 type="text"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
+                aria-label={t('circle.name')}
                 className="font-display text-4xl leading-none tracking-wide bg-transparent border-b-2 border-primary focus:outline-none w-full"
               />
             ) : (
@@ -475,7 +481,7 @@ export default function CirclePage() {
               <span>·</span>
               <span>{t('common.members', { count: members.length })}</span>
               {reactCount > 0 && (
-                <><span>·</span><span>{reactCount} {t('circle.reacts')}</span></>
+                <><span>·</span><span>{t('circle.reactCount', { count: reactCount })}</span></>
               )}
             </div>
 
@@ -484,6 +490,7 @@ export default function CirclePage() {
                 value={editSummary}
                 onChange={(e) => setEditSummary(e.target.value)}
                 rows={3}
+                aria-label={t('circle.description')}
                 placeholder={t('circle.descriptionPlaceholder', { defaultValue: 'Description (optional)' })}
                 className="font-reading text-base bg-base-200 border border-base-300 px-3 py-2 focus:outline-none focus:border-primary resize-none w-full"
               />
@@ -500,6 +507,7 @@ export default function CirclePage() {
                   <select
                     value={editTo}
                     onChange={(e) => setEditTo(e.target.value)}
+                    aria-label={t('circle.visibility')}
                     className="bg-base-200 border border-base-300 px-3 py-1.5 font-ui text-xs focus:outline-none focus:border-primary"
                   >
                     {visibilityOptions.map((o) => (
@@ -564,6 +572,10 @@ export default function CirclePage() {
                   <button
                     onClick={handleReact}
                     disabled={reacting || reacted}
+                    aria-pressed={reacted}
+                    aria-label={reactCount > 0
+                      ? t('circle.a11y.heartWithCount', { count: reactCount })
+                      : t('circle.heart')}
                     className={`flex items-center gap-1.5 px-3 py-1.5 border font-ui text-xs uppercase tracking-widest transition-colors disabled:cursor-default ${
                       reacted
                         ? 'border-error/40 text-error'
@@ -634,21 +646,25 @@ export default function CirclePage() {
         ) : showFinder ? (
           <div className="flex flex-col gap-3 border-t border-base-300 pt-4">
             <p className="font-ui text-sm text-base-content/80 leading-relaxed">
-              Add people or communities to your Circles to follow them.
+              {t('circle.emptyIntro')}
             </p>
             <p className="font-ui text-sm text-base-content/70 leading-relaxed">
-              Looking for people and communities to add? Start with your{' '}
-              <button
-                type="button"
-                onClick={() => { dispatch(setView('all')); navigate('/') }}
-                className="text-primary font-semibold hover:underline"
-              >
-                Community Posts
-              </button>{' '}
-              or <Link to="/discover" className="text-primary font-semibold hover:underline">Discover</Link> new and cool stuff!
+              <Trans
+                i18nKey="circle.emptyFind"
+                components={{
+                  community: (
+                    <button
+                      type="button"
+                      onClick={() => { dispatch(setView('all')); navigate('/') }}
+                      className="text-primary font-semibold hover:underline"
+                    />
+                  ),
+                  discover: <Link to="/discover" className="text-primary font-semibold hover:underline" />,
+                }}
+              />
             </p>
             <p className="font-ui text-xs text-base-content/55 leading-relaxed">
-              Tip: You can add any Kowloon user or even a community to any of your Circles.
+              {t('circle.emptyTip')}
             </p>
           </div>
         ) : (

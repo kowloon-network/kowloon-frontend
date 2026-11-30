@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MapPin, ExternalLink, Users, UserPlus, UserCheck, Pencil, Trash2, ChevronDown, ChevronUp, Inbox, Share2, Copy, Check, Compass, Flag } from 'lucide-react'
 import { useClient } from '../hooks/useClient'
-import { joinNeedsApproval, canJoinGroup, rsvpPolicyLabel } from '../lib/groups'
+import { joinNeedsApproval, canJoinGroup, RSVP_POLICIES } from '../lib/groups'
 import { useFeed } from '../hooks/useFeed'
 import PostList from '../components/posts/PostList'
 import PostComposer from '../components/posts/PostComposer'
@@ -79,11 +79,11 @@ export default function GroupPage() {
         setJoined(memberList.some((m) => m.id === authUser.id))
       }
     } catch (err) {
-      setError(err.message || 'Failed to load group.')
+      setError(err.message || t('group.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client, id, authUser])
+  }, [client, id, authUser, t])
 
   useEffect(() => { loadGroup() }, [loadGroup])
 
@@ -149,7 +149,7 @@ export default function GroupPage() {
       await client.activities.deleteGroup({ groupId: id })
       navigate('/groups', { replace: true })
     } catch (err) {
-      setError(err.message || 'Failed to delete group.')
+      setError(err.message || t('group.deleteFailed'))
       setDeleting(false)
     }
   }
@@ -210,7 +210,7 @@ export default function GroupPage() {
           <div className="flex items-start gap-4 min-w-0 flex-1 w-full">
           {/* Icon */}
           {group.icon
-            ? <img src={sizedUrl(group.icon, 200)} alt={group.name} className="w-20 h-20 object-cover shrink-0" style={hexMask} />
+            ? <img src={sizedUrl(group.icon, 200)} alt="" className="w-20 h-20 object-cover shrink-0" style={hexMask} />
             : <div className="w-20 h-20 bg-secondary flex items-center justify-center shrink-0" style={hexMask}>
                 <CircleIcon type="group" size="lg" className="text-secondary-content opacity-70" />
               </div>
@@ -241,7 +241,11 @@ export default function GroupPage() {
                 </>
               )}
               <span>·</span>
-              <span>{rsvpPolicyLabel(group.rsvpPolicy)}</span>
+              <span>
+                {t(`group.policyLabel.${
+                  RSVP_POLICIES.some((p) => p.value === group.rsvpPolicy) ? group.rsvpPolicy : 'open'
+                }`)}
+              </span>
             </div>
 
             {group.summary && (
@@ -287,6 +291,7 @@ export default function GroupPage() {
             )}
             <button
               onClick={handleCopyLink}
+              aria-live="polite"
               className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
             >
               {copied
@@ -297,6 +302,7 @@ export default function GroupPage() {
             {isLoggedIn && !isOwner && (joined || canJoin) && (
               <button
                 onClick={handleJoinToggle}
+                aria-pressed={joined}
                 className={`flex items-center gap-1.5 px-3 py-1.5 font-ui text-xs uppercase tracking-widest transition-colors ${
                   joined
                     ? 'bg-primary text-primary-content hover:bg-primary/80'
@@ -356,6 +362,7 @@ export default function GroupPage() {
                 <button
                   onClick={handleDelete}
                   disabled={deleting}
+                  aria-busy={deleting}
                   className="flex items-center gap-1.5 px-3 py-1.5 border border-error/40 font-ui text-xs uppercase tracking-widest text-error/60 hover:border-error hover:text-error disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   <Trash2 size={12} />
@@ -383,7 +390,7 @@ export default function GroupPage() {
               >
                 <div className="w-8 h-8 shrink-0 rounded-full overflow-hidden bg-primary">
                   {member.profile?.icon
-                    ? <img loading="lazy" src={sizedUrl(member.profile.icon, 200)} alt={member.name ?? member.displayName} className="w-full h-full object-cover" />
+                    ? <img loading="lazy" src={sizedUrl(member.profile.icon, 200)} alt="" className="w-full h-full object-cover" />
                     : null
                   }
                 </div>
@@ -403,6 +410,7 @@ export default function GroupPage() {
           {members.length > MEMBER_PREVIEW && (
             <button
               onClick={() => setShowAllMembers((s) => !s)}
+              aria-expanded={showAllMembers}
               className="self-start flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:text-primary transition-colors"
             >
               {showAllMembers

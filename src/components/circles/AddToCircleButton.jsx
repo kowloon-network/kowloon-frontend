@@ -89,6 +89,8 @@ export default function AddToCircleButton({ user }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-expanded={open}
         className="flex-1 flex items-center justify-center py-2.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/90 transition-colors"
       >
         {t('profile.addToCircle')}
@@ -139,6 +141,7 @@ export default function AddToCircleButton({ user }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t('profile.searchCircles')}
+                aria-label={t('profile.searchCircles')}
                 className="w-full bg-base-200 px-3 py-2 font-ui text-sm text-base-content placeholder:text-base-content/35 outline-none"
               />
             </div>
@@ -177,6 +180,7 @@ export default function AddToCircleButton({ user }) {
                           </span>
                         )}
                       </span>
+                      {added && <span className="sr-only">{t('circle.added')}</span>}
                       {adding
                         ? <Loader2 size={16} className="animate-spin text-base-content/40 shrink-0" />
                         : added

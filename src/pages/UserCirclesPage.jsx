@@ -28,9 +28,14 @@ function CircleCard({ circle, isOwner }) {
 
   return (
     <div className="flex items-start gap-4 py-5 border-b border-base-300 group">
-      <Link to={`/circles/${encodeURIComponent(circle.id)}`} className="shrink-0 mt-1">
+      <Link
+        to={`/circles/${encodeURIComponent(circle.id)}`}
+        className="shrink-0 mt-1"
+        aria-hidden="true"
+        tabIndex={-1}
+      >
         {circle.icon
-          ? <img loading="lazy" src={sizedUrl(circle.icon, 200)} alt={circle.name} className="w-14 h-14 object-cover" style={hexMask} />
+          ? <img loading="lazy" src={sizedUrl(circle.icon, 200)} alt="" className="w-14 h-14 object-cover" style={hexMask} />
           : <div className="w-14 h-14 bg-secondary flex items-center justify-center" style={hexMask}>
               <CircleIcon type="circle" size="lg" className="opacity-70 text-secondary-content" />
             </div>
@@ -51,13 +56,13 @@ function CircleCard({ circle, isOwner }) {
               {(circle.reactCount ?? 0) > 0 && (
                 <>
                   <span>·</span>
-                  <span>{circle.reactCount} {t('circle.reacts')}</span>
+                  <span>{t('circle.reactCount', { count: circle.reactCount })}</span>
                 </>
               )}
               {circle.to && circle.to !== '@public' && (
                 <>
                   <span>·</span>
-                  <span className="opacity-60">{circle.to === '@server' ? 'Server only' : 'Private'}</span>
+                  <span className="opacity-60">{circle.to === '@server' ? t('group.visOption.server') : t('group.vis.private')}</span>
                 </>
               )}
             </div>
@@ -116,11 +121,11 @@ export default function UserCirclesPage() {
       setTotalItems(total)
       setTotalPages(Math.max(1, Math.ceil(total / perPage)))
     } catch (err) {
-      setError(err.message || 'Failed to load circles.')
+      setError(err.message || t('circles.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client, id, isOwner])
+  }, [client, id, isOwner, t])
 
   useEffect(() => { loadUser() }, [loadUser])
   useEffect(() => { loadCircles(page) }, [loadCircles, page])
@@ -136,7 +141,7 @@ export default function UserCirclesPage() {
           to={`/users/${encodeURIComponent(id)}`}
           className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/65 hover:text-primary transition-colors self-start mb-2"
         >
-          <ArrowLeft size={13} /> {displayName}
+          <ArrowLeft size={13} aria-hidden="true" /> {displayName}
         </Link>
         <div className="flex items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
@@ -145,7 +150,7 @@ export default function UserCirclesPage() {
             </h1>
             {isOwner && totalItems > 0 && !loading && (
               <p className="font-ui text-sm uppercase tracking-widest text-base-content/50 mt-1">
-                {totalItems.toLocaleString()} {t('circles.total')}
+                {t('circles.totalCount', { count: totalItems })}
               </p>
             )}
           </div>

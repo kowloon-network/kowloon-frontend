@@ -56,7 +56,7 @@ export default function NewCircleModal({ onClose, onCreated }) {
       })
 
       const circleId = res?.createdId ?? res?.activity?.objectId ?? res?.result?.id
-      if (!circleId) throw new Error('Circle created but ID not returned')
+      if (!circleId) throw new Error(t('circle.createdNoId'))
 
       // 3. Batch-add members
       if (members.length > 0) {
@@ -67,7 +67,7 @@ export default function NewCircleModal({ onClose, onCreated }) {
       onCreated?.(circleId)
       onClose()
     } catch (err) {
-      setError(err.message || 'Failed to create circle.')
+      setError(err.message || t('circle.createFailed'))
       setSubmitting(false)
     }
   }
@@ -108,7 +108,7 @@ export default function NewCircleModal({ onClose, onCreated }) {
             aria-label={t('common.close')}
             className="text-base-content/40 hover:text-base-content transition-colors"
           >
-            <X size={18} />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 

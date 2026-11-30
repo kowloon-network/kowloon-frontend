@@ -70,7 +70,7 @@ export default function CircleSelector({
   const audience = AUDIENCE_OPTIONS.find((a) => a.id === value)
   const circle   = circles.find((c) => c.id === value)
   const group    = groups.find((g) => g.id === value)
-  const label    = audience?.label ?? circle?.name ?? group?.name ?? 'Select…'
+  const label    = audience?.label ?? circle?.name ?? group?.name ?? t('circle.select')
 
   // Close on outside click
   useEffect(() => {
@@ -198,6 +198,7 @@ export default function CircleSelector({
               onChange={(e) => { setQuery(e.target.value); setFocusedIndex(-1) }}
               onKeyDown={handleSearchKeyDown}
               placeholder={t('circle.searchPlaceholder')}
+              aria-label={t('common.search')}
               className="flex-1 bg-transparent font-ui text-xs uppercase tracking-widest text-base-content placeholder:text-base-content/30 outline-none"
             />
           </div>

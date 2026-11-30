@@ -71,7 +71,7 @@ export default function CirclePostsPage() {
           onClick={() => navigate(-1)}
           className="mt-4 font-ui text-xs uppercase tracking-widest text-base-content/40 hover:text-primary transition-colors flex items-center gap-1.5"
         >
-          <ArrowLeft size={13} /> {t('common.goBack')}
+          <ArrowLeft size={13} aria-hidden="true" /> {t('common.goBack')}
         </button>
       </div>
     )
@@ -86,7 +86,7 @@ export default function CirclePostsPage() {
           to={`/circles/${encodeURIComponent(id)}`}
           className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/65 hover:text-primary transition-colors self-start mb-2"
         >
-          <ArrowLeft size={13} /> {circle?.name ?? '…'}
+          <ArrowLeft size={13} aria-hidden="true" /> {circle?.name ?? '…'}
         </Link>
         <h1 className="font-display text-4xl leading-none tracking-wide">
           {t('circle.posts')}

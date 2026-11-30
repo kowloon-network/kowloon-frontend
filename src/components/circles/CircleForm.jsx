@@ -33,12 +33,13 @@ const hexMask = {
 // ── MemberChip ────────────────────────────────────────────────────────────────
 
 function MemberChip({ member, onRemove }) {
+  const { t } = useTranslation()
   const display = member.name ?? member.id
   const sub = member.name ? member.id : null
   return (
     <div className="flex items-center gap-2 px-3 py-2 bg-base-200 border border-base-300">
       {member.icon
-        ? <img src={member.icon} alt={display} className="w-7 h-7 rounded-full object-cover shrink-0" />
+        ? <img src={member.icon} alt="" className="w-7 h-7 rounded-full object-cover shrink-0" />
         : <div className="w-7 h-7 rounded-full bg-base-300 shrink-0" />
       }
       <div className="flex flex-col gap-0 flex-1 min-w-0">
@@ -48,7 +49,7 @@ function MemberChip({ member, onRemove }) {
       <button
         type="button"
         onClick={() => onRemove(member.id)}
-        aria-label={`Remove ${display}`}
+        aria-label={t('circle.a11y.removeMember', { name: display })}
         className="shrink-0 text-base-content/40 hover:text-error transition-colors"
       >
         <X size={14} />
@@ -89,21 +90,21 @@ function AddMemberRow({ onAdd, existingIds }) {
       try {
         const res = await client.feeds.http.get('/users/search', { params: { q } })
         const items = res?.orderedItems ?? res?.items ?? []
-        if (items.length === 0) setError('No users found')
+        if (items.length === 0) setError(t('circle.noUsersFound'))
         setResults(items)
       } catch (err) {
-        setError(err.message || 'Search failed')
+        setError(err.message || t('circle.searchFailed'))
         setResults([])
       } finally {
         setLoading(false)
       }
     }, 350)
     return () => clearTimeout(debounceRef.current)
-  }, [input, client])
+  }, [input, client, t])
 
   const handleAdd = (user) => {
     if (existingIds.has(user.id)) {
-      setError('Already in member list')
+      setError(t('circle.alreadyAdded'))
       return
     }
     onAdd({ id: user.id, name: user.name, icon: user.icon })
@@ -120,6 +121,7 @@ function AddMemberRow({ onAdd, existingIds }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={t('circle.addMemberPlaceholder')}
+          aria-label={t('circle.addMemberHeading')}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="none"
@@ -151,7 +153,7 @@ function AddMemberRow({ onAdd, existingIds }) {
                   }
                 >
                   {user.icon
-                    ? <img src={user.icon} alt={user.name} className="w-8 h-8 rounded-full object-cover shrink-0" />
+                    ? <img src={user.icon} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
                     : <div className="w-8 h-8 rounded-full bg-base-300 shrink-0" />
                   }
                   <div className="flex flex-col gap-0 flex-1 min-w-0">
@@ -198,9 +200,9 @@ export default function CircleForm({
   const { t } = useTranslation()
   const selfId = useSelector((s) => s.auth.user?.id) ?? ''
   const visibilityOptions = [
-    { value: '@public', label: 'Public' },
-    { value: '@server', label: 'Server only' },
-    { value: selfId, label: 'Private (only you)' },
+    { value: '@public', label: t('circle.public') },
+    { value: '@server', label: t('group.visOption.server') },
+    { value: selfId, label: t('circle.privateOnlyYou') },
   ]
 
   const [name, setName] = useState(initialValues.name ?? '')
@@ -271,7 +273,7 @@ export default function CircleForm({
           className="cursor-pointer opacity-80 hover:opacity-100 transition-opacity shrink-0"
         >
           {iconPreview
-            ? <img src={iconPreview} alt="Circle icon" className="w-24 h-24 object-cover" style={hexMask} />
+            ? <img src={iconPreview} alt="" className="w-24 h-24 object-cover" style={hexMask} />
             : <div className="w-24 h-24 bg-base-300 flex items-center justify-center" style={hexMask}>
                 <CircleIcon type="circle" size="lg" className="opacity-40" />
               </div>
@@ -292,6 +294,7 @@ export default function CircleForm({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t('circle.namePlaceholder', { defaultValue: 'Circle name' })}
+              aria-label={t('circle.name')}
               required
               autoFocus={!initialValues.name}
               className="bg-base-200 border border-base-300 px-3 py-2.5 font-display text-2xl tracking-wide focus:outline-none focus:border-primary"
@@ -306,6 +309,7 @@ export default function CircleForm({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
+              aria-label={t('circle.description')}
               placeholder={t('circle.descriptionPlaceholder', { defaultValue: 'Optional description' })}
               className="bg-base-200 border border-base-300 px-3 py-2 font-reading text-base focus:outline-none focus:border-primary resize-none"
             />
@@ -318,6 +322,7 @@ export default function CircleForm({
             <select
               value={to}
               onChange={(e) => setTo(e.target.value)}
+              aria-label={t('circle.visibility')}
               className="bg-base-200 border border-base-300 px-3 py-1.5 font-ui text-sm focus:outline-none focus:border-primary"
             >
               {visibilityOptions.map((o) => (
@@ -333,9 +338,12 @@ export default function CircleForm({
         <h2 className="font-display text-2xl tracking-wide border-b border-base-300 pb-3">
           {t('circle.members')}
           {members.length > 0 && (
-            <span className="font-ui text-sm font-normal tracking-widest text-base-content/50 ml-3">
-              {members.length}
-            </span>
+            <>
+              <span aria-hidden="true" className="font-ui text-sm font-normal tracking-widest text-base-content/50 ml-3">
+                {members.length}
+              </span>
+              <span className="sr-only">{t('common.members', { count: members.length })}</span>
+            </>
           )}
         </h2>
 

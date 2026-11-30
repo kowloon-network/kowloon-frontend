@@ -26,7 +26,12 @@ function CircleBrowseCard({ circle, isLoggedIn }) {
 
   return (
     <div className="flex items-start gap-4 py-5 border-b border-base-300 group">
-      <Link to={`/circles/${encodeURIComponent(circle.id)}`} className="shrink-0 mt-1">
+      <Link
+        to={`/circles/${encodeURIComponent(circle.id)}`}
+        className="shrink-0 mt-1"
+        aria-hidden="true"
+        tabIndex={-1}
+      >
         <CircleAvatar circle={circle} size="lg" />
       </Link>
 
@@ -55,7 +60,7 @@ function CircleBrowseCard({ circle, isLoggedIn }) {
               {circle.reactCount > 0 && (
                 <>
                   <span>·</span>
-                  <span>{circle.reactCount} {t('circle.reacts')}</span>
+                  <span>{t('circle.reactCount', { count: circle.reactCount })}</span>
                 </>
               )}
             </div>
@@ -91,7 +96,7 @@ function SystemCircleRow({ circle, kind }) {
       className="flex items-center gap-4 py-4 border-b border-base-300 hover:bg-base-200/50 transition-colors"
     >
       <div className="w-10 h-10 shrink-0 flex items-center justify-center bg-base-300 text-base-content/60">
-        <Icon size={18} />
+        <Icon size={18} aria-hidden="true" />
       </div>
       <div className="flex flex-col gap-0.5 min-w-0 flex-1">
         <span className="font-display text-lg tracking-wide leading-none">
@@ -152,11 +157,11 @@ export default function CirclesPage() {
       setBlockedCircle(blockedRes?.item ?? blockedRes ?? null)
       setMutedCircle(mutedRes?.item ?? mutedRes ?? null)
     } catch (err) {
-      setMineError(err.message || 'Failed to load your circles.')
+      setMineError(err.message || t('circles.loadMineFailed'))
     } finally {
       setMineLoading(false)
     }
-  }, [client, user?.id, user?.blocked, user?.muted])
+  }, [client, user?.id, user?.blocked, user?.muted, t])
 
   const load = useCallback(async (sortOrder, pageNum) => {
     if (!client) {
@@ -175,11 +180,11 @@ export default function CirclesPage() {
       setTotalItems(res.totalItems ?? 0)
       setItemsPerPage(res.itemsPerPage ?? 20)
     } catch (err) {
-      setError(err.message || 'Failed to load circles.')
+      setError(err.message || t('circles.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client])
+  }, [client, t])
 
   useEffect(() => {
     if (tab === 'browse') load(sort, page)
@@ -209,7 +214,7 @@ export default function CirclesPage() {
           </h1>
           {tab === 'browse' && totalItems > 0 && !loading && (
             <p className="font-ui text-sm uppercase tracking-widest text-base-content/50">
-              {totalItems} {t('circles.total')}
+              {t('circles.totalCount', { count: totalItems })}
             </p>
           )}
         </div>
@@ -219,6 +224,7 @@ export default function CirclesPage() {
           <div className="flex items-center gap-0 border border-base-300">
           <button
             onClick={() => handleSort('date')}
+            aria-pressed={sort === 'date'}
             className={`px-4 py-2 font-ui text-xs uppercase tracking-widest transition-colors ${
               sort === 'date'
                 ? 'bg-secondary text-secondary-content'
@@ -229,6 +235,7 @@ export default function CirclesPage() {
           </button>
           <button
             onClick={() => handleSort('reacts')}
+            aria-pressed={sort === 'reacts'}
             className={`px-4 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-l border-base-300 ${
               sort === 'reacts'
                 ? 'bg-secondary text-secondary-content'
@@ -255,8 +262,10 @@ export default function CirclesPage() {
 
       {/* My / Browse tabs — logged-in users only */}
       {user && (
-        <div className="flex items-center gap-0 border-b border-base-300 -mt-2">
+        <div role="tablist" className="flex items-center gap-0 border-b border-base-300 -mt-2">
           <button
+            role="tab"
+            aria-selected={tab === 'mine'}
             onClick={() => setTab('mine')}
             className={`px-5 py-3 font-ui text-xs uppercase tracking-widest transition-colors border-b-2 -mb-px ${
               tab === 'mine'
@@ -267,6 +276,8 @@ export default function CirclesPage() {
             {t('circles.mine')}
           </button>
           <button
+            role="tab"
+            aria-selected={tab === 'browse'}
             onClick={() => setTab('browse')}
             className={`px-5 py-3 font-ui text-xs uppercase tracking-widest transition-colors border-b-2 -mb-px ${
               tab === 'browse'

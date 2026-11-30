@@ -20,7 +20,7 @@ function CircleAvatar({ circle }) {
     return (
       <img
         src={circle.icon}
-        alt={circle.name}
+        alt=""
         className="w-9 h-9 object-cover shrink-0 bg-base-300"
         style={hexMask}
       />
@@ -69,7 +69,7 @@ export default function PopularCircles() {
                     <div className="flex items-center gap-1 font-ui text-xs uppercase tracking-widest text-base-content/75">
                       <span className="font-bold">{circle.actor?.name ?? circle.actorId}</span>
                       {circle.memberCount > 0 && (
-                        <><span>|</span><span>{circle.memberCount} members</span></>
+                        <><span aria-hidden="true">|</span><span>{t('common.members', { count: circle.memberCount })}</span></>
                       )}
                     </div>
                   )}

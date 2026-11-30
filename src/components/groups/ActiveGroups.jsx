@@ -31,7 +31,7 @@ function GroupAvatar({ group }) {
     return (
       <img
         src={group.icon}
-        alt={group.name}
+        alt=""
         className="w-9 h-9 object-cover shrink-0 bg-base-300"
         style={hexMask}
       />
@@ -83,7 +83,7 @@ export default function ActiveGroups() {
                   </Link>
                 </div>
                 <span className="font-ui text-xs uppercase tracking-widest text-base-content/65">
-                  {group.memberCount.toLocaleString()} members
+                  {t('common.members', { count: group.memberCount })}
                 </span>
               </div>
             </div>

@@ -1,6 +1,7 @@
 // EditCirclePage — edit circle settings and membership. Owner only.
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 import { useClient } from '../hooks/useClient'
 import CircleForm from '../components/circles/CircleForm'
@@ -9,6 +10,7 @@ import ErrorState from '../components/ui/ErrorState'
 import { fetchMyCircles } from '../features/circles/myCirclesSlice'
 
 export default function EditCirclePage() {
+  const { t } = useTranslation()
   const { id } = useParams()
   const client = useClient()
   const navigate = useNavigate()
@@ -27,11 +29,11 @@ export default function EditCirclePage() {
       const res = await client.feeds.getCircle({ circleId: id })
       setCircle(res?.item ?? res)
     } catch (err) {
-      setLoadError(err.message || 'Failed to load circle.')
+      setLoadError(err.message || t('circle.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client, id])
+  }, [client, id, t])
 
   useEffect(() => { load() }, [load])
 
@@ -77,7 +79,7 @@ export default function EditCirclePage() {
       dispatch(fetchMyCircles())
       navigate(`/circles/${encodeURIComponent(id)}`)
     } catch (err) {
-      setSubmitError(err.message || 'Failed to save changes.')
+      setSubmitError(err.message || t('composer.saveFailed'))
       setSubmitting(false)
     }
   }

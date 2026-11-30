@@ -35,7 +35,7 @@ export default function GroupPendingPage() {
       setError(
         e?.statusCode === 403 || e?.status === 403
           ? t('group.pendingForbidden')
-          : e?.message || 'Failed to load pending requests.'
+          : e?.message || t('group.pendingLoadFailed')
       )
     } finally {
       setLoading(false)
@@ -51,7 +51,7 @@ export default function GroupPendingPage() {
       await client.activities.approveJoinRequest({ groupId: id, userId })
       setItems((arr) => arr.filter((u) => u.id !== userId))
     } catch (e) {
-      toast.error("Couldn't approve", { detail: e?.message })
+      toast.error(t('group.approveFailed'), { detail: e?.message })
     } finally {
       setBusyId(null)
     }
@@ -59,13 +59,13 @@ export default function GroupPendingPage() {
 
   const reject = async (user) => {
     if (busyId) return
-    if (!window.confirm(`Reject this request? ${user.name || user.id} won't be added to the group.`)) return
+    if (!window.confirm(t('group.rejectConfirm', { name: user.name || user.id }))) return
     setBusyId(user.id)
     try {
       await client.activities.rejectJoinRequest({ groupId: id, userId: user.id })
       setItems((arr) => arr.filter((u) => u.id !== user.id))
     } catch (e) {
-      toast.error("Couldn't reject", { detail: e?.message })
+      toast.error(t('group.rejectFailed'), { detail: e?.message })
     } finally {
       setBusyId(null)
     }
@@ -81,7 +81,7 @@ export default function GroupPendingPage() {
           to={`/groups/${encodeURIComponent(id)}`}
           className="font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors self-start"
         >
-          {'←'} {t('group.backToGroup')}
+          <span aria-hidden="true">{'←'}</span> {t('group.backToGroup')}
         </Link>
         <h1 className="font-display text-4xl tracking-wide">
           {t('group.pendingRequests')}
@@ -101,11 +101,14 @@ export default function GroupPendingPage() {
         <div className="flex flex-col border-t border-base-300">
           {items.map((u) => (
             <div key={u.id} className="flex items-center gap-3 py-3 border-b border-base-300">
-              <Link to={`/users/${encodeURIComponent(u.id)}`} className="w-10 h-10 shrink-0 rounded-full overflow-hidden bg-primary">
+              <Link
+                to={`/users/${encodeURIComponent(u.id)}`}
+                aria-label={t('a11y.openProfile', { name: u.name || u.id })}
+                className="w-10 h-10 shrink-0 rounded-full overflow-hidden bg-primary">
                 {(u.profile?.icon || u.icon) && (
                   <img
                     src={sizedUrl(u.profile?.icon || u.icon, 200)}
-                    alt={u.name ?? u.id}
+                    alt=""
                     className="w-full h-full object-cover"
                     loading="lazy"
                   />
@@ -121,6 +124,7 @@ export default function GroupPendingPage() {
                 <button
                   onClick={() => approve(u.id)}
                   disabled={busyId === u.id}
+                  aria-label={t('group.a11y.approve', { name: u.name || u.id })}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/80 transition-colors disabled:opacity-40"
                 >
                   <Check size={13} strokeWidth={2} />
@@ -129,6 +133,7 @@ export default function GroupPendingPage() {
                 <button
                   onClick={() => reject(u)}
                   disabled={busyId === u.id}
+                  aria-label={t('group.a11y.reject', { name: u.name || u.id })}
                   className="flex items-center gap-1.5 px-3 py-1.5 border border-error/40 text-error font-ui text-xs uppercase tracking-widest hover:border-error transition-colors disabled:opacity-40"
                 >
                   <X size={13} strokeWidth={1.75} />

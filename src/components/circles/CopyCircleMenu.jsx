@@ -157,10 +157,11 @@ export default function CopyCircleMenu({ circle, className = '', onCopied, onAdd
         >
           <button
             type="button"
+            role="menuitem"
             onClick={handleCopy}
             className="w-full flex items-center gap-2 px-4 py-2.5 text-left font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors"
           >
-            <Copy size={13} className="text-base-content/50" />
+            <Copy size={13} className="text-base-content/50" aria-hidden="true" />
             {t('circle.copyAsNew')}
           </button>
 
@@ -175,18 +176,20 @@ export default function CopyCircleMenu({ circle, className = '', onCopied, onAdd
               {t('circle.noOwnCircles')}
             </p>
           ) : (
-            <ul className="max-h-80 overflow-y-auto pb-1">
+            <ul role="none" className="max-h-80 overflow-y-auto pb-1">
               {targets.map((c) => (
-                <li key={c.id}>
+                <li key={c.id} role="none">
                   <button
                     type="button"
+                    role="menuitem"
                     onClick={() => handleAddTo(c)}
                     className="w-full px-4 py-2 text-left font-reading text-sm text-base-content hover:bg-base-200 transition-colors flex items-center justify-between gap-3"
                   >
                     <span className="truncate">{c.name}</span>
-                    <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40 shrink-0">
+                    <span aria-hidden="true" className="font-ui text-[10px] uppercase tracking-widest text-base-content/40 shrink-0">
                       {c.memberCount ?? 0}
                     </span>
+                    <span className="sr-only">{t('common.members', { count: c.memberCount ?? 0 })}</span>
                   </button>
                 </li>
               ))}

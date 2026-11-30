@@ -1,10 +1,12 @@
 // NewGroupPage — create a new group. Authenticated users only.
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useClient } from '../hooks/useClient'
 import GroupForm from '../components/groups/GroupForm'
 
 export default function NewGroupPage() {
+  const { t } = useTranslation()
   const client = useClient()
   const navigate = useNavigate()
 
@@ -51,11 +53,11 @@ export default function NewGroupPage() {
       })
 
       const groupId = res?.createdId ?? res?.activity?.objectId ?? res?.result?.id
-      if (!groupId) throw new Error('Group created but ID not returned')
+      if (!groupId) throw new Error(t('group.createdNoId'))
 
       navigate(`/groups/${encodeURIComponent(groupId)}`)
     } catch (err) {
-      setError(err.message || 'Failed to create group.')
+      setError(err.message || t('group.createFailed'))
       setSubmitting(false)
     }
   }

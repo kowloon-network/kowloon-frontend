@@ -23,18 +23,13 @@ const hexMask = {
   maskPosition: 'center',
 }
 
+// Labels are phrasebook keys: group.visOption.<key>, group.policyOption.<value>.
 const VISIBILITY_OPTIONS = [
-  { value: '@public', label: 'Public' },
-  { value: '@server', label: 'Server only' },
+  { value: '@public', key: 'public' },
+  { value: '@server', key: 'server' },
 ]
 
-const POLICY_OPTIONS = [
-  { value: 'open',           label: 'Open — anyone can join' },
-  { value: 'serverOpen',     label: 'Server members only' },
-  { value: 'serverApproval', label: 'Approval required' },
-  { value: 'approvalOnly',   label: 'By invitation only' },
-  { value: 'inviteOnly',     label: 'Invite only — admin adds members' },
-]
+const POLICY_OPTIONS = ['open', 'serverOpen', 'serverApproval', 'approvalOnly', 'inviteOnly']
 
 export default function GroupForm({
   initialValues = {},
@@ -65,8 +60,8 @@ export default function GroupForm({
   }, [client, userId])
 
   const visibilityOptions = [
-    ...VISIBILITY_OPTIONS,
-    ...myCircles.map((c) => ({ value: c.id, label: `Circle: ${c.name}` })),
+    ...VISIBILITY_OPTIONS.map((o) => ({ value: o.value, label: t(`group.visOption.${o.key}`) })),
+    ...myCircles.map((c) => ({ value: c.id, label: t('group.visOption.circle', { name: c.name }) })),
   ]
 
   const [name, setName] = useState(initialValues.name ?? '')
@@ -157,10 +152,10 @@ export default function GroupForm({
           onClick={() => bannerInputRef.current?.click()}
           className="w-full cursor-pointer group relative overflow-hidden border border-base-300 hover:border-primary transition-colors"
           style={{ aspectRatio: '3/1' }}
-          aria-label={t('group.changeBanner')}
+          aria-label={bannerPreview ? t('group.changeBanner') : t('group.addBanner')}
         >
           {bannerPreview
-            ? <img src={bannerPreview} alt="Group banner" className="w-full h-full object-cover" />
+            ? <img src={bannerPreview} alt="" className="w-full h-full object-cover" />
             : <div className="w-full h-full bg-base-200 flex items-center justify-center">
                 <span className="font-ui text-xs uppercase tracking-widest text-base-content/40">
                   {t('group.addBanner')}
@@ -190,7 +185,7 @@ export default function GroupForm({
           className="cursor-pointer opacity-80 hover:opacity-100 transition-opacity shrink-0"
         >
           {iconPreview
-            ? <img src={iconPreview} alt="Group icon" className="w-24 h-24 object-cover" style={hexMask} />
+            ? <img src={iconPreview} alt="" className="w-24 h-24 object-cover" style={hexMask} />
             : <div className="w-24 h-24 bg-base-300 flex items-center justify-center" style={hexMask}>
                 <CircleIcon type="group" size="lg" className="opacity-40" />
               </div>
@@ -211,6 +206,7 @@ export default function GroupForm({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t('group.namePlaceholder')}
+              aria-label={t('group.name')}
               required
               autoFocus
               className="bg-base-200 border border-base-300 px-3 py-2.5 font-display text-2xl tracking-wide focus:outline-none focus:border-primary"
@@ -226,6 +222,7 @@ export default function GroupForm({
               onChange={(e) => setSummary(e.target.value)}
               rows={3}
               placeholder={t('group.summaryPlaceholder')}
+              aria-label={t('group.summary')}
               className="bg-base-200 border border-base-300 px-3 py-2 font-reading text-base focus:outline-none focus:border-primary resize-none"
             />
           </div>
@@ -240,6 +237,7 @@ export default function GroupForm({
               value={locationName}
               onChange={(e) => setLocationName(e.target.value)}
               placeholder={t('group.locationPlaceholder')}
+              aria-label={t('group.location')}
               className="bg-base-200 border border-base-300 px-3 py-2 font-ui text-sm focus:outline-none focus:border-primary"
             />
           </div>
@@ -252,6 +250,7 @@ export default function GroupForm({
               <select
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
+                aria-label={t('group.visibility')}
                 className="bg-base-200 border border-base-300 px-3 py-1.5 font-ui text-sm focus:outline-none focus:border-primary"
               >
                 {visibilityOptions.map((o) => (
@@ -267,10 +266,11 @@ export default function GroupForm({
               <select
                 value={rsvpPolicy}
                 onChange={(e) => setRsvpPolicy(e.target.value)}
+                aria-label={t('group.membership')}
                 className="bg-base-200 border border-base-300 px-3 py-1.5 font-ui text-sm focus:outline-none focus:border-primary"
               >
-                {POLICY_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
+                {POLICY_OPTIONS.map((value) => (
+                  <option key={value} value={value}>{t(`group.policyOption.${value}`)}</option>
                 ))}
               </select>
             </div>
