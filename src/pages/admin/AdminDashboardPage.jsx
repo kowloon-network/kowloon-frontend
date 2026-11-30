@@ -11,6 +11,7 @@
 
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { formatDuration } from '../../lib/time'
 import {
   BookOpen, Bookmark, Mail, Compass, ExternalLink, ChevronRight, AlertTriangle, ArrowRight,
   Flag, Users, FileText, Circle, Users2, Palette, Settings, ScrollText,
@@ -68,15 +69,6 @@ function fmtKb(n) {
   return `${n} KB`
 }
 
-function fmtUptime(s) {
-  if (s == null) return '--'
-  const d = Math.floor(s / 86400)
-  const h = Math.floor((s % 86400) / 3600)
-  const m = Math.floor((s % 3600) / 60)
-  if (d) return `${d}d ${h}h`
-  if (h) return `${h}h ${m}m`
-  return `${m}m`
-}
 
 function CommunityTile({ label, value, sub, to }) {
   const inner = (
@@ -229,7 +221,7 @@ export default function AdminDashboardPage() {
             <span className="block font-ui text-xs text-base-content/50">
               {t('admin.dash.healthSummary', {
                 first: disk ? t('admin.dash.diskUsed', { pct: disk.usedPct }) : t('admin.dash.storage'),
-                uptime: fmtUptime(srv.uptimeSeconds),
+                uptime: formatDuration(srv.uptimeSeconds),
               })}
             </span>
           </span>
@@ -246,7 +238,7 @@ export default function AdminDashboardPage() {
           </dl>
           <dl>
             <p className="font-ui text-[11px] uppercase tracking-widest text-base-content/40 mt-3 mb-1">{t('admin.dash.machine')}</p>
-            <HealthRow label={t('admin.dash.uptime')} value={fmtUptime(srv.uptimeSeconds)} />
+            <HealthRow label={t('admin.dash.uptime')} value={formatDuration(srv.uptimeSeconds)} />
             <HealthRow label={t('admin.dash.memoryFree')} value={srv.memoryMb ? t('admin.dash.memoryValue', { free: srv.memoryMb.free, total: srv.memoryMb.total }) : null} />
             <HealthRow label={t('admin.dash.serverProcess')} value={srv.memoryMb?.processHeap != null ? t('admin.dash.mbValue', { n: srv.memoryMb.processHeap }) : null} />
             <HealthRow label={t('admin.dash.node')} value={srv.nodeVersion} />

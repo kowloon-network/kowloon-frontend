@@ -34,16 +34,22 @@ export default function PhotoCard({ post, attachment, photoCount = 1, onOpen }) 
 
   return (
     <div
-      className="relative aspect-square overflow-hidden bg-base-300 cursor-pointer group"
+      className="relative aspect-square overflow-hidden bg-base-300 group"
       style={{ backgroundImage: bgUrl ? `url(${bgUrl})` : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}
-      onClick={onOpen}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen?.() } }}
-      aria-label={title || t('pics.openPhoto')}
     >
+      {/* The "open" control is its own button covering the tile, with the
+          overlays drawn on top but letting clicks through. The react/reply/
+          share buttons sit beside it rather than inside it, which screen
+          readers and keyboards need (a button can't contain buttons). */}
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={title || t('pics.openPhoto')}
+        className="absolute inset-0 w-full h-full cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2"
+      />
+
       {cw.hideImage && (
-        <div className="absolute inset-0 flex items-center justify-center p-4 bg-base-200">
+        <div className="absolute inset-0 flex items-center justify-center p-4 bg-base-200 pointer-events-none">
           <span className="font-ui text-xs uppercase tracking-widest text-base-content/60 text-center line-clamp-4">
             {cw.text || t('pics.sensitive')}
           </span>
@@ -52,7 +58,7 @@ export default function PhotoCard({ post, attachment, photoCount = 1, onOpen }) 
 
       {/* Bottom tinted overlay — avatar + name/id/title (left) + react/share (right), white on a dark scrim */}
       <div
-        className="absolute inset-x-0 bottom-0 px-2.5 py-2 flex items-center justify-between gap-2"
+        className="absolute inset-x-0 bottom-0 px-2.5 py-2 flex items-center justify-between gap-2 pointer-events-none"
         style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.65), rgba(0,0,0,0) 80%)' }}
       >
         {/* Photo-count badge — sits directly above this bar, on the image itself */}
@@ -80,8 +86,7 @@ export default function PhotoCard({ post, attachment, photoCount = 1, onOpen }) 
             tablet and desktop. React count already lives on ReactButton
             itself, so there's no separate "preview" element to duplicate it. */}
         <div
-          className="hidden sm:flex items-center gap-2.5 shrink-0 [&_button]:text-white [&_button:hover]:text-white/70 [&_svg]:drop-shadow-sm"
-          onClick={(e) => e.stopPropagation()}
+          className="hidden sm:flex items-center gap-2.5 shrink-0 pointer-events-auto [&_button]:text-white [&_button:hover]:text-white/70 [&_svg]:drop-shadow-sm"
         >
           <ReplyButton
             post={post}

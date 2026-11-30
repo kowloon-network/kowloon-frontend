@@ -9,11 +9,13 @@
 // same as mobile always had. See kowloon-design/components/Timestamp.md.
 
 import { Link } from 'react-router-dom'
-import { timeAgo } from '@kowloon/client'
+import { timeAgo } from '../../lib/time'
 
 export default function Timestamp({ date, absolute = false, to, className }) {
   if (!date) return null
   const full = new Date(date).toLocaleString()
+  // Screen readers get the spoken form ("5 minutes ago"), not "5m".
+  const spoken = absolute ? full : timeAgo(date, 'long')
   const display = absolute ? full : timeAgo(date)
 
   const time = (
@@ -22,7 +24,8 @@ export default function Timestamp({ date, absolute = false, to, className }) {
       title={full}
       className={className ?? 'font-ui text-xs sm:text-sm text-base-content/70 uppercase tracking-widest'}
     >
-      {display}
+      <span aria-hidden="true">{display}</span>
+      <span className="sr-only">{spoken}</span>
     </time>
   )
 

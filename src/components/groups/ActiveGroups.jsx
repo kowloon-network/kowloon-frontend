@@ -7,16 +7,8 @@ import { useTranslation } from 'react-i18next'
 import { Users } from 'lucide-react'
 import { useClient } from '../../hooks/useClient'
 import CircleIcon from '../ui/CircleIcon'
+import { timeAgo } from '../../lib/time'
 
-
-function relativeTime(iso) {
-  const diff = Date.now() - new Date(iso).getTime()
-  const m = Math.floor(diff / 60000)
-  if (m < 60) return `${m}m`
-  const h = Math.floor(m / 60)
-  if (h < 24) return `${h}h`
-  return `${Math.floor(h / 24)}d`
-}
 
 const hexMask = {
   WebkitMaskImage: 'url(/hex-mask.svg)',
@@ -95,7 +87,7 @@ export default function ActiveGroups() {
                   {group.recentPost.summary}
                 </p>
                 <span className="font-ui text-xs uppercase tracking-widest text-base-content/65">
-                  {group.recentPost.actor?.name ?? group.recentPost.actor?.id} · {relativeTime(group.recentPost.published)}
+                  {group.recentPost.actor?.name ?? group.recentPost.actor?.id} · {timeAgo(group.recentPost.published)}
                 </span>
               </div>
             )}
