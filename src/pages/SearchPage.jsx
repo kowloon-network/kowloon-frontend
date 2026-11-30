@@ -484,11 +484,13 @@ export default function SearchPage() {
       try {
         if (type === 'all') {
           const [p, u, g, pg, b, s] = await Promise.all([
-            searchByType(client, 'posts', q, 1),
-            searchByType(client, 'users', q, 1),
-            searchByType(client, 'groups', q, 1),
-            searchByType(client, 'pages', q, 1),
-            searchByType(client, 'bookmarks', q, 1),
+            // Each kind on its own: one failing search shouldn't blank the
+            // whole "All" tab (2026-11-29 audit).
+            searchByType(client, 'posts', q, 1).catch(() => ({})),
+            searchByType(client, 'users', q, 1).catch(() => ({})),
+            searchByType(client, 'groups', q, 1).catch(() => ({})),
+            searchByType(client, 'pages', q, 1).catch(() => ({})),
+            searchByType(client, 'bookmarks', q, 1).catch(() => ({})),
             client.search.searchServers({ query: q, page: 1 }).catch(() => ({})),
           ])
           if (cancelled) return

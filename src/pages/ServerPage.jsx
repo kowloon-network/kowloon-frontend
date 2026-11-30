@@ -307,10 +307,23 @@ export default function ServerPage() {
 
   useEffect(() => { load() }, [load])
 
+  // Going from one server's page to another reuses this component: start the
+  // posts and Discover afresh, or the new server's header sat over the
+  // previous server's posts (2026-11-29 audit).
+  const [shownDomain, setShownDomain] = useState(domain)
+  if (shownDomain !== domain) {
+    setShownDomain(domain)
+    setPosts([])
+    setPostsError(null)
+    setPostsPage(1)
+    setRecSections(null)
+    setRecError(null)
+  }
+
   // Posts on the default tab; Discover feeds both the media strip and its tab.
   useEffect(() => {
     if (tab === 'posts' && posts.length === 0 && !postsLoading && !postsError) loadPosts({ page: 1 })
-  }, [tab, loadPosts]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tab, loadPosts, domain]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (domain && recSections === null && !recLoading) loadDiscover()
