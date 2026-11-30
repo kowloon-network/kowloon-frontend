@@ -60,6 +60,23 @@ export default function AudioPlayer({ src, image, className = 'w-full aspect-vid
     setCurrentTime(pos)
   }
 
+  const seekTo = (pos) => {
+    const a = audioRef.current
+    if (!a || !duration) return
+    const next = Math.max(0, Math.min(duration, pos))
+    a.currentTime = next
+    setCurrentTime(next)
+  }
+
+  const handleKey = (e) => {
+    const steps = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 30, PageDown: -30 }
+    if (e.key in steps) seekTo(currentTime + steps[e.key])
+    else if (e.key === 'Home') seekTo(0)
+    else if (e.key === 'End') seekTo(duration)
+    else return
+    e.preventDefault()
+  }
+
   const progress = duration ? (currentTime / duration) * 100 : 0
 
   return (
@@ -89,8 +106,18 @@ export default function AudioPlayer({ src, image, className = 'w-full aspect-vid
           <span className="font-ui text-xs text-white/60 tabular-nums shrink-0 leading-none">
             {formatTime(currentTime)}
           </span>
+          {/* Slider: click to jump; arrow keys move 5s, Page Up/Down 30s,
+              Home/End to the ends. */}
           <div
-            className="flex-1 h-px bg-white/30 cursor-pointer relative group"
+            role="slider"
+            tabIndex={duration ? 0 : -1}
+            aria-label={t('post.a11y.audioPosition')}
+            aria-valuemin={0}
+            aria-valuemax={Math.floor(duration || 0)}
+            aria-valuenow={Math.floor(currentTime)}
+            aria-valuetext={t('post.a11y.audioPositionValue', { current: formatTime(currentTime), total: formatTime(duration) })}
+            onKeyDown={handleKey}
+            className="flex-1 h-px bg-white/30 cursor-pointer relative group focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4"
             onClick={handleScrub}
           >
             <div className="absolute inset-y-0 -top-1 -bottom-1 left-0 right-0" onClick={handleScrub} />

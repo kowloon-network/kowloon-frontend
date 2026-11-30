@@ -137,20 +137,32 @@ export function ImageRows({
 // info: { width, height, focus } -- the post's featuredImageInfo.
 // src: the URL to load (may be a sized thumbnail of `uri`).
 export function HeaderImage({ uri, src, info, alt = '', onClick, limits = HEADER_IMAGE_LIMITS, className = '' }) {
+  const { t } = useTranslation()
   const [sizes, onMeasured] = useMeasured()
   const known = naturalRatio(info) ? info : sizes[uri]
   const ratio = displayRatio(known, limits)
   const pos = cropPositionPercent(naturalRatio(known), ratio, info?.focus)
-  return (
+  const img = (
     <img
       loading="lazy"
       decoding="async"
       src={src || uri}
       alt={alt}
-      onClick={onClick}
-      className={`block w-full object-cover bg-base-300 ${onClick ? 'cursor-zoom-in' : ''} ${className}`}
+      className={`block w-full object-cover bg-base-300 ${className}`}
       style={{ aspectRatio: ratio, objectPosition: `${pos.left} ${pos.top}` }}
       onLoad={naturalRatio(info) ? undefined : (e) => onMeasured(uri, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
     />
+  )
+  if (!onClick) return img
+  // A real button, so it can be reached and opened from the keyboard.
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={alt || t('post.a11y.viewImage')}
+      className="block w-full p-0 cursor-zoom-in"
+    >
+      {img}
+    </button>
   )
 }
