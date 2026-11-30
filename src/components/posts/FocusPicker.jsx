@@ -14,12 +14,13 @@
 
 import { useState } from 'react'
 import { cropPositionPercent } from '@kowloon/client'
+import { useTranslation } from 'react-i18next'
 
 const MAX_HEIGHT = 260
 const MARK = 28
 const PREVIEWS = [
-  { label: 'Tall', ratio: 4 / 5 },
-  { label: 'Wide', ratio: 2 },
+  { labelKey: 'composer.focusTall', ratio: 4 / 5 },
+  { labelKey: 'composer.focusWide', ratio: 2 },
 ]
 
 function round3(n) {
@@ -27,6 +28,7 @@ function round3(n) {
 }
 
 export default function FocusPicker({ uri, focus, onChange }) {
+  const { t } = useTranslation()
   const [ratio, setRatio] = useState(null) // the photo's width / height
   const f = focus || { x: 0.5, y: 0.5 }
 
@@ -57,8 +59,8 @@ export default function FocusPicker({ uri, focus, onChange }) {
         <div
           role="slider"
           tabIndex={0}
-          aria-label="Photo focus point. Click the subject to keep it in frame when the photo is cropped."
-          aria-valuetext={focus ? `${Math.round(f.x * 100)}% across, ${Math.round(f.y * 100)}% down` : 'Automatic'}
+          aria-label={t('composer.a11y.focusPointClick')}
+          aria-valuetext={focus ? t('composer.a11y.focusPosition', { x: Math.round(f.x * 100), y: Math.round(f.y * 100) }) : t('composer.focusAutomatic')}
           onClick={pick}
           onKeyDown={onKeyDown}
           className="relative cursor-crosshair outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -95,7 +97,7 @@ export default function FocusPicker({ uri, focus, onChange }) {
 
       <div className="flex items-end gap-2.5 mt-3">
         {PREVIEWS.map((p) => (
-          <div key={p.label}>
+          <div key={p.labelKey}>
             <div className="bg-base-200 overflow-hidden" style={{ height: 64, aspectRatio: p.ratio }}>
               {ratio ? (
                 <img
@@ -109,7 +111,7 @@ export default function FocusPicker({ uri, focus, onChange }) {
                 />
               ) : null}
             </div>
-            <div className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/55 mt-1">{p.label}</div>
+            <div className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/55 mt-1">{t(p.labelKey)}</div>
           </div>
         ))}
         <div className="flex-1 flex justify-end">
@@ -119,17 +121,17 @@ export default function FocusPicker({ uri, focus, onChange }) {
               onClick={() => onChange(null)}
               className="font-ui uppercase tracking-[0.14em] text-[11px] text-primary py-1 hover:opacity-80"
             >
-              Automatic
+              {t('composer.focusAutomatic')}
             </button>
           ) : (
-            <span className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/45 py-1">Automatic</span>
+            <span className="font-ui uppercase tracking-[0.14em] text-[10px] text-base-content/45 py-1">{t('composer.focusAutomatic')}</span>
           )}
         </div>
       </div>
       <p className="font-ui text-xs text-base-content/60 mt-2">
         {focus
-          ? 'Crops will keep this spot in frame.'
-          : 'Click the subject to keep it in frame when the photo is cropped. Otherwise Kowloon picks it out.'}
+          ? t('composer.focusKept')
+          : t('composer.focusHintClick')}
       </p>
     </div>
   )

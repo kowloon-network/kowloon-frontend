@@ -32,11 +32,15 @@ const TOOLBAR_BUTTONS = {
 
 const ICON_SIZE = 15
 
-function ToolbarButton({ onClick, active, disabled = false, title, children }) {
+// Icon-only buttons: `title` doubles as the accessible name, and formatting
+// toggles report their on/off state (pass toggle={false} for plain actions).
+function ToolbarButton({ onClick, active, disabled = false, title, toggle = true, children }) {
   return (
     <button
       type="button"
       title={title}
+      aria-label={title}
+      aria-pressed={toggle ? !!active : undefined}
       disabled={disabled}
       onMouseDown={(e) => { e.preventDefault(); if (!disabled) onClick() }}
       className={`px-2.5 py-2 flex items-center justify-center transition-colors ${
@@ -101,7 +105,8 @@ export default function RichTextEditor({ content = '', onChange, maxWords, autoF
             onClick={() => editor.chain().focus().undo().run()}
             active={false}
             disabled={!editor.can().undo()}
-            title={t('editor.undo', { defaultValue: 'Undo' })}
+            toggle={false}
+            title={t('editor.undo')}
           >
             <Undo2 size={ICON_SIZE} />
           </ToolbarButton>
@@ -111,80 +116,81 @@ export default function RichTextEditor({ content = '', onChange, maxWords, autoF
             onClick={() => editor.chain().focus().redo().run()}
             active={false}
             disabled={!editor.can().redo()}
-            title={t('editor.redo', { defaultValue: 'Redo' })}
+            toggle={false}
+            title={t('editor.redo')}
           >
             <Redo2 size={ICON_SIZE} />
           </ToolbarButton>
         )}
         {has('bold') && (
-          <ToolbarButton onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive('bold')} title={t('editor.bold', { defaultValue: 'Bold' })}>
+          <ToolbarButton onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive('bold')} title={t('editor.bold')}>
             <Bold size={ICON_SIZE} />
           </ToolbarButton>
         )}
         {has('italic') && (
-          <ToolbarButton onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive('italic')} title={t('editor.italic', { defaultValue: 'Italic' })}>
+          <ToolbarButton onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive('italic')} title={t('editor.italic')}>
             <Italic size={ICON_SIZE} />
           </ToolbarButton>
         )}
         {has('underline') && (
-          <ToolbarButton onClick={() => editor.chain().focus().toggleUnderline().run()} active={editor.isActive('underline')} title={t('editor.underline', { defaultValue: 'Underline' })}>
+          <ToolbarButton onClick={() => editor.chain().focus().toggleUnderline().run()} active={editor.isActive('underline')} title={t('editor.underline')}>
             <UnderlineIcon size={ICON_SIZE} />
           </ToolbarButton>
         )}
         {has('strike') && (
-          <ToolbarButton onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive('strike')} title={t('editor.strike', { defaultValue: 'Strikethrough' })}>
+          <ToolbarButton onClick={() => editor.chain().focus().toggleStrike().run()} active={editor.isActive('strike')} title={t('editor.strike')}>
             <Strikethrough size={ICON_SIZE} />
           </ToolbarButton>
         )}
         {has('h1') && (
-          <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} active={editor.isActive('heading', { level: 1 })} title={t('editor.heading1', { defaultValue: 'Heading 1' })}>
+          <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} active={editor.isActive('heading', { level: 1 })} title={t('editor.heading1')}>
             <Heading1 size={ICON_SIZE} />
           </ToolbarButton>
         )}
         {has('h2') && (
-          <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} active={editor.isActive('heading', { level: 2 })} title={t('editor.heading2', { defaultValue: 'Heading 2' })}>
+          <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} active={editor.isActive('heading', { level: 2 })} title={t('editor.heading2')}>
             <Heading2 size={ICON_SIZE} />
           </ToolbarButton>
         )}
         {has('h3') && (
-          <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} active={editor.isActive('heading', { level: 3 })} title={t('editor.heading3', { defaultValue: 'Heading 3' })}>
+          <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} active={editor.isActive('heading', { level: 3 })} title={t('editor.heading3')}>
             <Heading3 size={ICON_SIZE} />
           </ToolbarButton>
         )}
         {has('bulletList') && (
-          <ToolbarButton onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive('bulletList')} title={t('editor.bulletList', { defaultValue: 'Bullet list' })}>
+          <ToolbarButton onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive('bulletList')} title={t('editor.bulletList')}>
             <List size={ICON_SIZE} />
           </ToolbarButton>
         )}
         {has('orderedList') && (
-          <ToolbarButton onClick={() => editor.chain().focus().toggleOrderedList().run()} active={editor.isActive('orderedList')} title={t('editor.orderedList', { defaultValue: 'Numbered list' })}>
+          <ToolbarButton onClick={() => editor.chain().focus().toggleOrderedList().run()} active={editor.isActive('orderedList')} title={t('editor.orderedList')}>
             <ListOrdered size={ICON_SIZE} />
           </ToolbarButton>
         )}
         {has('blockquote') && (
-          <ToolbarButton onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive('blockquote')} title={t('editor.blockquote', { defaultValue: 'Blockquote' })}>
+          <ToolbarButton onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive('blockquote')} title={t('editor.blockquote')}>
             <Quote size={ICON_SIZE} />
           </ToolbarButton>
         )}
         {has('code') && (
-          <ToolbarButton onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor.isActive('codeBlock')} title={t('editor.codeBlock', { defaultValue: 'Code block' })}>
+          <ToolbarButton onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor.isActive('codeBlock')} title={t('editor.codeBlock')}>
             <Code size={ICON_SIZE} />
           </ToolbarButton>
         )}
         {has('link') && (
           <ToolbarButton
             onClick={() => {
-              const url = window.prompt(t('editor.enterUrl', { defaultValue: 'Enter URL' }))
+              const url = window.prompt(t('editor.enterUrl'))
               if (url) editor.chain().focus().setLink({ href: url }).run()
             }}
             active={editor.isActive('link')}
-            title={t('editor.link', { defaultValue: 'Link' })}
+            title={t('editor.link')}
           >
             <Link2 size={ICON_SIZE} />
           </ToolbarButton>
         )}
         {has('link') && editor.isActive('link') && (
-          <ToolbarButton onClick={() => editor.chain().focus().unsetLink().run()} active={false} title={t('editor.unlink', { defaultValue: 'Unlink' })}>
+          <ToolbarButton onClick={() => editor.chain().focus().unsetLink().run()} active={false} toggle={false} title={t('editor.unlink')}>
             <Link2Off size={ICON_SIZE} />
           </ToolbarButton>
         )}

@@ -88,25 +88,26 @@ function ReplyReactScope({ audience, canReply, canReact, onChangeReply, onChange
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
         className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content transition-colors"
       >
         {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-        {t('composer.advanced', { defaultValue: 'Advanced' })}
+        {t('composer.advanced')}
         {customized && (
-          <span className="text-primary ml-1">{t('composer.customized', { defaultValue: 'Customized' })}</span>
+          <span className="text-primary ml-1">{t('composer.customized')}</span>
         )}
       </button>
       {open && (
         <div className="flex flex-col gap-3 mt-3">
           <div className="flex items-center gap-3">
             <span className="font-ui text-xs uppercase tracking-widest text-base-content/50 w-28 shrink-0">
-              {t('composer.whoCanReply', { defaultValue: 'Who can reply' })}
+              {t('composer.whoCanReply')}
             </span>
             <CircleSelector circles={circles} groups={groups} value={canReply} onChange={onChangeReply} showAudience />
           </div>
           <div className="flex items-center gap-3">
             <span className="font-ui text-xs uppercase tracking-widest text-base-content/50 w-28 shrink-0">
-              {t('composer.whoCanReact', { defaultValue: 'Who can react' })}
+              {t('composer.whoCanReact')}
             </span>
             <CircleSelector circles={circles} groups={groups} value={canReact} onChange={onChangeReact} showAudience />
           </div>
@@ -145,7 +146,7 @@ function TagsInput({ tags, onChange }) {
           <button
             type="button"
             onClick={() => onChange(tags.filter((t) => t !== tag))}
-            aria-label={`Remove #${tag}`}
+            aria-label={t('composer.removeTag', { tag })}
             className="text-base-content/40 hover:text-error transition-colors leading-none ml-0.5"
           >
             &times;
@@ -161,7 +162,8 @@ function TagsInput({ tags, onChange }) {
           if (e.key === 'Backspace' && !input && tags.length) onChange(tags.slice(0, -1))
         }}
         onBlur={commit}
-        placeholder={tags.length ? '' : t('composer.tagsPlaceholder', { defaultValue: 'Add tags…' })}
+        placeholder={tags.length ? '' : t('composer.tagsPlaceholder')}
+        aria-label={t('composer.tagsLabel')}
         className="flex-1 min-w-24 bg-transparent font-ui text-xs uppercase tracking-widest text-base-content placeholder:text-base-content/30 outline-none"
       />
     </div>
@@ -285,11 +287,11 @@ export default function EditPostPage() {
         })
       }
     } catch (err) {
-      setLoadError(err.message || 'Failed to load post.')
+      setLoadError(err.message || t('composer.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client, id])
+  }, [client, id, t])
 
   useEffect(() => { load() }, [load])
 
@@ -313,7 +315,6 @@ export default function EditPostPage() {
   const maxUploadBytes = maxUploadSize > 0 ? maxUploadSize * 1024 * 1024 : Infinity
   const tooLargeMessage = (names) =>
     t('composer.fileTooLarge', {
-      defaultValue: `${names} exceeds this server's ${maxUploadSize} MB upload limit.`,
       names,
       limit: maxUploadSize,
     })
@@ -382,7 +383,7 @@ export default function EditPostPage() {
 
   const handleGeolocate = () => {
     if (!navigator.geolocation) {
-      setLocation('Location unavailable')
+      setLocation(t('composer.locationUnavailable'))
       return
     }
     setLocating(true)
@@ -409,8 +410,8 @@ export default function EditPostPage() {
       },
       (err) => {
         setLocating(false)
-        if (err.code === err.PERMISSION_DENIED) setLocation('Location access denied')
-        else setLocation('Location unavailable')
+        if (err.code === err.PERMISSION_DENIED) setLocation(t('composer.locationDenied'))
+        else setLocation(t('composer.locationUnavailable'))
       },
       { timeout: 8000 }
     )
@@ -458,7 +459,7 @@ export default function EditPostPage() {
           )
           const errors = {}
           results.forEach((r, i) => {
-            if (r.status === 'rejected') errors[fresh[i].previewUrl] = r.reason?.message ?? 'Upload failed'
+            if (r.status === 'rejected') errors[fresh[i].previewUrl] = r.reason?.message ?? t('composer.uploadFailed')
           })
           if (Object.keys(errors).length > 0) { setUploadErrors(errors); setSubmitting(false); return }
           uploaded = results
@@ -491,7 +492,7 @@ export default function EditPostPage() {
       await client.activities.updatePost(id, updates)
       navigate(`/posts/${encodeURIComponent(id)}`)
     } catch (err) {
-      setError(err.message || 'Failed to save.')
+      setError(err.message || t('composer.saveFailed'))
       setSubmitting(false)
     }
   }
@@ -507,14 +508,15 @@ export default function EditPostPage() {
         <div className="flex items-center gap-3">
           <Link
             to={`/posts/${encodeURIComponent(id)}`}
+            aria-label={t('common.back')}
             className="flex items-center gap-1.5 px-3 py-3 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content transition-colors"
           >
-            <ArrowLeft size={13} />
+            <ArrowLeft size={13} aria-hidden="true" />
           </Link>
           <PostTypeSelector value={postType} onChange={setPostType} />
         </div>
         <span className="font-ui text-xs uppercase tracking-widest text-base-content/40 pr-3">
-          {t('post.editing', { defaultValue: 'Editing' })}
+          {t('composer.editing')}
         </span>
       </div>
 
@@ -522,12 +524,13 @@ export default function EditPostPage() {
 
         {/* Link URL */}
         {postType === 'Link' && (
-          <Field label={t('composer.linkUrlLabel', { defaultValue: 'URL' })}>
+          <Field label={t('composer.linkUrlLabel')}>
             <input
               type="url"
               value={href}
               onChange={(e) => setHref(e.target.value)}
-              placeholder="https://…"
+              placeholder={t('composer.linkUrl')}
+              aria-label={t('composer.linkUrlLabel')}
               className="w-full px-4 py-3 bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-display text-3xl tracking-wide text-base-content placeholder:text-base-content/30 transition-colors"
             />
           </Field>
@@ -535,12 +538,13 @@ export default function EditPostPage() {
 
         {/* Title */}
         {hasTitle && (
-          <Field label={t('composer.titleLabel', { defaultValue: 'Title' })}>
+          <Field label={t('composer.titleLabel')}>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder={t('composer.title', { defaultValue: 'Title' })}
+              placeholder={t('composer.title')}
+              aria-label={t('composer.titleLabel')}
               className="w-full px-4 py-3 bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-display text-3xl tracking-wide text-base-content placeholder:text-base-content/30 transition-colors"
             />
           </Field>
@@ -548,7 +552,7 @@ export default function EditPostPage() {
 
         {/* Article / Event featured (hero) image */}
         {(postType === 'Article' || postType === 'Event') && (
-          <Field label={t('composer.featuredImage', { defaultValue: 'Featured image (optional)' })}>
+          <Field label={t('composer.featuredImage')}>
             {featuredImage ? (
               <div className="relative">
                 {/* Shown at its header shape and crop. A newly picked image
@@ -560,7 +564,7 @@ export default function EditPostPage() {
                   <button
                     type="button"
                     onClick={() => setFeaturedFocusOpen((v) => !v)}
-                    aria-label="Set the header image's focus point"
+                    aria-label={t('composer.a11y.setHeaderFocus')}
                     aria-expanded={featuredFocusOpen}
                     className="block w-full p-0 cursor-pointer"
                   >
@@ -573,14 +577,14 @@ export default function EditPostPage() {
                     onClick={() => artImageInputRef.current?.click()}
                     className="px-2 py-1 bg-black/50 text-white font-ui text-xs uppercase tracking-widest hover:bg-black/70 transition-colors"
                   >
-                    {t('composer.replaceImage', { defaultValue: 'Replace' })}
+                    {t('composer.replaceImage')}
                   </button>
                   <button
                     type="button"
                     onClick={removeFeaturedImage}
-                    aria-label={t('composer.removeFeaturedImage', { defaultValue: 'Remove image' })}
+                    aria-label={t('composer.removeFeaturedImage')}
                     className="px-2 py-1 bg-black/50 text-white font-ui text-xs uppercase tracking-widest hover:bg-black/70 transition-colors"
-                  >✕</button>
+                  ><span aria-hidden="true">✕</span></button>
                 </div>
                 {!featuredImage.existing && (
                   <div className="pt-2.5">
@@ -590,7 +594,7 @@ export default function EditPostPage() {
                       aria-expanded={featuredFocusOpen}
                       className="font-ui text-xs uppercase tracking-widest text-primary hover:opacity-80"
                     >
-                      {featuredFocusOpen ? 'Done' : featuredImage.focus ? 'Adjust focus point' : 'Set focus point'}
+                      {featuredFocusOpen ? t('common.done') : featuredImage.focus ? t('composer.adjustFocus') : t('composer.setFocus')}
                     </button>
                     {featuredFocusOpen && (
                       <div className="pt-3">
@@ -608,7 +612,7 @@ export default function EditPostPage() {
               <button type="button" onClick={() => artImageInputRef.current?.click()}
                 className="flex items-center gap-2 px-4 py-3 border-2 border-base-300 border-dashed font-ui text-xs uppercase tracking-widest text-base-content/40 hover:border-primary hover:text-primary transition-colors w-full">
                 <Upload size={13} />
-                {t('composer.addFeaturedImage', { defaultValue: 'Add featured image' })}
+                {t('composer.addFeaturedImage')}
               </button>
             )}
             <input ref={artImageInputRef} type="file" accept="image/*" className="hidden" onChange={handleArtImageFile} />
@@ -617,7 +621,7 @@ export default function EditPostPage() {
 
         {/* Media attachments — add/remove existing and new files */}
         {postType === 'Media' && (
-          <Field label={t('composer.media', { defaultValue: 'Media' })}>
+          <Field label={t('composer.media')}>
             {attachments.length > 0 && (
               <div className="border-2 border-base-300 mb-2">
                 {attachments.map((att, i) => {
@@ -628,7 +632,7 @@ export default function EditPostPage() {
                     <div className="flex items-center gap-3 py-3 px-3">
                       {isImg
                         ? (
-                          <button type="button" onClick={() => toggleFocus(i)} aria-label="Set this photo's focus point" className="shrink-0 p-0 cursor-pointer">
+                          <button type="button" onClick={() => toggleFocus(i)} aria-label={t('composer.a11y.setPhotoFocus')} className="shrink-0 p-0 cursor-pointer">
                             <img
                               src={att.previewUrl || att.url}
                               alt=""
@@ -638,7 +642,7 @@ export default function EditPostPage() {
                           </button>
                         )
                         : <div className="w-16 h-16 shrink-0 bg-base-200 flex items-center justify-center font-ui text-[10px] uppercase tracking-widest text-base-content/50 text-center px-1">
-                            {(att.mediaType || '').split('/')[0] || t('composer.file', { defaultValue: 'File' })}
+                            {(att.mediaType || '').split('/')[0] || t('composer.file')}
                           </div>}
                       <div className="flex flex-col min-w-0 flex-1">
                         <span className="font-ui text-xs uppercase tracking-widest text-base-content truncate">{att.name || att.mediaType || '—'}</span>
@@ -652,13 +656,13 @@ export default function EditPostPage() {
                             aria-expanded={focusIndex === i}
                             className="self-start mt-1 font-ui text-xs uppercase tracking-widest text-primary hover:opacity-80"
                           >
-                            {focusIndex === i ? 'Done' : att.focus ? 'Adjust focus point' : 'Set focus point'}
+                            {focusIndex === i ? t('common.done') : att.focus ? t('composer.adjustFocus') : t('composer.setFocus')}
                           </button>
                         )}
                       </div>
                       <button type="button" onClick={() => removeAttachment(i)}
                         className="shrink-0 font-ui text-xs uppercase tracking-widest text-base-content/30 hover:text-error transition-colors">
-                        {t('composer.attachmentRemove', { defaultValue: 'Remove' })}
+                        {t('composer.attachmentRemove')}
                       </button>
                     </div>
                     {isImg && focusIndex === i && (
@@ -683,22 +687,22 @@ export default function EditPostPage() {
               <button type="button" onClick={() => photoInputRef.current?.click()}
                 className="flex-1 min-w-[7rem] flex items-center justify-center gap-2 px-4 py-3 border-2 border-base-300 border-dashed font-ui text-xs uppercase tracking-widest text-base-content/40 hover:border-primary hover:text-primary transition-colors">
                 <ImageIcon size={13} />
-                {t('composer.addPhoto', { defaultValue: 'Photo' })}
+                {t('composer.addPhoto')}
               </button>
               <button type="button" onClick={() => videoInputRef.current?.click()}
                 className="flex-1 min-w-[7rem] flex items-center justify-center gap-2 px-4 py-3 border-2 border-base-300 border-dashed font-ui text-xs uppercase tracking-widest text-base-content/40 hover:border-primary hover:text-primary transition-colors">
                 <Video size={13} />
-                {t('composer.addVideo', { defaultValue: 'Video' })}
+                {t('composer.addVideo')}
               </button>
               <button type="button" onClick={() => audioInputRef.current?.click()}
                 className="flex-1 min-w-[7rem] flex items-center justify-center gap-2 px-4 py-3 border-2 border-base-300 border-dashed font-ui text-xs uppercase tracking-widest text-base-content/40 hover:border-primary hover:text-primary transition-colors">
                 <Music size={13} />
-                {t('composer.addAudio', { defaultValue: 'Audio' })}
+                {t('composer.addAudio')}
               </button>
             </div>
             {attachments.length > 0 && (
               <p className="font-ui text-[10px] uppercase tracking-widest text-base-content/30 mt-1">
-                {t('composer.addMoreHint', { defaultValue: 'Tap any button above to add more' })}
+                {t('composer.addMoreHint')}
               </p>
             )}
             <input ref={photoInputRef} type="file" multiple accept="image/*" className="hidden" onChange={handleFileAdd} />
@@ -710,18 +714,20 @@ export default function EditPostPage() {
         {/* Event datetimes */}
         {postType === 'Event' && (
           <div className="grid grid-cols-2 gap-4">
-            <Field label={t('composer.startDateLabel', { defaultValue: 'Start' })}>
+            <Field label={t('composer.startDateLabel')}>
               <input
                 type="datetime-local"
                 value={startDate}
+                aria-label={t('composer.startDateLabel')}
                 onChange={(e) => applyStartChange(e.target.value, endDate, setStartDate, setEndDate, !!startDate)}
                 className="w-full px-4 py-3 bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-ui text-sm text-base-content transition-colors"
               />
             </Field>
-            <Field label={t('composer.endDateLabel', { defaultValue: 'End (optional)' })}>
+            <Field label={t('composer.endDateLabel')}>
               <input
                 type="datetime-local"
                 value={endDate}
+                aria-label={t('composer.endDateLabel')}
                 onChange={(e) => setEndDate(e.target.value)}
                 className="w-full px-4 py-3 bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-ui text-sm text-base-content transition-colors"
               />
@@ -730,7 +736,7 @@ export default function EditPostPage() {
         )}
 
         {/* Body */}
-        <Field label={t('composer.body', { defaultValue: 'Body' })}>
+        <Field label={t('composer.body')}>
           <RichTextEditor
             content={content}
             onChange={setContent}
@@ -742,7 +748,8 @@ export default function EditPostPage() {
               <span className={`font-ui text-xs uppercase tracking-widest tabular-nums ${
                 atNoteLimit ? 'text-error' : noteWarn ? 'text-warning' : 'text-base-content/30'
               }`}>
-                {wordCount} / {NOTE_MAX_WORDS} {t('composer.words', { defaultValue: 'words' })}
+                <span aria-hidden="true">{t('composer.wordsOfMax', { count: wordCount, max: NOTE_MAX_WORDS })}</span>
+                <span className="sr-only">{t('composer.wordCountLabel', { count: wordCount, max: NOTE_MAX_WORDS })}</span>
               </span>
             </div>
           )}
@@ -750,13 +757,13 @@ export default function EditPostPage() {
 
         {/* Tags */}
         {hasTags && (
-          <Field label={t('composer.tagsLabel', { defaultValue: 'Tags' })}>
+          <Field label={t('composer.tagsLabel')}>
             <TagsInput tags={tags} onChange={setTags} />
           </Field>
         )}
 
         {/* Location */}
-        <Field label={t('composer.locationLabel', { defaultValue: 'Location (optional)' })}>
+        <Field label={t('composer.locationLabel')}>
           <LocationField
             value={location}
             onChange={setLocation}
@@ -811,7 +818,7 @@ export default function EditPostPage() {
               to={`/posts/${encodeURIComponent(id)}`}
               className="px-4 py-2 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content transition-colors"
             >
-              {t('common.cancel', { defaultValue: 'Cancel' })}
+              {t('common.cancel')}
             </Link>
             <button
               type="button"
@@ -820,8 +827,8 @@ export default function EditPostPage() {
               className="px-6 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
             >
               {submitting
-                ? t('common.saving', { defaultValue: 'Saving…' })
-                : t('common.save', { defaultValue: 'Save' })
+                ? t('common.saving')
+                : t('common.save')
               }
             </button>
           </div>

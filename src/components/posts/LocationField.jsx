@@ -120,19 +120,21 @@ export default function LocationField({
           value={value}
           onChange={handleChange}
           onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
-          placeholder={t('composer.location', { defaultValue: 'Location…' })}
+          placeholder={t('composer.location')}
+          aria-label={t('composer.locationLabel')}
           className="w-full px-4 py-3 pr-24 bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-ui text-sm tracking-wide text-base-content placeholder:text-base-content/30 transition-colors"
         />
         <button
           type="button"
           onClick={onGeolocate}
           disabled={locating}
+          aria-label={t('a11y.gps')}
           className={`absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 font-ui text-xs uppercase tracking-widest transition-colors ${
             geo ? 'text-primary' : locating ? 'text-base-content/20 cursor-wait' : 'text-base-content/30 hover:text-base-content'
           }`}
         >
-          <MapPin size={11} />
-          {locating ? '…' : t('common.gps', { defaultValue: 'GPS' })}
+          <MapPin size={11} aria-hidden="true" />
+          <span aria-hidden="true">{locating ? '…' : t('common.gps')}</span>
         </button>
         {dropdown}
       </div>

@@ -68,7 +68,7 @@ export default function ReplyComposer({ postId, inReplyTo, parent, canReply, onS
   if (canReply === '@none') {
     return (
       <p className="font-ui text-xs uppercase tracking-widest text-base-content/40 pt-4">
-        {t('post.repliesClosed', { defaultValue: 'Replies are closed for this post.' })}
+        {t('composer.repliesClosed')}
       </p>
     )
   }
@@ -93,13 +93,13 @@ export default function ReplyComposer({ postId, inReplyTo, parent, canReply, onS
       onSubmitted?.({ duplicated: !!res?.duplicated, result: res, content, inReplyTo })
       if (!res?.duplicated) {
         toast.success(
-          t('post.replySentToast', { defaultValue: 'Reply sent' }),
-          { action: { label: t('post.viewPost', { defaultValue: 'View post' }), to: `/posts/${encodeURIComponent(postId)}` } },
+          t('composer.replySent'),
+          { action: { label: t('composer.viewPost'), to: `/posts/${encodeURIComponent(postId)}` } },
         )
       }
     } catch (err) {
-      setError(err.message || 'Failed to post reply.')
-      toast.error(t('post.replyFailedToast', { defaultValue: 'Failed to post reply' }), { detail: err.message })
+      setError(err.message || t('composer.replyFailedMessage'))
+      toast.error(t('composer.replyFailed'), { detail: err.message })
     } finally {
       setSubmitting(false)
     }
@@ -114,7 +114,8 @@ export default function ReplyComposer({ postId, inReplyTo, parent, canReply, onS
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={placeholder ?? t('post.replyPlaceholder', { defaultValue: 'Write a reply…' })}
+          placeholder={placeholder ?? t('composer.replyPlaceholder')}
+          aria-label={placeholder ?? t('composer.replyPlaceholder')}
           rows={compact ? 2 : 3}
           autoFocus={autoFocus}
           className={`w-full bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-reading text-sm text-base-content placeholder:text-base-content/30 resize-none transition-colors ${compact ? 'px-3 py-2' : 'px-4 py-3'}`}
@@ -123,18 +124,18 @@ export default function ReplyComposer({ postId, inReplyTo, parent, canReply, onS
         <ContentWarningPicker value={cw} onChange={setCw} />
         <div className="flex items-center justify-between gap-3">
           <span className="font-ui text-xs text-base-content/30 uppercase tracking-widest">
-            {t('post.replyHint', { defaultValue: 'Cmd/Ctrl+Enter to submit' })}
+            {t('composer.replyHint')}
           </span>
           <div className="flex items-center gap-3">
-            {error && <span className="font-ui text-xs uppercase tracking-widest text-error">{error}</span>}
+            {error && <span role="alert" className="font-ui text-xs uppercase tracking-widest text-error">{error}</span>}
             {onCancel && (
               <button
                 type="button"
                 onClick={onCancel}
                 className="inline-flex items-center gap-1 px-3 py-2 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:text-base-content transition-colors"
               >
-                <X size={12} />
-                {t('common.cancel', { defaultValue: 'Cancel' })}
+                <X size={12} aria-hidden="true" />
+                {t('common.cancel')}
               </button>
             )}
             <button
@@ -142,8 +143,8 @@ export default function ReplyComposer({ postId, inReplyTo, parent, canReply, onS
               disabled={!text.trim() || submitting}
               className="flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
             >
-              <Send size={12} />
-              {submitting ? t('post.replying', { defaultValue: 'Replying…' }) : t('post.reply', { defaultValue: 'Reply' })}
+              <Send size={12} aria-hidden="true" />
+              {submitting ? t('composer.replying') : t('post.reply')}
             </button>
           </div>
         </div>

@@ -50,7 +50,7 @@ export default function ComposeFab({ onSelectType }) {
       {open && (
         <button
           type="button"
-          aria-label={t('composer.close', { defaultValue: 'Close' })}
+          aria-label={t('composer.close')}
           onClick={() => setOpen(false)}
           className="pointer-events-auto fixed inset-0 bg-black/30 cursor-default"
         />
@@ -79,11 +79,11 @@ export default function ComposeFab({ onSelectType }) {
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          aria-label={t('composer.newPost', { defaultValue: 'New post' })}
+          aria-label={t('composer.newPost')}
           aria-expanded={open}
           className="pointer-events-auto w-14 h-14 bg-primary text-primary-content flex items-center justify-center shadow-lg hover:bg-primary/90 active:bg-primary/80 transition-colors"
         >
-          {open ? <X size={26} strokeWidth={2} /> : <Plus size={26} strokeWidth={2} />}
+          {open ? <X size={26} strokeWidth={2} aria-hidden="true" /> : <Plus size={26} strokeWidth={2} aria-hidden="true" />}
         </button>
       </div>
     </div>

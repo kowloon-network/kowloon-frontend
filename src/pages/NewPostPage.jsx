@@ -45,25 +45,26 @@ function ReplyReactScope({ audience, canReply, canReact, onChangeReply, onChange
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
         className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content transition-colors"
       >
         {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-        {t('composer.advanced', { defaultValue: 'Advanced' })}
+        {t('composer.advanced')}
         {customized && (
-          <span className="text-primary ml-1">{t('composer.customized', { defaultValue: 'Customized' })}</span>
+          <span className="text-primary ml-1">{t('composer.customized')}</span>
         )}
       </button>
       {open && (
         <div className="flex flex-col gap-3 mt-3">
           <div className="flex items-center gap-3">
             <span className="font-ui text-xs uppercase tracking-widest text-base-content/50 w-28 shrink-0">
-              {t('composer.whoCanReply', { defaultValue: 'Who can reply' })}
+              {t('composer.whoCanReply')}
             </span>
             <CircleSelector circles={circles} groups={groups} value={canReply} onChange={onChangeReply} showAudience />
           </div>
           <div className="flex items-center gap-3">
             <span className="font-ui text-xs uppercase tracking-widest text-base-content/50 w-28 shrink-0">
-              {t('composer.whoCanReact', { defaultValue: 'Who can react' })}
+              {t('composer.whoCanReact')}
             </span>
             <CircleSelector circles={circles} groups={groups} value={canReact} onChange={onChangeReact} showAudience />
           </div>
@@ -84,9 +85,10 @@ function Field({ label, children }) {
   )
 }
 
-function TextInput({ value, onChange, placeholder, type = 'text', inputRef, onBlur, large = false }) {
+function TextInput({ value, onChange, placeholder, type = 'text', inputRef, onBlur, large = false, ariaLabel }) {
   return (
     <input
+      aria-label={ariaLabel}
       ref={inputRef}
       type={type}
       value={value}
@@ -118,7 +120,7 @@ function TagsInput({ tags, onChange }) {
           <button
             type="button"
             onClick={() => onChange(tags.filter((t) => t !== tag))}
-            aria-label={`Remove #${tag}`}
+            aria-label={t('composer.removeTag', { tag })}
             className="text-base-content/40 hover:text-error transition-colors leading-none ml-0.5"
           >
             &times;
@@ -134,7 +136,8 @@ function TagsInput({ tags, onChange }) {
           if (e.key === 'Backspace' && !input && tags.length) onChange(tags.slice(0, -1))
         }}
         onBlur={commit}
-        placeholder={tags.length ? '' : t('composer.tagsPlaceholder', { defaultValue: 'Add tags…' })}
+        placeholder={tags.length ? '' : t('composer.tagsPlaceholder')}
+        aria-label={t('composer.tagsLabel')}
         className="flex-1 min-w-24 bg-transparent font-ui text-xs uppercase tracking-widest text-base-content placeholder:text-base-content/30 outline-none"
       />
     </div>
@@ -161,21 +164,23 @@ function SortableMediaRow({ att, index, onUpdate, onRemove, isFeatured, onSetFea
       {isImg && <img src={att.previewUrl} alt="" className="w-16 h-16 object-cover shrink-0 bg-base-200" />}
       <div className="flex flex-col gap-1 flex-1 min-w-0">
         <input type="text" value={att.title} onChange={(e) => onUpdate(index, 'title', e.target.value)}
-          placeholder={t('composer.attachmentTitle', { defaultValue: 'Title' })}
+          placeholder={t('composer.attachmentTitle')}
+          aria-label={t('composer.attachmentTitleLabel')}
           className="bg-transparent font-ui text-xs uppercase tracking-widest text-base-content placeholder:text-base-content/30 outline-none border-b border-base-300 pb-0.5" />
         <input type="text" value={att.alt} onChange={(e) => onUpdate(index, 'alt', e.target.value)}
-          placeholder={t('composer.attachmentAlt', { defaultValue: 'Alt text' })}
+          placeholder={t('composer.attachmentAlt')}
+          aria-label={t('composer.attachmentAltLabel')}
           className="bg-transparent font-reading text-xs text-base-content/70 placeholder:text-base-content/30 outline-none" />
         {uploadError && <span className="font-ui text-xs uppercase tracking-widest text-error">{uploadError}</span>}
       </div>
       <div className="flex flex-col items-end gap-1 shrink-0 text-right">
         <button type="button" onClick={() => onRemove(index)}
           className="font-ui text-xs uppercase tracking-widest text-base-content/30 hover:text-error transition-colors">
-          {t('composer.attachmentRemove', { defaultValue: 'Remove' })}
+          {t('composer.attachmentRemove')}
         </button>
-        <button type="button" onClick={() => onSetFeatured(index)}
+        <button type="button" onClick={() => onSetFeatured(index)} aria-pressed={isFeatured}
           className={`font-ui text-xs uppercase tracking-widest transition-colors ${isFeatured ? 'text-primary' : 'text-base-content/30 hover:text-base-content'}`}>
-          {isFeatured ? t('composer.attachmentFeatured', { defaultValue: 'Featured' }) : t('composer.attachmentSetFeatured', { defaultValue: 'Set featured' })}
+          {isFeatured ? t('composer.attachmentFeatured') : t('composer.attachmentSetFeatured')}
         </button>
       </div>
     </div>
@@ -352,7 +357,6 @@ export default function NewPostPage() {
   const maxUploadBytes = maxUploadSize > 0 ? maxUploadSize * 1024 * 1024 : Infinity
   const tooLargeMessage = (names) =>
     t('composer.fileTooLarge', {
-      defaultValue: `${names} exceeds this server's ${maxUploadSize} MB upload limit.`,
       names,
       limit: maxUploadSize,
     })
@@ -405,7 +409,7 @@ export default function NewPostPage() {
 
   const handleGeolocate = () => {
     if (!navigator.geolocation) {
-      setLocation('Location unavailable')
+      setLocation(t('composer.locationUnavailable'))
       return
     }
     setLocating(true)
@@ -432,8 +436,8 @@ export default function NewPostPage() {
       },
       (err) => {
         setLocating(false)
-        if (err.code === err.PERMISSION_DENIED) setLocation('Location access denied')
-        else setLocation('Location unavailable')
+        if (err.code === err.PERMISSION_DENIED) setLocation(t('composer.locationDenied'))
+        else setLocation(t('composer.locationUnavailable'))
       },
       { timeout: 8000 }
     )
@@ -475,7 +479,7 @@ export default function NewPostPage() {
           }))
         )
         const errors = {}
-        results.forEach((r, i) => { if (r.status === 'rejected') errors[attachments[i].previewUrl] = r.reason?.message ?? 'Upload failed' })
+        results.forEach((r, i) => { if (r.status === 'rejected') errors[attachments[i].previewUrl] = r.reason?.message ?? t('composer.uploadFailed') })
         if (Object.keys(errors).length > 0) { setUploadErrors(errors); setSubmitting(false); return }
         uploadedAttachments = results.map((r, i) => ({
           fileId: r.value.file.id, title: attachments[i].title || undefined, alt: attachments[i].alt || undefined,
@@ -504,7 +508,7 @@ export default function NewPostPage() {
       const postId = res?.result?.id ?? res?.createdId
       navigate(postId ? `/posts/${encodeURIComponent(postId)}` : '/')
     } catch (err) {
-      setError(err.message || 'Failed to post.')
+      setError(err.message || t('composer.postFailedMessage'))
       setSubmitting(false)
     }
   }
@@ -518,7 +522,7 @@ export default function NewPostPage() {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          aria-label={t('common.cancel', { defaultValue: 'Cancel' })}
+          aria-label={t('common.cancel')}
           className="px-3 py-2 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content transition-colors"
         >
           <X size={16} />
@@ -529,7 +533,7 @@ export default function NewPostPage() {
 
         {/* Link URL */}
         {postType === 'Link' && (
-          <Field label={t('composer.linkUrlLabel', { defaultValue: 'URL' })}>
+          <Field label={t('composer.linkUrlLabel')}>
             <div className={`relative ${fetchingMeta ? 'opacity-50' : ''}`}>
               <TextInput
                 inputRef={hrefRef}
@@ -537,12 +541,13 @@ export default function NewPostPage() {
                 value={href}
                 onChange={setHref}
                 onBlur={() => fetchLinkMeta(href)}
-                placeholder={t('composer.linkUrl', { defaultValue: 'https://…' })}
+                placeholder={t('composer.linkUrl')}
+                ariaLabel={t('composer.linkUrlLabel')}
                 large
               />
               {fetchingMeta && (
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 font-ui text-xs uppercase tracking-widest text-base-content/40">
-                  {t('common.loading', { defaultValue: 'Loading…' })}
+                  {t('common.loading')}
                 </span>
               )}
             </div>
@@ -551,29 +556,29 @@ export default function NewPostPage() {
 
         {/* Title */}
         {hasTitle && (
-          <Field label={t('composer.titleLabel', { defaultValue: 'Title' })}>
-            <TextInput value={title} onChange={setTitle} placeholder={t('composer.title', { defaultValue: 'Title' })} large />
+          <Field label={t('composer.titleLabel')}>
+            <TextInput value={title} onChange={setTitle} placeholder={t('composer.title')} ariaLabel={t('composer.titleLabel')} large />
           </Field>
         )}
 
         {/* Article / Event featured (hero) image */}
         {(postType === 'Article' || postType === 'Event') && (
-          <Field label={t('composer.featuredImage', { defaultValue: 'Featured image (optional)' })}>
+          <Field label={t('composer.featuredImage')}>
             {artFeaturedPreview ? (
               <div className="relative">
                 <img src={artFeaturedPreview} alt="" className="w-full max-h-48 object-cover" />
                 <button
                   type="button"
                   onClick={() => { URL.revokeObjectURL(artFeaturedPreview); setArtFeaturedPreview(null); setArtFeaturedFile(null) }}
-                  aria-label={t('composer.removeFeaturedImage', { defaultValue: 'Remove image' })}
+                  aria-label={t('composer.removeFeaturedImage')}
                   className="absolute top-2 right-2 px-2 py-1 bg-black/50 text-white font-ui text-xs uppercase tracking-widest hover:bg-black/70 transition-colors"
-                >✕</button>
+                ><span aria-hidden="true">✕</span></button>
               </div>
             ) : (
               <button type="button" onClick={() => artImageInputRef.current?.click()}
                 className="flex items-center gap-2 px-4 py-3 border-2 border-base-300 border-dashed font-ui text-xs uppercase tracking-widest text-base-content/40 hover:border-primary hover:text-primary transition-colors w-full">
                 <Upload size={13} />
-                {t('composer.addFeaturedImage', { defaultValue: 'Add featured image' })}
+                {t('composer.addFeaturedImage')}
               </button>
             )}
             <input ref={artImageInputRef} type="file" accept="image/*" className="hidden" onChange={handleArtImageFile} />
@@ -595,22 +600,22 @@ export default function NewPostPage() {
               <div className="flex items-center justify-between gap-2">
                 <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40">
                   {fetchingMeta
-                    ? t('common.loading', { defaultValue: 'Loading…' })
-                    : t('composer.linkPreview', { defaultValue: 'Preview' })}
+                    ? t('common.loading')
+                    : t('composer.linkPreview')}
                 </span>
                 {featuredImage && (
                   <button
                     type="button"
                     onClick={() => setFeaturedImage(null)}
-                    aria-label={t('composer.removeFeaturedImage', { defaultValue: 'Remove image' })}
+                    aria-label={t('composer.removeFeaturedImage')}
                     className="font-ui text-[10px] uppercase tracking-widest text-base-content/40 hover:text-error transition-colors"
                   >
-                    ✕
+                    <span aria-hidden="true">✕</span>
                   </button>
                 )}
               </div>
               <p className="font-ui text-sm text-base-content mt-0.5 line-clamp-2">
-                {linkPreview?.title || title || t('composer.untitled', { defaultValue: 'Untitled' })}
+                {linkPreview?.title || title || t('composer.untitled')}
               </p>
               {linkPreview?.summary && (
                 <p className="font-reading text-xs text-base-content/60 mt-0.5 line-clamp-2">
@@ -623,7 +628,7 @@ export default function NewPostPage() {
 
         {/* Media attachments */}
         {postType === 'Media' && (
-          <Field label={t('composer.media', { defaultValue: 'Media' })}>
+          <Field label={t('composer.media')}>
             {attachments.length > 0 && (
               <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
                 <SortableContext items={attachments.map((a) => a.previewUrl)} strategy={verticalListSortingStrategy}>
@@ -653,22 +658,22 @@ export default function NewPostPage() {
               <button type="button" onClick={() => photoInputRef.current?.click()}
                 className="flex-1 min-w-[7rem] flex items-center justify-center gap-2 px-4 py-3 border-2 border-base-300 border-dashed font-ui text-xs uppercase tracking-widest text-base-content/40 hover:border-primary hover:text-primary transition-colors">
                 <ImageIcon size={13} />
-                {t('composer.addPhoto', { defaultValue: 'Photo' })}
+                {t('composer.addPhoto')}
               </button>
               <button type="button" onClick={() => videoInputRef.current?.click()}
                 className="flex-1 min-w-[7rem] flex items-center justify-center gap-2 px-4 py-3 border-2 border-base-300 border-dashed font-ui text-xs uppercase tracking-widest text-base-content/40 hover:border-primary hover:text-primary transition-colors">
                 <Video size={13} />
-                {t('composer.addVideo', { defaultValue: 'Video' })}
+                {t('composer.addVideo')}
               </button>
               <button type="button" onClick={() => audioInputRef.current?.click()}
                 className="flex-1 min-w-[7rem] flex items-center justify-center gap-2 px-4 py-3 border-2 border-base-300 border-dashed font-ui text-xs uppercase tracking-widest text-base-content/40 hover:border-primary hover:text-primary transition-colors">
                 <Music size={13} />
-                {t('composer.addAudio', { defaultValue: 'Audio' })}
+                {t('composer.addAudio')}
               </button>
             </div>
             {attachments.length > 0 && (
               <p className="font-ui text-[10px] uppercase tracking-widest text-base-content/30 mt-1">
-                {t('composer.addMoreHint', { defaultValue: 'Tap any button above to add more' })}
+                {t('composer.addMoreHint')}
               </p>
             )}
             <input ref={photoInputRef} type="file" multiple accept="image/*" className="hidden" onChange={handleFileAdd} />
@@ -680,18 +685,20 @@ export default function NewPostPage() {
         {/* Event date/time */}
         {postType === 'Event' && (
           <div className="grid grid-cols-2 gap-4">
-            <Field label={t('composer.startDateLabel', { defaultValue: 'Start' })}>
+            <Field label={t('composer.startDateLabel')}>
               <input
                 type="datetime-local"
                 value={startDate}
+                aria-label={t('composer.startDateLabel')}
                 onChange={(e) => applyStartChange(e.target.value, endDate, setStartDate, setEndDate, !!startDate)}
                 className="w-full px-4 py-3 bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-ui text-sm text-base-content transition-colors"
               />
             </Field>
-            <Field label={t('composer.endDateLabel', { defaultValue: 'End (optional)' })}>
+            <Field label={t('composer.endDateLabel')}>
               <input
                 type="datetime-local"
                 value={endDate}
+                aria-label={t('composer.endDateLabel')}
                 onChange={(e) => setEndDate(e.target.value)}
                 className="w-full px-4 py-3 bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-ui text-sm text-base-content transition-colors"
               />
@@ -700,7 +707,7 @@ export default function NewPostPage() {
         )}
 
         {/* Body */}
-        <Field label={t('composer.body', { defaultValue: postType === 'Note' ? 'Note' : 'Body' })}>
+        <Field label={postType === 'Note' ? t('postTypes.Note') : t('composer.body')}>
           <RichTextEditor
             key={editorKey}
             content={content}
@@ -717,7 +724,8 @@ export default function NewPostPage() {
               <span className={`font-ui text-xs uppercase tracking-widest tabular-nums ${
                 atNoteLimit ? 'text-error' : noteWarn ? 'text-warning' : 'text-base-content/30'
               }`}>
-                {wordCount} / {NOTE_MAX_WORDS} {t('composer.words', { defaultValue: 'words' })}
+                <span aria-hidden="true">{t('composer.wordsOfMax', { count: wordCount, max: NOTE_MAX_WORDS })}</span>
+                <span className="sr-only">{t('composer.wordCountLabel', { count: wordCount, max: NOTE_MAX_WORDS })}</span>
               </span>
             </div>
           )}
@@ -725,13 +733,13 @@ export default function NewPostPage() {
 
         {/* Tags */}
         {hasTags && (
-          <Field label={t('composer.tagsLabel', { defaultValue: 'Tags' })}>
+          <Field label={t('composer.tagsLabel')}>
             <TagsInput tags={tags} onChange={setTags} />
           </Field>
         )}
 
         {/* Location */}
-        <Field label={t('composer.locationLabel', { defaultValue: 'Location (optional)' })}>
+        <Field label={t('composer.locationLabel')}>
           <LocationField
             value={location}
             onChange={setLocation}
@@ -787,7 +795,7 @@ export default function NewPostPage() {
               onClick={() => navigate(-1)}
               className="px-4 py-2 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content transition-colors"
             >
-              {t('common.cancel', { defaultValue: 'Cancel' })}
+              {t('common.cancel')}
             </button>
             <button
               type="button"
@@ -796,8 +804,8 @@ export default function NewPostPage() {
               className="px-6 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
             >
               {submitting
-                ? t('composer.posting', { defaultValue: 'Posting…' })
-                : t('composer.post', { defaultValue: 'Post' })
+                ? t('composer.posting')
+                : t('composer.post')
               }
             </button>
           </div>

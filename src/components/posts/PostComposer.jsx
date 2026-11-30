@@ -66,25 +66,26 @@ function ReplyReactScope({ audience, canReply, canReact, onChangeReply, onChange
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
         className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content transition-colors"
       >
-        {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-        {t('composer.advanced', { defaultValue: 'Advanced' })}
+        {open ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronRight size={13} aria-hidden="true" />}
+        {t('composer.advanced')}
         {customized && (
-          <span className="text-primary ml-1">{t('composer.customized', { defaultValue: 'Customized' })}</span>
+          <span className="text-primary ml-1">{t('composer.customized')}</span>
         )}
       </button>
       {open && (
         <div className="flex flex-col gap-3 mt-3">
           <div className="flex items-center gap-3">
             <span className="font-ui text-xs uppercase tracking-widest text-base-content/50 w-28 shrink-0">
-              {t('composer.whoCanReply', { defaultValue: 'Who can reply' })}
+              {t('composer.whoCanReply')}
             </span>
             <CircleSelector circles={circles} groups={groups} value={canReply} onChange={onChangeReply} showAudience direction="up" />
           </div>
           <div className="flex items-center gap-3">
             <span className="font-ui text-xs uppercase tracking-widest text-base-content/50 w-28 shrink-0">
-              {t('composer.whoCanReact', { defaultValue: 'Who can react' })}
+              {t('composer.whoCanReact')}
             </span>
             <CircleSelector circles={circles} groups={groups} value={canReact} onChange={onChangeReact} showAudience direction="up" />
           </div>
@@ -114,7 +115,7 @@ function TagsInput({ tags, onChange }) {
           <button
             type="button"
             onClick={() => onChange(tags.filter((t) => t !== tag))}
-            aria-label={`Remove #${tag}`}
+            aria-label={t('composer.removeTag', { tag })}
             className="text-base-content/40 hover:text-error transition-colors leading-none ml-0.5"
           >
             &times;
@@ -219,7 +220,7 @@ function DateTimeField({ dateValue, timeValue, onDateChange, onTimeChange, place
         onChange={(e) => onDateChange(e.target.value)}
         onBlur={handleBlur}
         autoFocus={!hasValue}
-        aria-label={`${ariaLabel} date`}
+        aria-label={t('composer.a11y.dateOf', { label: ariaLabel })}
         className="flex-1 px-4 py-2.5 font-ui text-sm text-base-content bg-transparent outline-none"
       />
       <input
@@ -227,7 +228,7 @@ function DateTimeField({ dateValue, timeValue, onDateChange, onTimeChange, place
         value={timeValue}
         onChange={(e) => onTimeChange(e.target.value)}
         onBlur={handleBlur}
-        aria-label={`${ariaLabel} time`}
+        aria-label={t('composer.a11y.timeOf', { label: ariaLabel })}
         className="px-4 py-2.5 font-ui text-sm text-base-content bg-transparent outline-none border-l border-base-300"
       />
     </div>
@@ -237,6 +238,7 @@ function DateTimeField({ dateValue, timeValue, onDateChange, onTimeChange, place
 // ── Attachment row (Media type) ────────────────────────────────────────────
 
 function AttachmentPreview({ att, uploadProgress, onToggleFocus }) {
+  const { t } = useTranslation()
   const mt = att.file.type
   if (mt.startsWith('image/')) {
     // Clicking the thumbnail opens the focus-point picker below the row.
@@ -245,7 +247,7 @@ function AttachmentPreview({ att, uploadProgress, onToggleFocus }) {
       <button
         type="button"
         onClick={onToggleFocus}
-        aria-label="Set this photo's focus point"
+        aria-label={t('composer.a11y.setPhotoFocus')}
         className="relative shrink-0 p-0 cursor-pointer"
       >
         <img
@@ -361,7 +363,7 @@ function AttachmentRow({ att, index, onUpdate, onRemove, dragHandleProps = {}, u
             aria-expanded={focusOpen}
             className="self-start font-ui text-xs uppercase tracking-widest text-primary hover:opacity-80"
           >
-            {focusOpen ? 'Done' : att.focus ? 'Adjust focus point' : 'Set focus point'}
+            {focusOpen ? t('common.done') : att.focus ? t('composer.adjustFocus') : t('composer.setFocus')}
           </button>
         )}
       </div>
@@ -474,9 +476,9 @@ export default function PostComposer({
   // mediaAccept to a single kind (e.g. PicsComposeFab's image-only) still
   // gets exactly the one button for that kind — nothing to split there.
   const ALL_MEDIA_KINDS = [
-    { key: 'image', accept: 'image/*', ref: photoInputRef, icon: faImage, label: 'composer.addPhoto',  defaultLabel: 'Photo' },
-    { key: 'video', accept: 'video/*', ref: videoInputRef, icon: faVideo, label: 'composer.addVideo',  defaultLabel: 'Video' },
-    { key: 'audio', accept: 'audio/*', ref: audioInputRef, icon: faMusic, label: 'composer.addAudio',  defaultLabel: 'Audio' },
+    { key: 'image', accept: 'image/*', ref: photoInputRef, icon: faImage, label: 'composer.addPhoto' },
+    { key: 'video', accept: 'video/*', ref: videoInputRef, icon: faVideo, label: 'composer.addVideo' },
+    { key: 'audio', accept: 'audio/*', ref: audioInputRef, icon: faMusic, label: 'composer.addAudio' },
   ]
   const mediaKinds = ALL_MEDIA_KINDS.filter(
     (k) => new RegExp(`(^|,)\\s*${k.key}/`).test(mediaAccept)
@@ -774,7 +776,7 @@ export default function PostComposer({
     const hasContent = content.trim() || title.trim() || href.trim()
       || tags.length || location || startDatePart || endDatePart
       || attachments.length || featuredImage || artFeaturedFile
-    if (hasContent && !window.confirm(t('composer.confirmDiscard', { defaultValue: 'Discard this post?' }))) return
+    if (hasContent && !window.confirm(t('composer.confirmDiscard'))) return
     handleCancel()
   }
 
@@ -822,7 +824,7 @@ export default function PostComposer({
 
   const handleGeolocate = () => {
     if (!navigator.geolocation) {
-      setLocation('Location unavailable')
+      setLocation(t('composer.locationUnavailable'))
       return
     }
     setLocating(true)
@@ -854,8 +856,8 @@ export default function PostComposer({
       },
       (err) => {
         setLocating(false)
-        if (err.code === err.PERMISSION_DENIED) setLocation('Location access denied')
-        else setLocation('Location unavailable')
+        if (err.code === err.PERMISSION_DENIED) setLocation(t('composer.locationDenied'))
+        else setLocation(t('composer.locationUnavailable'))
       },
       { timeout: 8000 }
     )
@@ -918,7 +920,6 @@ export default function PostComposer({
   const maxUploadBytes = maxUploadSize > 0 ? maxUploadSize * 1024 * 1024 : Infinity
   const tooLargeMessage = (names) =>
     t('composer.fileTooLarge', {
-      defaultValue: `${names} exceeds this server's ${maxUploadSize} MB upload limit.`,
       names,
       limit: maxUploadSize,
     })
@@ -1041,7 +1042,7 @@ export default function PostComposer({
         // Surface per-attachment errors
         const errors = {}
         results.forEach((r, i) => {
-          if (r.status === 'rejected') errors[attachments[i].previewUrl] = r.reason?.message ?? 'Upload failed'
+          if (r.status === 'rejected') errors[attachments[i].previewUrl] = r.reason?.message ?? t('composer.uploadFailed')
         })
         if (Object.keys(errors).length > 0) {
           setUploadErrors(errors)
@@ -1088,14 +1089,14 @@ export default function PostComposer({
         ?? result?.result?.id
         ?? result?.activity?.object?.id
       toast.success(
-        t('composer.postedToast', { defaultValue: 'Post created' }),
+        t('composer.postedToast'),
         newPostId
-          ? { action: { label: t('composer.viewPost', { defaultValue: 'View post' }), to: `/posts/${encodeURIComponent(newPostId)}` } }
+          ? { action: { label: t('composer.viewPost'), to: `/posts/${encodeURIComponent(newPostId)}` } }
           : undefined,
       )
     } catch (err) {
-      setError(err.message || 'Failed to post.')
-      toast.error(t('composer.postFailed', { defaultValue: 'Failed to post' }), { detail: err.message })
+      setError(err.message || t('composer.postFailedMessage'))
+      toast.error(t('composer.postFailed'), { detail: err.message })
     } finally {
       setSubmitting(false)
     }
@@ -1120,8 +1121,8 @@ export default function PostComposer({
               onClick={() => setExpanded(true)}
               className="flex items-center gap-2 px-5 py-3 bg-base-100 text-base-content group-hover:text-primary font-ui text-xs font-bold uppercase tracking-widest transition-colors"
             >
-              <Plus size={13} />
-              Create New
+              <Plus size={13} aria-hidden="true" />
+              {t('composer.createNew')}
             </button>
 
             {/* Thin internal separator */}
@@ -1136,9 +1137,10 @@ export default function PostComposer({
               className="flex items-center gap-2 px-4 py-3 bg-base-100 text-base-content font-ui text-xs font-bold uppercase tracking-widest transition-colors disabled:opacity-60 disabled:cursor-default"
               aria-haspopup="listbox"
               aria-expanded={typeDropdownOpen}
+              aria-label={t('composer.a11y.postType', { type: t(`postTypes.${postType}`, { defaultValue: postType }) })}
             >
               <PostTypeIcon type={postType} size="sm" />
-              <span style={{ color: POST_TYPES[postType]?.color ?? 'inherit' }}>{postType}</span>
+              <span style={{ color: POST_TYPES[postType]?.color ?? 'inherit' }}>{t(`postTypes.${postType}`, { defaultValue: postType })}</span>
               {!lockType && <ChevronDown size={11} className="opacity-50 ml-0.5" />}
             </button>
             </div>{/* end shared border frame */}
@@ -1165,7 +1167,7 @@ export default function PostComposer({
                     className={`w-full flex items-center gap-2.5 px-4 py-2.5 font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors text-left ${type === postType ? 'bg-base-200' : ''}`}
                   >
                     <PostTypeIcon type={type} size="sm" />
-                    <span style={{ color: POST_TYPES[type]?.color }}>{type}</span>
+                    <span style={{ color: POST_TYPES[type]?.color }}>{t(`postTypes.${type}`, { defaultValue: type })}</span>
                   </button>
                 ))}
               </div>
@@ -1231,7 +1233,7 @@ export default function PostComposer({
               aria-expanded={typeMenuOpen}
               className="flex items-center gap-2 font-display text-xl tracking-wide disabled:cursor-default"
             >
-              {t('composer.addNew', { defaultValue: 'Add New' })}{' '}
+              {t('composer.addNew')}{' '}
               <span style={{ color: POST_TYPES[postType]?.color }}>
                 {t(`postTypes.${postType}`, { defaultValue: postType })}
               </span>
@@ -1279,7 +1281,8 @@ export default function PostComposer({
               type="button"
               onClick={handleSubmit}
               disabled={!canPost}
-              aria-label={t('composer.post')}
+              aria-label={submitting ? t('composer.posting') : t('composer.post')}
+              aria-busy={submitting}
               className={`p-2 text-primary disabled:opacity-30 disabled:cursor-not-allowed transition-opacity ${submitting ? 'opacity-50' : ''}`}
             >
               <Check size={20} strokeWidth={2.5} />
@@ -1306,7 +1309,7 @@ export default function PostComposer({
                       className={`flex-1 flex items-center justify-center gap-3 py-8 bg-base-200 hover:bg-base-300 transition-colors font-ui text-sm uppercase tracking-widest text-base-content/60 hover:text-base-content cursor-pointer ${i < mediaKinds.length - 1 ? 'border-r border-base-300' : ''}`}
                     >
                       <FontAwesomeIcon icon={k.icon} className="text-lg" />
-                      {t(k.label, { defaultValue: k.defaultLabel })}
+                      {t(k.label)}
                     </button>
                   ))}
                 </div>
@@ -1325,7 +1328,7 @@ export default function PostComposer({
                     {mediaKinds.map((k, i) => (
                       <button key={k.key} type="button" onClick={() => k.ref.current?.click()}
                         className={`flex-1 px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-base-content/40 hover:text-base-content hover:bg-base-200 transition-colors text-center ${i < mediaKinds.length - 1 ? 'border-r border-base-300' : ''}`}>
-                        {t(k.label, { defaultValue: k.defaultLabel })}
+                        {t(k.label)}
                       </button>
                     ))}
                   </div>
@@ -1386,22 +1389,22 @@ export default function PostComposer({
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40">
                     {fetchingMeta
-                      ? t('common.loading', { defaultValue: 'Loading…' })
-                      : t('composer.linkPreview', { defaultValue: 'Preview' })}
+                      ? t('common.loading')
+                      : t('composer.linkPreview')}
                   </span>
                   {featuredImage && (
                     <button
                       type="button"
                       onClick={() => setFeaturedImage(null)}
-                      aria-label={t('composer.removeFeaturedImage', { defaultValue: 'Remove image' })}
+                      aria-label={t('composer.removeFeaturedImage')}
                       className="font-ui text-[10px] uppercase tracking-widest text-base-content/40 hover:text-error transition-colors"
                     >
-                      ✕
+                      <span aria-hidden="true">✕</span>
                     </button>
                   )}
                 </div>
                 <p className="font-ui text-sm text-base-content mt-0.5 line-clamp-2">
-                  {linkPreview?.title || title || t('composer.untitled', { defaultValue: 'Untitled' })}
+                  {linkPreview?.title || title || t('composer.untitled')}
                 </p>
                 {linkPreview?.summary && (
                   <p className="font-reading text-xs text-base-content/60 mt-0.5 line-clamp-2">
@@ -1437,7 +1440,7 @@ export default function PostComposer({
                 <button
                   type="button"
                   onClick={() => setArtFocusOpen((v) => !v)}
-                  aria-label="Set the header image's focus point"
+                  aria-label={t('composer.a11y.setHeaderFocus')}
                   aria-expanded={artFocusOpen}
                   className="block w-full p-0 cursor-pointer"
                 >
@@ -1446,7 +1449,7 @@ export default function PostComposer({
                 <button
                   type="button"
                   onClick={() => { URL.revokeObjectURL(artFeaturedPreview); setArtFeaturedPreview(null); setArtFeaturedFile(null); setArtFeaturedFocus(null); setArtFocusOpen(false) }}
-                  aria-label={t('composer.removeFeaturedImage', { defaultValue: 'Remove image' })}
+                  aria-label={t('composer.removeFeaturedImage')}
                   className="absolute top-1.5 right-1.5 flex items-center justify-center w-6 h-6 rounded-full bg-black/65 text-white hover:bg-black/80 transition-colors"
                 >
                   <X size={14} strokeWidth={2.5} />
@@ -1459,7 +1462,7 @@ export default function PostComposer({
                   aria-expanded={artFocusOpen}
                   className="font-ui text-xs uppercase tracking-widest text-primary hover:opacity-80"
                 >
-                  {artFocusOpen ? 'Done' : artFeaturedFocus ? 'Adjust focus point' : 'Set focus point'}
+                  {artFocusOpen ? t('common.done') : artFeaturedFocus ? t('composer.adjustFocus') : t('composer.setFocus')}
                 </button>
                 {artFocusOpen && (
                   <div className="pt-3 pb-1.5">
@@ -1592,14 +1595,15 @@ export default function PostComposer({
             {error && <span role="alert" aria-live="assertive" className="font-ui text-xs uppercase tracking-widest text-error">{error}</span>}
             {postType === 'Note' && (
               <span className={`font-ui text-xs uppercase tracking-widest tabular-nums ${atNoteLimit ? 'text-error' : noteWarn ? 'text-warning' : 'text-base-content/30'}`}>
-                {t('composer.wordCount', { count: wordCount, max: NOTE_MAX_WORDS })}
+                <span aria-hidden="true">{t('composer.wordCount', { count: wordCount, max: NOTE_MAX_WORDS })}</span>
+                <span className="sr-only">{t('composer.wordCountLabel', { count: wordCount, max: NOTE_MAX_WORDS })}</span>
               </span>
             )}
             {(postType === 'Article' || postType === 'Event') && (
               <button
                 type="button"
                 onClick={() => artImageInputRef.current?.click()}
-                aria-label={t('composer.addFeaturedImage', { defaultValue: 'Add featured image' })}
+                aria-label={t('composer.addFeaturedImage')}
                 className={`p-2 transition-colors ${artFeaturedPreview ? 'text-primary' : 'text-base-content/50 hover:text-base-content'}`}
               >
                 <ImageIcon size={18} />

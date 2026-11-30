@@ -10,8 +10,9 @@
 //
 // Contract: kowloon-design/components/Field.md
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 export default function Field({
   label,
@@ -24,6 +25,10 @@ export default function Field({
   className = '',
   ...rest
 }) {
+  const { t } = useTranslation()
+  // Ties the visible label to the input so screen readers announce it.
+  const autoId = useId()
+  const inputId = rest.id ?? autoId
   const [focused, setFocused] = useState(false)
   const [revealed, setRevealed] = useState(false)
   const isPassword = type === 'password'
@@ -38,12 +43,13 @@ export default function Field({
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <label className="font-ui text-xs uppercase tracking-[0.16em] text-base-content/70">
+        <label htmlFor={inputId} className="font-ui text-xs uppercase tracking-[0.16em] text-base-content/70">
           {label}
         </label>
       )}
       <div className="relative">
         <input
+          id={inputId}
           type={inputType}
           value={value}
           onChange={onChange}
@@ -57,8 +63,9 @@ export default function Field({
           <button
             type="button"
             onClick={() => setRevealed((v) => !v)}
-            aria-label={revealed ? 'Hide password' : 'Show password'}
-            title={revealed ? 'Hide password' : 'Show password'}
+            aria-label={revealed ? t('auth.hidePassword') : t('auth.showPassword')}
+            aria-pressed={revealed}
+            title={revealed ? t('auth.hidePassword') : t('auth.showPassword')}
             tabIndex={-1}
             className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-base-content/40 hover:text-base-content transition-colors"
           >
