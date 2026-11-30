@@ -72,7 +72,7 @@ export default function PostForm({ initial, onSave, onCancel }) {
 
       const opts = {
         type,
-        title: title || undefined,
+        title: title,
         source: { content, mediaType: 'text/markdown' },
         tags: tags.split(',').map((t) => t.trim()).filter(Boolean),
         to,

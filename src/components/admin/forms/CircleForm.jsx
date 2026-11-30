@@ -47,7 +47,7 @@ export default function CircleForm({ initial, onSave, onCancel }) {
 
       const opts = {
         name,
-        summary: summary || undefined,
+        summary: summary,
         to,
         canReply: to,
         canReact: to,

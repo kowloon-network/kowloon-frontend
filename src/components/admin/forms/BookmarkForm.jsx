@@ -74,10 +74,12 @@ export default function BookmarkForm({ initial, folders = [], onSave, onCancel }
     try {
       const opts = {
         title,
-        summary: summary || undefined,
+        summary: summary,
         type,
         href: type === 'Bookmark' ? href : undefined,
-        parentFolder: type === 'Bookmark' && parentFolder ? parentFolder : undefined,
+        // null = top level; undefined was dropped, so a bookmark could never
+        // be moved out of a folder (2026-11-29 audit).
+        parentFolder: type === 'Bookmark' ? (parentFolder || null) : undefined,
         to,
       }
 

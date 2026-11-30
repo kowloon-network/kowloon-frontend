@@ -70,7 +70,7 @@ export default function PageForm({ initial, allPages = [], onSave, onCancel }) {
         type,
         title,
         slug: slug || undefined,
-        summary: summary || undefined,
+        summary: summary,
         source: content ? { content, mediaType: 'text/markdown' } : undefined,
         to,
         parentId: parentId || null,

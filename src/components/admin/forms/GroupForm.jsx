@@ -56,7 +56,7 @@ export default function GroupForm({ initial, onSave, onCancel }) {
 
       const opts = {
         name,
-        summary: summary || undefined,
+        summary: summary,
         rsvpPolicy,
         to,
         canReply: to,
