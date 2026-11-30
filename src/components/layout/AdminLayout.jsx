@@ -10,48 +10,51 @@ import {
   Mail, Flag, Settings, ArrowLeft, Palette, BookOpen, Bookmark,
   Menu, X, ScrollText, Compass,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import sizedUrl from '../../lib/sizedUrl'
 import { staffRole, MOD_SECTIONS } from '../../lib/staff'
 
 // Ungrouped items (just Dashboard) render with no subtitle above them;
 // everything else is grouped under the subtitle the group is keyed by.
+// Labels are phrasebook keys (admin.nav.*).
 const NAV_GROUPS = [
   {
     label: null,
     items: [
-      { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+      { to: '/admin', label: 'admin.nav.dashboard', icon: LayoutDashboard, end: true },
     ],
   },
   {
-    label: 'Manage',
+    label: 'admin.nav.manage',
     items: [
-      { to: '/admin/moderation', label: 'Moderation', icon: Flag },
-      { to: '/admin/users',      label: 'Users',      icon: Users },
-      { to: '/admin/posts',      label: 'Posts',      icon: FileText },
-      { to: '/admin/circles',    label: 'Circles',    icon: Circle },
-      { to: '/admin/groups',     label: 'Groups',     icon: Users2 },
+      { to: '/admin/moderation', label: 'admin.nav.moderation', icon: Flag },
+      { to: '/admin/users',      label: 'admin.nav.users',      icon: Users },
+      { to: '/admin/posts',      label: 'admin.nav.posts',      icon: FileText },
+      { to: '/admin/circles',    label: 'admin.nav.circles',    icon: Circle },
+      { to: '/admin/groups',     label: 'admin.nav.groups',     icon: Users2 },
     ],
   },
   {
-    label: 'Community',
+    label: 'admin.nav.community',
     items: [
-      { to: '/admin/discovery', label: 'Discover',  icon: Compass },
-      { to: '/admin/pages',     label: 'Pages',      icon: BookOpen },
-      { to: '/admin/bookmarks', label: 'Bookmarks',  icon: Bookmark },
+      { to: '/admin/discovery', label: 'admin.nav.discover',  icon: Compass },
+      { to: '/admin/pages',     label: 'admin.nav.pages',     icon: BookOpen },
+      { to: '/admin/bookmarks', label: 'admin.nav.bookmarks', icon: Bookmark },
     ],
   },
   {
-    label: 'System',
+    label: 'admin.nav.system',
     items: [
-      { to: '/admin/invites',  label: 'Invites',  icon: Mail },
-      { to: '/admin/themes',   label: 'Themes',   icon: Palette },
-      { to: '/admin/settings', label: 'Settings', icon: Settings },
-      { to: '/admin/logs',     label: 'Logs',     icon: ScrollText },
+      { to: '/admin/invites',  label: 'admin.nav.invites',  icon: Mail },
+      { to: '/admin/themes',   label: 'admin.nav.themes',   icon: Palette },
+      { to: '/admin/settings', label: 'admin.nav.settings', icon: Settings },
+      { to: '/admin/logs',     label: 'admin.nav.logs',     icon: ScrollText },
     ],
   },
 ]
 
 function SidebarContent() {
+  const { t } = useTranslation()
   const server = useSelector((state) => state.server)
   const user = useSelector((state) => state.auth.user)
   const role = staffRole(user)
@@ -67,14 +70,14 @@ function SidebarContent() {
           to="/"
           className="inline-flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-secondary-content/50 hover:text-secondary-content transition-colors mb-3"
         >
-          <ArrowLeft size={12} />
-          Back to Site
+          <ArrowLeft size={12} aria-hidden="true" />
+          {t('admin.nav.backToSite')}
         </Link>
         <p className="font-display text-3xl tracking-widest leading-none truncate">{serverName}</p>
-        <p className="font-ui text-xs uppercase tracking-widest opacity-50 mt-1">Control Panel</p>
+        <p className="font-ui text-xs uppercase tracking-widest opacity-50 mt-1">{t('admin.nav.controlPanel')}</p>
       </div>
 
-      <nav className="flex flex-col py-2 flex-1" aria-label="Admin navigation">
+      <nav className="flex flex-col py-2 flex-1" aria-label={t('admin.nav.adminNav')}>
         {NAV_GROUPS
           .map((g) => ({ ...g, items: role === 'admin' ? g.items : g.items.filter((i) => MOD_SECTIONS.has(i.to)) }))
           .filter((g) => g.items.length)
@@ -82,7 +85,7 @@ function SidebarContent() {
           <div key={label ?? 'top'}>
             {label && (
               <p className="px-5 pt-4 pb-1 font-ui text-[10px] uppercase tracking-widest text-secondary-content/40">
-                {label}
+                {t(label)}
               </p>
             )}
             {items.map(({ to, label: itemLabel, icon: Icon, end }) => (
@@ -99,7 +102,7 @@ function SidebarContent() {
                 }
               >
                 <Icon size={14} aria-hidden="true" />
-                {itemLabel}
+                {t(itemLabel)}
               </NavLink>
             ))}
           </div>
@@ -108,7 +111,7 @@ function SidebarContent() {
 
       <div className="px-5 py-3 border-t border-secondary-content/20">
         <p className="font-ui text-[10px] uppercase tracking-widest text-secondary-content/40 mb-2">
-          Logged in as
+          {t('admin.nav.loggedInAs')}
         </p>
         <div className="flex items-center gap-2.5 mb-3">
           {avatarUrl ? (
@@ -127,8 +130,8 @@ function SidebarContent() {
           to="/"
           className="flex items-center gap-2 font-ui text-xs uppercase tracking-widest text-secondary-content/50 hover:text-secondary-content transition-colors"
         >
-          <ArrowLeft size={12} />
-          Back to Site
+          <ArrowLeft size={12} aria-hidden="true" />
+          {t('admin.nav.backToSite')}
         </Link>
       </div>
     </>
@@ -136,6 +139,7 @@ function SidebarContent() {
 }
 
 export default function AdminLayout() {
+  const { t } = useTranslation()
   const { user, sessionChecked } = useSelector((s) => s.auth)
   const server = useSelector((s) => s.server)
   const serverName = server.name || 'Kowloon'
@@ -181,7 +185,7 @@ export default function AdminLayout() {
         id="admin-mobile-sidebar"
         role="dialog"
         aria-modal="true"
-        aria-label="Admin navigation"
+        aria-label={t('admin.nav.adminNav')}
         onClick={(e) => { if (e.target.closest('a')) setDrawerOpen(false) }}
         className={`fixed top-0 left-0 bottom-0 w-72 max-w-[85vw] bg-secondary text-secondary-content z-[70] flex flex-col overflow-y-auto lg:hidden transition-transform duration-200 ease-out ${
           drawerOpen ? 'translate-x-0' : '-translate-x-full'
@@ -190,10 +194,10 @@ export default function AdminLayout() {
         <button
           type="button"
           onClick={() => setDrawerOpen(false)}
-          aria-label="Close sidebar"
+          aria-label={t('a11y.closeSidebar')}
           className="absolute top-4 right-4 p-1 text-secondary-content/60 hover:text-secondary-content transition-colors"
         >
-          <X size={20} />
+          <X size={20} aria-hidden="true" />
         </button>
         <SidebarContent />
       </aside>
@@ -205,20 +209,20 @@ export default function AdminLayout() {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            aria-label="Open sidebar"
+            aria-label={t('a11y.openSidebar')}
             aria-expanded={drawerOpen}
             aria-controls="admin-mobile-sidebar"
             className="p-2 -ml-2 text-secondary-content/70 hover:text-secondary-content transition-colors"
           >
-            <Menu size={20} />
+            <Menu size={20} aria-hidden="true" />
           </button>
           <p className="font-display text-xl tracking-widest leading-none truncate">{serverName}</p>
           <Link
             to="/"
             className="ml-auto inline-flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-secondary-content/60 hover:text-secondary-content transition-colors"
           >
-            <ArrowLeft size={12} />
-            Site
+            <ArrowLeft size={12} aria-hidden="true" />
+            {t('admin.nav.site')}
           </Link>
         </div>
 

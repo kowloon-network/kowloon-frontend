@@ -1,6 +1,8 @@
 // Plain helpers for moderation reports (Flags), shared by the dashboard,
 // Moderation list and report page. Components live in reports.jsx.
 
+import i18n from 'i18next'
+
 export function fmtDate(d) {
   if (!d) return '--'
   return new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
@@ -36,7 +38,7 @@ export function targetLabel(flag) {
   const t = flag?.targetSummary
   if (t?.title) return t.title
   if (t?.excerpt) return t.excerpt
-  if (t && t.exists === false) return 'Item no longer exists'
+  if (t && t.exists === false) return i18n.t('admin.reports.itemGone')
   return flag?.target ?? '--'
 }
 
@@ -44,4 +46,17 @@ export function personName(person, fallbackId) {
   return person?.name || person?.id || fallbackId || '--'
 }
 
-export const TYPE_LABELS = { Reply: 'Reply', Post: 'Post', Page: 'Page', Bookmark: 'Bookmark', Group: 'Group', Circle: 'Circle', User: 'Account' }
+const KNOWN_TYPES = new Set(['Reply', 'Post', 'Page', 'Bookmark', 'Group', 'Circle', 'User'])
+
+// What the reported thing is called ("Post", "Account"); unknown types show
+// as the server sends them.
+export function typeLabel(type) {
+  if (KNOWN_TYPES.has(type)) return i18n.t(`admin.reports.types.${type}`)
+  return type || i18n.t('admin.reports.item')
+}
+
+// The same in lower case, for use mid-sentence ("Remove this post?").
+export function typeLower(type) {
+  if (KNOWN_TYPES.has(type)) return i18n.t(`admin.reports.typesLower.${type}`)
+  return type ? type.toLowerCase() : i18n.t('admin.reports.typesLower.Item')
+}

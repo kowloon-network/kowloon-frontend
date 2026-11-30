@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ExternalLink, Trash2, EyeOff, UserX, Flame, AlertTriangle } from 'lucide-react'
+import { Trans, useTranslation } from 'react-i18next'
 import { useClient } from '../../hooks/useClient'
 import Spinner from '../../components/ui/Spinner'
 import ContentWarningDialog from '../../components/ui/ContentWarningDialog'
@@ -12,7 +13,7 @@ import sizedUrl from '../../lib/sizedUrl'
 import { StatusChip } from '../../components/admin/reports'
 import { localDomains, isLocalPersonId } from '../../components/admin/blocklistUtils'
 import { useStaffRole } from '../../lib/staff'
-import { fmtDate, reasonLabel, targetPath, personName, TYPE_LABELS } from '../../components/admin/reportUtils'
+import { fmtDate, reasonLabel, targetPath, personName, typeLabel as typeLabelOf, typeLower as typeLowerOf } from '../../components/admin/reportUtils'
 
 function Field({ label, children }) {
   return (
@@ -44,7 +45,7 @@ function ActionButton({ icon: Icon, label, hint, onClick, busy, danger, disabled
         danger ? 'border-error/40 hover:border-error hover:bg-error/5' : 'border-base-300 hover:border-primary hover:bg-primary/5'
       }`}
     >
-      <Icon size={16} className={`mt-0.5 shrink-0 ${danger ? 'text-error' : 'text-base-content/60'}`} />
+      <Icon size={16} aria-hidden="true" className={`mt-0.5 shrink-0 ${danger ? 'text-error' : 'text-base-content/60'}`} />
       <span className="min-w-0">
         <span className={`block font-ui text-xs uppercase tracking-widest ${danger ? 'text-error' : ''}`}>{label}</span>
         <span className="block font-ui text-xs text-base-content/50 mt-0.5">{hint}</span>
@@ -54,6 +55,7 @@ function ActionButton({ icon: Icon, label, hint, onClick, busy, danger, disabled
 }
 
 export default function AdminReportPage() {
+  const { t } = useTranslation()
   const { id } = useParams()
   const client = useClient()
   const isMod = useStaffRole() === 'mod'
@@ -75,11 +77,11 @@ export default function AdminReportPage() {
       if (!res?.flag) setNotFound(true)
     } catch (err) {
       if (err?.status === 404 || err?.statusCode === 404) setNotFound(true)
-      else setError(err?.message || "Couldn't load this report.")
+      else setError(err?.message || t('admin.report.couldntLoad'))
     } finally {
       setLoading(false)
     }
-  }, [client, id])
+  }, [client, id, t])
 
   useEffect(() => { load() }, [load])
 
@@ -92,7 +94,7 @@ export default function AdminReportPage() {
       setDone(doneText)
       await load()
     } catch (err) {
-      setError(err?.message || 'That didn\'t work. Try again.')
+      setError(err?.message || t('admin.report.tryAgainWeb'))
     } finally {
       setBusy(false)
     }
@@ -102,20 +104,21 @@ export default function AdminReportPage() {
 
   const back = (
     <Link to="/admin/moderation" className="inline-flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors mb-4">
-      <ArrowLeft size={13} /> Moderation
+      <ArrowLeft size={13} aria-hidden="true" /> {t('admin.moderation.title')}
     </Link>
   )
 
   if (notFound || !flag) return (
     <div>
       {back}
-      <p className="font-display text-3xl tracking-wide">Report not found</p>
-      {error && <p className="font-ui text-sm text-error mt-2">{error}</p>}
+      <p className="font-display text-3xl tracking-wide">{t('admin.report.notFoundWeb')}</p>
+      {error && <p role="alert" className="font-ui text-sm text-error mt-2">{error}</p>}
     </div>
   )
 
-  const t = flag.targetSummary || {}
-  const typeLabel = TYPE_LABELS[flag.targetType] || flag.targetType || 'Item'
+  const ts = flag.targetSummary || {}
+  const typeLabel = typeLabelOf(flag.targetType)
+  const typeLower = typeLowerOf(flag.targetType)
   const path = targetPath(flag)
   const isOpen = flag.status === 'open'
   const authorName = personName(flag.targetActor, flag.targetActorId)
@@ -123,8 +126,8 @@ export default function AdminReportPage() {
   // which permanently deletes their account (the server insists on confirmBan).
   const authorIsLocal = isLocalPersonId(flag.targetActor?.id || flag.targetActorId, locals)
   const images = [
-    ...(t.image ? [{ url: t.image, mediaType: 'image/' }] : []),
-    ...(t.attachments || []).filter((a) => a?.mediaType?.startsWith('image/')),
+    ...(ts.image ? [{ url: ts.image, mediaType: 'image/' }] : []),
+    ...(ts.attachments || []).filter((a) => a?.mediaType?.startsWith('image/')),
   ].slice(0, 4)
 
   return (
@@ -133,27 +136,27 @@ export default function AdminReportPage() {
 
       <div className="flex items-center gap-3 mb-2">
         <StatusChip status={flag.status} />
-        <span className="font-ui text-xs uppercase tracking-widest text-base-content/50">{typeLabel} -- reported {fmtDate(flag.createdAt)}</span>
+        <span className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('admin.report.typeReported', { type: typeLabel, date: fmtDate(flag.createdAt) })}</span>
       </div>
       <h1 className="font-display text-3xl sm:text-4xl tracking-wide mb-6 break-words">
-        {reasonLabel(flag.reason, 'Report')}
+        {reasonLabel(flag.reason, t('admin.reports.fallback'))}
       </h1>
 
-      {done && <p className="font-ui text-sm text-success border-l-4 border-success pl-3 mb-4">{done}</p>}
-      {error && <p className="font-ui text-sm text-error border-l-4 border-error pl-3 mb-4">{error}</p>}
+      {done && <p role="status" className="font-ui text-sm text-success border-l-4 border-success pl-3 mb-4">{done}</p>}
+      {error && <p role="alert" className="font-ui text-sm text-error border-l-4 border-error pl-3 mb-4">{error}</p>}
 
       {/* The reported thing itself */}
       <section className="border-2 border-base-300 p-4 mb-6">
         <p className="font-ui text-[11px] uppercase tracking-widest text-base-content/50 mb-2">
-          What was reported{t.removed ? ' -- removed' : ''}
+          {ts.removed ? t('admin.report.whatReportedRemoved') : t('admin.report.whatReported')}
         </p>
-        {t.exists === false ? (
-          <p className="font-ui text-sm text-base-content/50">This {typeLabel.toLowerCase()} no longer exists.</p>
+        {ts.exists === false ? (
+          <p className="font-ui text-sm text-base-content/50">{t('admin.report.noLongerExists', { type: typeLower })}</p>
         ) : (
           <>
-            {t.title && <p className={`font-display text-xl tracking-wide mb-1 ${t.removed ? 'line-through text-base-content/50' : ''}`}>{t.title}</p>}
-            {t.excerpt && t.excerpt !== t.title && (
-              <p className="font-reading text-base text-base-content/80 whitespace-pre-line">{t.excerpt}</p>
+            {ts.title && <p className={`font-display text-xl tracking-wide mb-1 ${ts.removed ? 'line-through text-base-content/50' : ''}`}>{ts.title}</p>}
+            {ts.excerpt && ts.excerpt !== ts.title && (
+              <p className="font-reading text-base text-base-content/80 whitespace-pre-line">{ts.excerpt}</p>
             )}
             {images.length > 0 && (
               <div className={`grid gap-1 mt-3 ${images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
@@ -164,102 +167,104 @@ export default function AdminReportPage() {
             )}
           </>
         )}
-        {path && t.exists !== false && (
+        {path && ts.exists !== false && (
           <Link to={path} className="inline-flex items-center gap-1.5 mt-3 font-ui text-xs uppercase tracking-widest text-primary hover:underline">
-            See it in context <ExternalLink size={12} />
+            {t('admin.report.seeInContext')} <ExternalLink size={12} aria-hidden="true" />
           </Link>
         )}
       </section>
 
       <div className="mb-8">
-        <Field label="Posted by"><PersonLink person={flag.targetActor} id={flag.targetActorId} /></Field>
-        <Field label="Reported by"><PersonLink person={flag.reporter} id={flag.actorId} /></Field>
-        {flag.notes && <Field label="Reporter's note"><p className="font-reading text-base whitespace-pre-line">{flag.notes}</p></Field>}
+        <Field label={t('admin.report.postedBy')}><PersonLink person={flag.targetActor} id={flag.targetActorId} /></Field>
+        <Field label={t('admin.report.reportedBy')}><PersonLink person={flag.reporter} id={flag.actorId} /></Field>
+        {flag.notes && <Field label={t('admin.report.reportersNote')}><p className="font-reading text-base whitespace-pre-line">{flag.notes}</p></Field>}
         {!isOpen && (
-          <Field label={flag.status === 'dismissed' ? 'Dismissed' : 'Resolved'}>
-            {fmtDate(flag.resolvedAt)}
-            {flag.resolver && <> by <PersonLink person={flag.resolver} id={flag.resolvedBy} /></>}
+          <Field label={flag.status === 'dismissed' ? t('admin.report.dismissed') : t('admin.report.resolved')}>
+            {flag.resolver
+              ? <Trans i18nKey="admin.report.resolvedByWeb" values={{ date: fmtDate(flag.resolvedAt) }}
+                  components={{ person: <PersonLink person={flag.resolver} id={flag.resolvedBy} /> }} />
+              : fmtDate(flag.resolvedAt)}
           </Field>
         )}
       </div>
 
       {isOpen && (
         <section>
-          <h2 className="font-display text-2xl tracking-wide border-b-2 border-base-300 pb-2 mb-4">What to do</h2>
+          <h2 className="font-display text-2xl tracking-wide border-b-2 border-base-300 pb-2 mb-4">{t('admin.report.whatToDo')}</h2>
           <div className="grid gap-2 sm:grid-cols-2">
             <ActionButton
               icon={EyeOff}
-              label="Ignore"
-              hint="Nothing needs doing. The reporter is told no action was taken."
+              label={t('admin.report.ignore')}
+              hint={t('admin.report.ignoreHint')}
               busy={busy}
-              onClick={() => run(null, () => client.admin.ignoreFlag({ flagId: flag.id }), 'Report dismissed. The reporter has been told.')}
+              onClick={() => run(null, () => client.admin.ignoreFlag({ flagId: flag.id }), t('admin.report.dismissedDone'))}
             />
             <ActionButton
               icon={Trash2}
-              label="Remove"
-              hint="Take it down. The reporter and the author are both told."
+              label={t('admin.report.remove')}
+              hint={t('admin.report.removeHint')}
               busy={busy}
-              disabled={t.exists === false}
+              disabled={ts.exists === false}
               onClick={() => run(
-                `Remove this ${typeLabel.toLowerCase()}? ${authorName} will be notified.`,
+                t('admin.report.removeConfirmWeb', { type: typeLower, name: authorName }),
                 () => client.admin.removeFlaggedItem({ flagId: flag.id }),
-                'Removed. The reporter and the author have been told.',
+                t('admin.report.removedDone'),
               )}
             />
             {(flag.targetType === 'Post' || flag.targetType === 'Reply') && (
               <ActionButton
                 icon={AlertTriangle}
-                label="Add content warning"
-                hint="Keep it up, behind a warning readers choose to open. The reporter and the author are told."
+                label={t('admin.report.addCw')}
+                hint={t('admin.report.addCwHintWeb')}
                 busy={busy}
-                disabled={t.exists === false}
+                disabled={ts.exists === false}
                 onClick={() => setCwOpen(true)}
               />
             )}
             {authorIsLocal && isMod ? (
               <p className="font-ui text-xs text-base-content/50 py-2">
-                Banning a member is an admin's call. If this needs a ban, tell an admin -- or remove the {typeLabel.toLowerCase()} now and leave the ban to them.
+                {t('admin.report.modBanNote', { type: typeLower })}
               </p>
             ) : authorIsLocal ? (
               <ActionButton
                 icon={UserX}
-                label="Ban author"
-                hint="Permanently deletes their account and everything they posted."
+                label={t('admin.report.banAuthor')}
+                hint={t('admin.report.banAuthorHint')}
                 danger
                 busy={busy}
                 disabled={!flag.targetActorId}
                 onClick={() => run(
-                  `Ban ${authorName}?\n\nThis permanently deletes ${authorName}'s account and everything they posted. It can't be undone. Use this only for known malicious accounts.\n\nTheir username stays reserved and their email address is banned.`,
+                  t('admin.report.banConfirmWeb', { name: authorName }),
                   () => client.admin.blockFlaggedAuthor({ flagId: flag.id, confirmBan: true }),
-                  `${authorName} is banned. Their account and posts have been deleted, and the reporter has been told.`,
+                  t('admin.report.bannedDoneWeb', { name: authorName }),
                 )}
               />
             ) : (
               <ActionButton
                 icon={UserX}
-                label="Block creator"
-                hint="Refuse everything they send this server. Adds them to the Blocked list."
+                label={t('admin.report.blockCreator')}
+                hint={t('admin.report.blockCreatorHint')}
                 danger
                 busy={busy}
                 disabled={!flag.targetActorId}
                 onClick={() => run(
-                  `Block ${authorName}? Everything they send this server will be refused. You can undo this from Moderation > Blocked.`,
+                  t('admin.report.blockConfirmWeb', { name: authorName }),
                   () => client.admin.blockFlaggedAuthor({ flagId: flag.id }),
-                  `${authorName} is on the Blocked list. The reporter has been told.`,
+                  t('admin.report.blockedDone', { name: authorName }),
                 )}
               />
             )}
             <ActionButton
               icon={Flame}
-              label="Delete permanently"
-              hint="Gone for good, straight away. Can't be undone."
+              label={t('admin.report.deletePermanently')}
+              hint={t('admin.report.deleteHint')}
               danger
               busy={busy}
-              disabled={t.exists === false}
+              disabled={ts.exists === false}
               onClick={() => run(
-                `Permanently delete this ${typeLabel.toLowerCase()}? This can't be undone.`,
+                t('admin.report.deleteConfirmWeb', { type: typeLower }),
                 () => client.admin.hardDeleteFlaggedItem({ flagId: flag.id }),
-                'Deleted permanently.',
+                t('admin.report.deletedDone'),
               )}
             />
           </div>
@@ -269,12 +274,12 @@ export default function AdminReportPage() {
       <ContentWarningDialog
         open={cwOpen}
         onClose={() => setCwOpen(false)}
-        intro={`Readers will see the warning first and can choose to show this ${typeLabel.toLowerCase()}. The report is closed, and the reporter and ${authorName} are told.`}
-        saveLabel="Add warning"
+        intro={t('admin.report.cwIntro', { type: typeLower, name: authorName })}
+        saveLabel={t('admin.report.addWarning')}
         onSave={async ({ contentWarning, sensitive }) => {
           setError(null)
           await client.admin.warnFlaggedItem({ flagId: flag.id, contentWarning, sensitive })
-          setDone('Content warning added. The reporter and the author have been told.')
+          setDone(t('admin.report.cwDone'))
           await load()
         }}
       />

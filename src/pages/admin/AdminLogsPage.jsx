@@ -2,22 +2,14 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Copy, Check, RefreshCw, Download } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useClient } from '../../hooks/useClient'
 import Spinner from '../../components/ui/Spinner'
 
 const TAIL_OPTIONS  = [50, 100, 200, 500, 1000]
-const LEVEL_OPTIONS = [
-  { value: 'all',   label: 'All' },
-  { value: 'error', label: 'Errors' },
-  { value: 'warn',  label: 'Warnings' },
-  { value: 'info',  label: 'Info' },
-]
-const REFRESH_OPTIONS = [
-  { value: 0,    label: 'Off' },
-  { value: 5000, label: '5s' },
-  { value: 10000, label: '10s' },
-  { value: 30000, label: '30s' },
-]
+// Labels: admin.logs.levels.<value>
+const LEVEL_OPTIONS = ['all', 'error', 'warn', 'info']
+const REFRESH_OPTIONS = [0, 5000, 10000, 30000]
 
 function lineColor(line) {
   const u = line.toUpperCase()
@@ -28,6 +20,7 @@ function lineColor(line) {
 }
 
 export default function AdminLogsPage() {
+  const { t } = useTranslation()
   const client = useClient()
   const [lines,   setLines]   = useState([])
   const [loading, setLoading] = useState(true)
@@ -51,12 +44,12 @@ export default function AdminLogsPage() {
       setWarning(res?.warning ?? null)
     } catch (err) {
       if (err?.statusCode === 403) { setDenied(true); return }
-      setError(err?.message || 'Failed to load logs')
+      setError(err?.message || t('admin.logs.failedLoad'))
     } finally {
       if (isManual) setLoading(false)
       else setLoading(false)
     }
-  }, [client, tail, level])
+  }, [client, tail, level, t])
 
   // Initial load and when params change
   useEffect(() => { load(true) }, [load])
@@ -99,7 +92,7 @@ export default function AdminLogsPage() {
 
   if (denied) return (
     <div className="py-16 text-center">
-      <p className="font-display text-3xl tracking-wide">Access Denied</p>
+      <p className="font-display text-3xl tracking-wide">{t('admin.accessDenied')}</p>
     </div>
   )
 
@@ -107,9 +100,9 @@ export default function AdminLogsPage() {
     <div className="flex flex-col gap-4 h-full">
 
       <div className="flex items-baseline justify-between border-b-2 border-base-300 pb-4">
-        <h1 className="font-display text-5xl tracking-wide">Logs</h1>
+        <h1 className="font-display text-5xl tracking-wide">{t('admin.logs.title')}</h1>
         <p className="font-ui text-xs uppercase tracking-widest text-base-content/40">
-          {lines.length} {lines.length === 1 ? 'line' : 'lines'}
+          {t('admin.logs.lines', { count: lines.length })}
         </p>
       </div>
 
@@ -118,33 +111,33 @@ export default function AdminLogsPage() {
 
         {/* Tail size */}
         <div className="flex items-center gap-2">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Last</label>
-          <select value={tail} onChange={(e) => setTail(Number(e.target.value))}
+          <label htmlFor="logs-tail" className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('admin.logs.last')}</label>
+          <select id="logs-tail" value={tail} onChange={(e) => setTail(Number(e.target.value))}
             className="border border-base-300 bg-base-100 px-2 py-1 font-ui text-xs outline-none focus:border-primary">
             {TAIL_OPTIONS.map((n) => (
-              <option key={n} value={n}>{n} lines</option>
+              <option key={n} value={n}>{t('admin.logs.lines', { count: n })}</option>
             ))}
           </select>
         </div>
 
         {/* Level filter */}
         <div className="flex items-center gap-2">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Level</label>
-          <select value={level} onChange={(e) => setLevel(e.target.value)}
+          <label htmlFor="logs-level" className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('admin.logs.level')}</label>
+          <select id="logs-level" value={level} onChange={(e) => setLevel(e.target.value)}
             className="border border-base-300 bg-base-100 px-2 py-1 font-ui text-xs outline-none focus:border-primary">
-            {LEVEL_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
+            {LEVEL_OPTIONS.map((v) => (
+              <option key={v} value={v}>{t(`admin.logs.levels.${v}`)}</option>
             ))}
           </select>
         </div>
 
         {/* Auto-refresh */}
         <div className="flex items-center gap-2">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Refresh</label>
-          <select value={refresh} onChange={(e) => setRefresh(Number(e.target.value))}
+          <label htmlFor="logs-refresh" className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('admin.refresh')}</label>
+          <select id="logs-refresh" value={refresh} onChange={(e) => setRefresh(Number(e.target.value))}
             className="border border-base-300 bg-base-100 px-2 py-1 font-ui text-xs outline-none focus:border-primary">
-            {REFRESH_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
+            {REFRESH_OPTIONS.map((v) => (
+              <option key={v} value={v}>{v ? t('admin.logs.seconds', { n: v / 1000 }) : t('admin.logs.off')}</option>
             ))}
           </select>
         </div>
@@ -152,18 +145,18 @@ export default function AdminLogsPage() {
         <div className="ml-auto flex items-center gap-2">
           <button type="button" onClick={() => load(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 font-ui text-xs uppercase tracking-widest border border-base-300 hover:border-primary text-base-content/60 hover:text-base-content transition-colors">
-            <RefreshCw size={12} />
-            Refresh
+            <RefreshCw size={12} aria-hidden="true" />
+            {t('admin.refresh')}
           </button>
           <button type="button" onClick={handleCopy}
             className="flex items-center gap-1.5 px-3 py-1.5 font-ui text-xs uppercase tracking-widest border border-base-300 hover:border-primary text-base-content/60 hover:text-base-content transition-colors">
-            {copied ? <Check size={12} className="text-success" /> : <Copy size={12} />}
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? <Check size={12} aria-hidden="true" className="text-success" /> : <Copy size={12} aria-hidden="true" />}
+            {copied ? t('admin.copied') : t('common.copy')}
           </button>
           <button type="button" onClick={handleDownload}
             className="flex items-center gap-1.5 px-3 py-1.5 font-ui text-xs uppercase tracking-widest border border-base-300 hover:border-primary text-base-content/60 hover:text-base-content transition-colors">
-            <Download size={12} />
-            Download
+            <Download size={12} aria-hidden="true" />
+            {t('admin.download')}
           </button>
         </div>
       </div>
@@ -172,13 +165,15 @@ export default function AdminLogsPage() {
         <p className="font-ui text-xs text-warning uppercase tracking-widest">{warning}</p>
       )}
       {error && (
-        <p className="font-ui text-xs text-error">{error}</p>
+        <p role="alert" className="font-ui text-xs text-error">{error}</p>
       )}
 
       {/* Log output */}
       <div
         ref={scrollRef}
         tabIndex={0}
+        role="region"
+        aria-label={t('admin.logs.output')}
         onKeyDown={(e) => {
           if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
             e.preventDefault()
@@ -195,7 +190,7 @@ export default function AdminLogsPage() {
         {loading ? (
           <Spinner />
         ) : lines.length === 0 ? (
-          <p className="text-base-content/30 italic">No log entries yet.</p>
+          <p className="text-base-content/30 italic">{t('admin.logs.noEntries')}</p>
         ) : (
           lines.map((line, i) => (
             <div key={i} className={`whitespace-pre-wrap break-all ${lineColor(line)}`}>
@@ -206,8 +201,9 @@ export default function AdminLogsPage() {
       </div>
 
       <p className="font-ui text-xs text-base-content/30 uppercase tracking-widest">
-        Showing last {tail} lines &mdash; auto-refresh {refresh > 0 ? `every ${refresh / 1000}s` : 'off'}.
-        Use Copy or Download to share with a developer.
+        {refresh > 0
+          ? t('admin.logs.footerEvery', { tail, n: refresh / 1000 })
+          : t('admin.logs.footerOff', { tail })}
       </p>
     </div>
   )

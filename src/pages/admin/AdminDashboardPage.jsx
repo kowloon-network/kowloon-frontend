@@ -15,6 +15,7 @@ import {
   BookOpen, Bookmark, Mail, Compass, ExternalLink, ChevronRight, AlertTriangle, ArrowRight,
   Flag, Users, FileText, Circle, Users2, Palette, Settings, ScrollText,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useClient } from '../../hooks/useClient'
 import Spinner from '../../components/ui/Spinner'
 import { ReportsTable } from '../../components/admin/reports'
@@ -22,31 +23,32 @@ import { useStaffRole, MOD_SECTIONS } from '../../lib/staff'
 
 const REPORTS_SHOWN = 5
 
+// label / desc are phrasebook keys (admin.quick.*, admin.nav.*, admin.sections.*).
 const QUICK_ACTIONS = [
-  { to: '/admin/invites/new',   label: 'Invite',   icon: Mail },
-  { to: '/admin/pages/new',     label: 'Page',     icon: BookOpen },
-  { to: '/admin/bookmarks/new', label: 'Bookmark', icon: Bookmark },
-  { to: '/admin/circles/new',   label: 'Circle',   icon: Circle },
+  { to: '/admin/invites/new',   label: 'admin.quick.invite',   icon: Mail },
+  { to: '/admin/pages/new',     label: 'admin.quick.page',     icon: BookOpen },
+  { to: '/admin/bookmarks/new', label: 'admin.quick.bookmark', icon: Bookmark },
+  { to: '/admin/circles/new',   label: 'admin.quick.circle',   icon: Circle },
 ]
 
 const SECTIONS = [
-  { label: 'Manage', items: [
-    { to: '/admin/moderation', label: 'Moderation', desc: 'Reports, and blocking other servers', icon: Flag },
-    { to: '/admin/users',      label: 'Users',      desc: 'Find, add, close or restore accounts', icon: Users },
-    { to: '/admin/posts',      label: 'Posts',      desc: 'Every post on the server', icon: FileText },
-    { to: '/admin/circles',    label: 'Circles',    desc: "Members' circles", icon: Circle },
-    { to: '/admin/groups',     label: 'Groups',     desc: 'Groups and who runs them', icon: Users2 },
+  { label: 'admin.nav.manage', items: [
+    { to: '/admin/moderation', label: 'admin.nav.moderation', desc: 'admin.sections.moderation', icon: Flag },
+    { to: '/admin/users',      label: 'admin.nav.users',      desc: 'admin.sections.users', icon: Users },
+    { to: '/admin/posts',      label: 'admin.nav.posts',      desc: 'admin.sections.posts', icon: FileText },
+    { to: '/admin/circles',    label: 'admin.nav.circles',    desc: 'admin.sections.circles', icon: Circle },
+    { to: '/admin/groups',     label: 'admin.nav.groups',     desc: 'admin.sections.groups', icon: Users2 },
   ] },
-  { label: 'Community', items: [
-    { to: '/admin/discovery', label: 'Discover',  desc: 'What newcomers see first', icon: Compass },
-    { to: '/admin/pages',     label: 'Pages',     desc: 'About, rules, schedules and the like', icon: BookOpen },
-    { to: '/admin/bookmarks', label: 'Bookmarks', desc: "The server's shared links", icon: Bookmark },
+  { label: 'admin.nav.community', items: [
+    { to: '/admin/discovery', label: 'admin.nav.discover',  desc: 'admin.sections.discover', icon: Compass },
+    { to: '/admin/pages',     label: 'admin.nav.pages',     desc: 'admin.sections.pages', icon: BookOpen },
+    { to: '/admin/bookmarks', label: 'admin.nav.bookmarks', desc: 'admin.sections.bookmarks', icon: Bookmark },
   ] },
-  { label: 'System', items: [
-    { to: '/admin/invites',  label: 'Invites',  desc: 'Links and QR codes for joining', icon: Mail },
-    { to: '/admin/themes',   label: 'Themes',   desc: "The server's colours", icon: Palette },
-    { to: '/admin/settings', label: 'Settings', desc: 'Name, email, rules, backups', icon: Settings },
-    { to: '/admin/logs',     label: 'Logs',     desc: 'Technical errors and warnings', icon: ScrollText },
+  { label: 'admin.nav.system', items: [
+    { to: '/admin/invites',  label: 'admin.nav.invites',  desc: 'admin.sections.invites', icon: Mail },
+    { to: '/admin/themes',   label: 'admin.nav.themes',   desc: 'admin.sections.themes', icon: Palette },
+    { to: '/admin/settings', label: 'admin.nav.settings', desc: 'admin.sections.settingsWeb', icon: Settings },
+    { to: '/admin/logs',     label: 'admin.nav.logs',     desc: 'admin.sections.logs', icon: ScrollText },
   ] },
 ]
 
@@ -100,6 +102,7 @@ function HealthRow({ label, value }) {
 }
 
 export default function AdminDashboardPage() {
+  const { t } = useTranslation()
   const client = useClient()
   const role = useStaffRole()
   // Moderators only see what they can open (lib/staff.js).
@@ -124,9 +127,9 @@ export default function AdminDashboardPage() {
 
   if (denied) return (
     <div className="py-16 text-center">
-      <p className="font-display text-3xl tracking-wide">Access Denied</p>
+      <p className="font-display text-3xl tracking-wide">{t('admin.accessDenied')}</p>
       <p className="font-ui text-sm uppercase tracking-widest text-base-content/50 mt-2">
-        You are not a server administrator.
+        {t('admin.notServerAdmin')}
       </p>
     </div>
   )
@@ -142,24 +145,24 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="max-w-4xl">
-      <h1 className="font-display text-4xl sm:text-5xl tracking-wide mb-6">Dashboard</h1>
+      <h1 className="font-display text-4xl sm:text-5xl tracking-wide mb-6">{t('admin.dash.title')}</h1>
 
       {diskTight && (
         <Link to="/admin/settings" className="flex items-start gap-3 border-2 border-warning bg-warning/10 px-4 py-3 mb-6">
-          <AlertTriangle size={18} className="text-warning shrink-0 mt-0.5" />
+          <AlertTriangle size={18} aria-hidden="true" className="text-warning shrink-0 mt-0.5" />
           <span className="font-ui text-sm">
-            The server's disk is {disk.usedPct}% full. Tell whoever looks after the server before uploads start failing.
+            {t('admin.dash.diskFull', { pct: disk.usedPct })}
           </span>
         </Link>
       )}
 
       {/* 1. Your community */}
-      <SectionTitle first>Your community</SectionTitle>
+      <SectionTitle first>{t('admin.dash.community')}</SectionTitle>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-        <CommunityTile label="Members" value={c.users} sub={a.newUsersWeek != null ? `${a.newUsersWeek} new this week` : null} to={allowed('/admin/users') ? '/admin/users' : undefined} />
-        <CommunityTile label="Posts today" value={a.postsToday} sub={c.posts != null ? `${c.posts} in all` : null} to={allowed('/admin/posts') ? '/admin/posts' : undefined} />
-        <CommunityTile label="Groups" value={c.groups} to={allowed('/admin/groups') ? '/admin/groups' : undefined} />
-        <CommunityTile label="Invites" value={c.activeInvites} sub={a.invitesUsed != null ? `active -- ${a.invitesUsed} used` : 'active'} to={allowed('/admin/invites') ? '/admin/invites' : undefined} />
+        <CommunityTile label={t('admin.dash.members')} value={c.users} sub={a.newUsersWeek != null ? t('admin.dash.newThisWeek', { count: a.newUsersWeek }) : null} to={allowed('/admin/users') ? '/admin/users' : undefined} />
+        <CommunityTile label={t('admin.dash.postsToday')} value={a.postsToday} sub={c.posts != null ? t('admin.dash.inAll', { count: c.posts }) : null} to={allowed('/admin/posts') ? '/admin/posts' : undefined} />
+        <CommunityTile label={t('admin.dash.groups')} value={c.groups} to={allowed('/admin/groups') ? '/admin/groups' : undefined} />
+        <CommunityTile label={t('admin.dash.invites')} value={c.activeInvites} sub={a.invitesUsed != null ? t('admin.dash.invitesActiveUsed', { count: a.invitesUsed }) : t('admin.dash.invitesActive')} to={allowed('/admin/invites') ? '/admin/invites' : undefined} />
       </div>
 
       {/* 2. Moderation */}
@@ -167,23 +170,23 @@ export default function AdminDashboardPage() {
         aside={
           <Link
             to="/admin/moderation"
-            aria-label={openTotal > REPORTS_SHOWN ? `All ${openTotal} open reports` : 'Open Moderation'}
-            title="Moderation"
+            aria-label={openTotal > REPORTS_SHOWN ? t('admin.dash.allOpenReports', { count: openTotal }) : t('admin.dash.openModeration')}
+            title={t('admin.dash.moderation')}
             className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-primary hover:translate-x-0.5 transition-transform"
           >
-            {openTotal > REPORTS_SHOWN && <span>{openTotal} open</span>}
-            <ArrowRight size={20} />
+            {openTotal > REPORTS_SHOWN && <span>{t('admin.dash.openCount', { count: openTotal })}</span>}
+            <ArrowRight size={20} aria-hidden="true" />
           </Link>
         }
       >
-        Moderation
+        {t('admin.dash.moderation')}
       </SectionTitle>
       {reports?.failed
-        ? <p className="font-ui text-sm text-error py-3">Couldn't load reports. <Link to="/admin/moderation" className="underline">Open Moderation</Link></p>
-        : <ReportsTable flags={reports?.items ?? []} empty="No open reports." />}
+        ? <p className="font-ui text-sm text-error py-3">{t('admin.dash.couldntLoadReports')} <Link to="/admin/moderation" className="underline">{t('admin.dash.openModeration')}</Link></p>
+        : <ReportsTable flags={reports?.items ?? []} empty={t('admin.dash.noOpenReports')} />}
 
       {/* 3. Quick actions */}
-      <SectionTitle>Create new</SectionTitle>
+      <SectionTitle>{t('admin.dash.createNew')}</SectionTitle>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {QUICK_ACTIONS.filter((q) => allowed(q.to)).map(({ to, label, icon: Icon }) => (
           <Link
@@ -191,8 +194,8 @@ export default function AdminDashboardPage() {
             to={to}
             className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 px-2 py-3 border-2 border-base-300 hover:border-primary hover:text-primary transition-colors font-ui text-[11px] sm:text-xs uppercase tracking-widest text-base-content/70 text-center"
           >
-            <Icon size={18} />
-            {label}
+            <Icon size={18} aria-hidden="true" />
+            {t(label)}
           </Link>
         ))}
       </div>
@@ -201,16 +204,16 @@ export default function AdminDashboardPage() {
       <div className="lg:hidden">
         {SECTIONS.map((g) => ({ ...g, items: g.items.filter((i) => allowed(i.to)) })).filter((g) => g.items.length).map((group) => (
           <div key={group.label}>
-            <SectionTitle>{group.label}</SectionTitle>
+            <SectionTitle>{t(group.label)}</SectionTitle>
             <div className="border-t border-base-300">
               {group.items.map(({ to, label, desc, icon: Icon }) => (
                 <Link key={to} to={to} className="group flex items-center gap-3 py-3 border-b border-base-300 hover:bg-base-200 transition-colors">
-                  <Icon size={18} className="text-base-content/50 group-hover:text-primary shrink-0" />
+                  <Icon size={18} aria-hidden="true" className="text-base-content/50 group-hover:text-primary shrink-0" />
                   <span className="flex-1 min-w-0">
-                    <span className="block font-ui text-sm font-medium">{label}</span>
-                    <span className="block font-ui text-xs text-base-content/50 truncate">{desc}</span>
+                    <span className="block font-ui text-sm font-medium">{t(label)}</span>
+                    <span className="block font-ui text-xs text-base-content/50 truncate">{t(desc)}</span>
                   </span>
-                  <ChevronRight size={16} className="text-base-content/30 group-hover:text-primary" />
+                  <ChevronRight size={16} aria-hidden="true" className="text-base-content/30 group-hover:text-primary" />
                 </Link>
               ))}
             </div>
@@ -222,37 +225,40 @@ export default function AdminDashboardPage() {
       <details className="group mt-10 border-2 border-base-300">
         <summary className="flex items-center justify-between gap-3 px-4 py-3 cursor-pointer list-none select-none hover:bg-base-200">
           <span>
-            <span className="block font-display text-xl tracking-wide">Server health</span>
+            <span className="block font-display text-xl tracking-wide">{t('admin.dash.serverHealth')}</span>
             <span className="block font-ui text-xs text-base-content/50">
-              {disk ? `Disk ${disk.usedPct}% used` : 'Storage'} -- up {fmtUptime(srv.uptimeSeconds)}
+              {t('admin.dash.healthSummary', {
+                first: disk ? t('admin.dash.diskUsed', { pct: disk.usedPct }) : t('admin.dash.storage'),
+                uptime: fmtUptime(srv.uptimeSeconds),
+              })}
             </span>
           </span>
-          <ChevronRight size={18} className="text-base-content/40 transition-transform group-open:rotate-90" />
+          <ChevronRight size={18} aria-hidden="true" className="text-base-content/40 transition-transform group-open:rotate-90" />
         </summary>
         <div className="px-4 pb-4 grid sm:grid-cols-2 gap-x-8">
           <dl>
-            <p className="font-ui text-[11px] uppercase tracking-widest text-base-content/40 mt-3 mb-1">Storage</p>
-            {disk && <HealthRow label="Disk" value={`${fmtKb(disk.usedKb)} of ${fmtKb(disk.totalKb)} (${disk.usedPct}%)`} />}
-            <HealthRow label="Media" value={`${m.totalFiles ?? '--'} files, ${fmtKb(m.totalSizeKb)}`} />
-            <HealthRow label="Photos / videos" value={`${m.photos ?? '--'} / ${m.videos ?? '--'}`} />
-            <HealthRow label="Audio / documents" value={`${m.audio ?? '--'} / ${m.documents ?? '--'}`} />
-            <HealthRow label="Database" value={fmtKb(db.storageKb)} />
+            <p className="font-ui text-[11px] uppercase tracking-widest text-base-content/40 mt-3 mb-1">{t('admin.dash.storage')}</p>
+            {disk && <HealthRow label={t('admin.dash.disk')} value={t('admin.dash.diskValue', { used: fmtKb(disk.usedKb), total: fmtKb(disk.totalKb), pct: disk.usedPct })} />}
+            <HealthRow label={t('admin.dash.media')} value={t('admin.dash.mediaValue', { files: m.totalFiles ?? '--', size: fmtKb(m.totalSizeKb) })} />
+            <HealthRow label={t('admin.dash.photosVideos')} value={`${m.photos ?? '--'} / ${m.videos ?? '--'}`} />
+            <HealthRow label={t('admin.dash.audioDocs')} value={`${m.audio ?? '--'} / ${m.documents ?? '--'}`} />
+            <HealthRow label={t('admin.dash.database')} value={fmtKb(db.storageKb)} />
           </dl>
           <dl>
-            <p className="font-ui text-[11px] uppercase tracking-widest text-base-content/40 mt-3 mb-1">Machine</p>
-            <HealthRow label="Uptime" value={fmtUptime(srv.uptimeSeconds)} />
-            <HealthRow label="Memory free" value={srv.memoryMb ? `${srv.memoryMb.free} of ${srv.memoryMb.total} MB` : null} />
-            <HealthRow label="Server process" value={srv.memoryMb?.processHeap != null ? `${srv.memoryMb.processHeap} MB` : null} />
-            <HealthRow label="Node" value={srv.nodeVersion} />
-            <HealthRow label="Platform" value={srv.platform ? `${srv.platform}/${srv.arch}` : null} />
+            <p className="font-ui text-[11px] uppercase tracking-widest text-base-content/40 mt-3 mb-1">{t('admin.dash.machine')}</p>
+            <HealthRow label={t('admin.dash.uptime')} value={fmtUptime(srv.uptimeSeconds)} />
+            <HealthRow label={t('admin.dash.memoryFree')} value={srv.memoryMb ? t('admin.dash.memoryValue', { free: srv.memoryMb.free, total: srv.memoryMb.total }) : null} />
+            <HealthRow label={t('admin.dash.serverProcess')} value={srv.memoryMb?.processHeap != null ? t('admin.dash.mbValue', { n: srv.memoryMb.processHeap }) : null} />
+            <HealthRow label={t('admin.dash.node')} value={srv.nodeVersion} />
+            <HealthRow label={t('admin.dash.platform')} value={srv.platform ? `${srv.platform}/${srv.arch}` : null} />
           </dl>
           <dl className="sm:col-span-2">
-            <p className="font-ui text-[11px] uppercase tracking-widest text-base-content/40 mt-3 mb-1">Totals</p>
+            <p className="font-ui text-[11px] uppercase tracking-widest text-base-content/40 mt-3 mb-1">{t('admin.dash.totals')}</p>
             <div className="grid sm:grid-cols-2 gap-x-8">
-              <HealthRow label="Replies" value={c.replies} />
-              <HealthRow label="Reactions" value={c.reacts} />
-              <HealthRow label="Pages" value={c.pages} />
-              <HealthRow label="New members (month / year)" value={`${a.newUsersMonth ?? '--'} / ${a.newUsersYear ?? '--'}`} />
+              <HealthRow label={t('admin.dash.replies')} value={c.replies} />
+              <HealthRow label={t('admin.dash.reactions')} value={c.reacts} />
+              <HealthRow label={t('admin.dash.pages')} value={c.pages} />
+              <HealthRow label={t('admin.dash.newMembers')} value={`${a.newUsersMonth ?? '--'} / ${a.newUsersYear ?? '--'}`} />
             </div>
           </dl>
         </div>
@@ -265,9 +271,9 @@ export default function AdminDashboardPage() {
         rel="noopener noreferrer"
         className="flex items-center gap-2 mt-8 mb-4 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:text-primary transition-colors"
       >
-        <Compass size={14} className="shrink-0" />
-        New to running a server? Read the guide
-        <ExternalLink size={12} className="shrink-0" />
+        <Compass size={14} aria-hidden="true" className="shrink-0" />
+        {t('admin.dash.guide')}
+        <ExternalLink size={12} aria-hidden="true" className="shrink-0" />
       </a>
     </div>
   )

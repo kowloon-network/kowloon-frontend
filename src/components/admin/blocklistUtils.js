@@ -1,5 +1,7 @@
 // Helpers for the Blocked / Defederated / banned-email admin screens.
 
+import i18n from 'i18next'
+
 // The domain(s) that count as "this server". The page host is the normal
 // answer; the signed-in admin's own id domain covers dev setups where the web
 // app runs on a different host from the API. The server's 409 on an
@@ -54,5 +56,4 @@ export function fmtDay(d) {
   return new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
-export const BAN_WARNING = (name) =>
-  `This permanently deletes ${name}'s account and everything they posted. It can't be undone. Use this only for known malicious accounts.`
+export const BAN_WARNING = (name) => i18n.t('admin.ban.warning', { name })

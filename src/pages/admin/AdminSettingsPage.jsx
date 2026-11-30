@@ -1,6 +1,7 @@
 // AdminSettingsPage — tabbed, purpose-built settings editor
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useId, createContext, useContext } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 import { ArrowUp, ArrowDown, Trash2, Plus, Upload, X, Check, Eye, EyeOff, Loader, Download, AlertTriangle } from 'lucide-react'
 import { useEditor, EditorContent } from '@tiptap/react'
@@ -31,25 +32,20 @@ function useHashTab(defaultTab) {
   return tab
 }
 
-const TABS = [
-  { id: 'general',      label: 'General' },
-  { id: 'appearance',   label: 'Appearance' },
-  { id: 'users',        label: 'Users' },
-  { id: 'email',        label: 'Email' },
-  { id: 'moderation',   label: 'Moderation' },
-  { id: 'content',      label: 'Content' },
-  { id: 'media',        label: 'Media' },
-  { id: 'integrations', label: 'Integrations' },
-  { id: 'maintenance',  label: 'Maintenance' },
-]
+// Labels: admin.settings.tabs.<id>
+const TABS = ['general', 'appearance', 'users', 'email', 'moderation', 'content', 'media', 'integrations', 'maintenance']
 
 // ── Shared UI primitives ───────────────────────────────────────────────────
 
+// FieldRow hands its id to the input inside it, so the label names the input.
+const FieldIdContext = createContext(undefined)
+
 function FieldRow({ label, description, children, className = '' }) {
+  const id = useId()
   return (
     <div className={`flex flex-col gap-1.5 py-4 border-b border-base-300 last:border-0 ${className}`}>
-      <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">{label}</label>
-      {children}
+      <label htmlFor={id} id={`${id}-label`} className="font-ui text-xs uppercase tracking-widest text-base-content/60">{label}</label>
+      <FieldIdContext.Provider value={id}>{children}</FieldIdContext.Provider>
       {description && (
         <p className="font-ui text-xs text-base-content/40 mt-0.5">{description}</p>
       )}
@@ -58,8 +54,10 @@ function FieldRow({ label, description, children, className = '' }) {
 }
 
 function TextInput({ value, onChange, type = 'text', placeholder, disabled, className = '' }) {
+  const id = useContext(FieldIdContext)
   return (
     <input
+      id={id}
       type={type}
       value={value}
       onChange={(e) => onChange(e.target.value)}
@@ -71,8 +69,10 @@ function TextInput({ value, onChange, type = 'text', placeholder, disabled, clas
 }
 
 function NumberInput({ value, onChange, min, max, disabled, className = '' }) {
+  const id = useContext(FieldIdContext)
   return (
     <input
+      id={id}
       type="number"
       value={value}
       min={min}
@@ -85,10 +85,13 @@ function NumberInput({ value, onChange, min, max, disabled, className = '' }) {
 }
 
 function PasswordInput({ value, onChange, disabled }) {
+  const { t } = useTranslation()
+  const id = useContext(FieldIdContext)
   const [show, setShow] = useState(false)
   return (
     <div className="relative max-w-md">
       <input
+        id={id}
         type={show ? 'text' : 'password'}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -99,28 +102,33 @@ function PasswordInput({ value, onChange, disabled }) {
         type="button"
         onClick={() => setShow((s) => !s)}
         tabIndex={-1}
+        aria-label={show ? t('admin.settings.hidePassword') : t('admin.settings.showPassword')}
+        aria-pressed={show}
         className="absolute right-2 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors"
       >
-        {show ? <EyeOff size={14} /> : <Eye size={14} />}
+        {show ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
       </button>
     </div>
   )
 }
 
 function Toggle({ checked, onChange, disabled, label }) {
+  const { t } = useTranslation()
+  const fieldId = useContext(FieldIdContext)
   return (
     <label className="flex items-center gap-3 cursor-pointer w-fit select-none">
       <button
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-labelledby={fieldId ? `${fieldId}-label` : undefined}
         onClick={() => !disabled && onChange(!checked)}
         className={`relative w-10 h-5 transition-colors shrink-0 ${checked ? 'bg-primary' : 'bg-base-300'} ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
       >
         <div className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
       </button>
       <span className={`font-ui text-sm ${checked ? 'text-base-content' : 'text-base-content/50'}`}>
-        {label ?? (checked ? 'Enabled' : 'Disabled')}
+        {label ?? (checked ? t('admin.settings.enabled') : t('admin.settings.disabled'))}
       </span>
     </label>
   )
@@ -139,6 +147,7 @@ function JsonTextarea({ value, onChange, disabled, rows = 6 }) {
 }
 
 function SaveBar({ saving, saved, error, onSave, dirty }) {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center gap-3 pt-5">
       <button
@@ -147,14 +156,14 @@ function SaveBar({ saving, saved, error, onSave, dirty }) {
         disabled={saving || !dirty}
         className="px-5 py-2 font-ui text-xs uppercase tracking-widest bg-primary text-primary-content hover:opacity-90 disabled:opacity-40 transition-opacity"
       >
-        {saving ? 'Saving...' : 'Save changes'}
+        {saving ? t('admin.saving') : t('admin.settings.saveChanges')}
       </button>
       {saved && !error && (
-        <span className="flex items-center gap-1.5 font-ui text-xs text-success uppercase tracking-widest">
-          <Check size={12} /> Saved
+        <span role="status" className="flex items-center gap-1.5 font-ui text-xs text-success uppercase tracking-widest">
+          <Check size={12} aria-hidden="true" /> {t('common.saved')}
         </span>
       )}
-      {error && <span className="font-ui text-xs text-error">{error}</span>}
+      {error && <span role="alert" className="font-ui text-xs text-error">{error}</span>}
     </div>
   )
 }
@@ -163,11 +172,13 @@ function SaveBar({ saving, saved, error, onSave, dirty }) {
 // TipTap editor that reads/writes HTML (not Markdown). Used for the server
 // profile description, which is stored and rendered as HTML.
 
-function EditorToolbarButton({ onClick, active, title, children }) {
+function EditorToolbarButton({ onClick, active, title, label, children }) {
   return (
     <button
       type="button"
       title={title}
+      aria-label={label ?? title}
+      aria-pressed={active}
       onMouseDown={(e) => { e.preventDefault(); onClick() }}
       className={`px-4 py-2.5 font-ui text-sm uppercase tracking-widest transition-colors ${
         active
@@ -181,6 +192,7 @@ function EditorToolbarButton({ onClick, active, title, children }) {
 }
 
 function HtmlEditor({ value, onChange, disabled }) {
+  const { t } = useTranslation()
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -204,28 +216,28 @@ function HtmlEditor({ value, onChange, disabled }) {
   return (
     <div className={`border-2 border-base-300 max-w-2xl ${disabled ? 'opacity-50 pointer-events-none' : ''}`}>
       <div className="flex flex-wrap gap-0 border-b-2 border-base-300 bg-base-200">
-        <EditorToolbarButton onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive('bold')}>B</EditorToolbarButton>
-        <EditorToolbarButton onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive('italic')}><em>I</em></EditorToolbarButton>
-        <EditorToolbarButton onClick={() => editor.chain().focus().toggleUnderline().run()} active={editor.isActive('underline')}><span className="underline">U</span></EditorToolbarButton>
+        <EditorToolbarButton onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive('bold')} label={t('admin.settings.editor.bold')}>B</EditorToolbarButton>
+        <EditorToolbarButton onClick={() => editor.chain().focus().toggleItalic().run()} active={editor.isActive('italic')} label={t('admin.settings.editor.italic')}><em>I</em></EditorToolbarButton>
+        <EditorToolbarButton onClick={() => editor.chain().focus().toggleUnderline().run()} active={editor.isActive('underline')} label={t('admin.settings.editor.underline')}><span className="underline">U</span></EditorToolbarButton>
         <EditorToolbarButton
           onClick={() => {
-            const url = window.prompt('Enter URL')
+            const url = window.prompt(t('admin.settings.editor.enterUrl'))
             if (url) editor.chain().focus().setLink({ href: url }).run()
           }}
           active={editor.isActive('link')}
         >
-          Link
+          {t('admin.settings.editor.link')}
         </EditorToolbarButton>
         {editor.isActive('link') && (
-          <EditorToolbarButton onClick={() => editor.chain().focus().unsetLink().run()} active={false}>Unlink</EditorToolbarButton>
+          <EditorToolbarButton onClick={() => editor.chain().focus().unsetLink().run()} active={false}>{t('admin.settings.editor.unlink')}</EditorToolbarButton>
         )}
-        <EditorToolbarButton onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive('blockquote')} title="Blockquote">
+        <EditorToolbarButton onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive('blockquote')} title={t('admin.settings.editor.blockquote')}>
           &ldquo;&rdquo;
         </EditorToolbarButton>
-        <EditorToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} active={editor.isActive('heading', { level: 2 })} title="Heading">
+        <EditorToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} active={editor.isActive('heading', { level: 2 })} title={t('admin.settings.editor.heading')}>
           H2
         </EditorToolbarButton>
-        <EditorToolbarButton onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive('bulletList')} title="Bullet list">
+        <EditorToolbarButton onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor.isActive('bulletList')} title={t('admin.settings.editor.bulletList')}>
           &bull;&mdash;
         </EditorToolbarButton>
       </div>
@@ -249,6 +261,7 @@ function SectionHeading({ title, description }) {
 // ── Image upload ───────────────────────────────────────────────────────────
 
 function ImageUploadField({ label, description, value, onUploaded, client }) {
+  const { t } = useTranslation()
   const inputRef = useRef(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState(null)
@@ -265,7 +278,7 @@ function ImageUploadField({ label, description, value, onUploaded, client }) {
       })
       onUploaded(result.file.url)
     } catch (err) {
-      setError(err?.message || 'Upload failed')
+      setError(err?.message || t('admin.settings.uploadFailed'))
     } finally {
       setUploading(false)
       e.target.value = ''
@@ -277,19 +290,19 @@ function ImageUploadField({ label, description, value, onUploaded, client }) {
       {value && (
         <div className="relative w-fit mb-1">
           <img src={sizedUrl(value, 400)} alt="" className="max-h-28 max-w-xs object-contain border border-base-300" />
-          <button type="button" onClick={() => onUploaded('')}
+          <button type="button" onClick={() => onUploaded('')} aria-label={t('admin.settings.removeImage')}
             className="absolute top-1 right-1 bg-base-100 border border-base-300 p-0.5 text-base-content/50 hover:text-error transition-colors">
-            <X size={12} />
+            <X size={12} aria-hidden="true" />
           </button>
         </div>
       )}
       <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
       <button type="button" disabled={uploading} onClick={() => inputRef.current?.click()}
         className="flex items-center gap-2 w-fit px-3 py-1.5 font-ui text-xs uppercase tracking-widest border border-base-300 hover:border-primary text-base-content/60 hover:text-base-content disabled:opacity-40 transition-colors">
-        <Upload size={13} />
-        {uploading ? 'Uploading...' : value ? 'Replace' : 'Upload'}
+        <Upload size={13} aria-hidden="true" />
+        {uploading ? t('admin.settings.uploading') : value ? t('admin.settings.replace') : t('admin.settings.upload')}
       </button>
-      {error && <p className="font-ui text-xs text-error mt-1">{error}</p>}
+      {error && <p role="alert" className="font-ui text-xs text-error mt-1">{error}</p>}
     </FieldRow>
   )
 }
@@ -299,6 +312,7 @@ function ImageUploadField({ label, description, value, onUploaded, client }) {
 // Saves immediately on add/remove — no Save button needed.
 
 function CircleMemberPicker({ role, client }) {
+  const { t } = useTranslation()
   const [members,     setMembers]     = useState([])
   const [loading,     setLoading]     = useState(true)
   const [fetchError,  setFetchError]  = useState(null)
@@ -314,9 +328,9 @@ function CircleMemberPicker({ role, client }) {
     setLoading(true); setFetchError(null)
     const fn = role === 'admin' ? client.admin.getAdmins() : client.admin.getMods()
     fn.then((res) => setMembers(res?.members ?? []))
-      .catch((err) => setFetchError(err?.message || 'Failed to load'))
+      .catch((err) => setFetchError(err?.message || t('admin.settings.failedLoad')))
       .finally(() => setLoading(false))
-  }, [role, client])
+  }, [role, client, t])
 
   const handleSearch = async () => {
     const q = query.trim()
@@ -325,10 +339,10 @@ function CircleMemberPicker({ role, client }) {
     try {
       const res = await client.feeds.http.get('/users/search', { params: { q, limit: 10 } })
       const items = res?.orderedItems ?? []
-      if (!items.length) setSearchError('No users found')
+      if (!items.length) setSearchError(t('admin.settings.noUsersFound'))
       setResults(items)
     } catch (err) {
-      setSearchError(err?.message || 'Search failed')
+      setSearchError(err?.message || t('admin.settings.searchFailed'))
     } finally {
       setSearching(false)
     }
@@ -345,7 +359,7 @@ function CircleMemberPicker({ role, client }) {
       else await client.admin.addMod({ userId: user.id })
     } catch (err) {
       setMembers((prev) => prev.filter((m) => m.id !== user.id))
-      setOpError(err?.message || 'Failed to add user')
+      setOpError(err?.message || t('admin.settings.failedAdd'))
     }
   }
 
@@ -359,7 +373,7 @@ function CircleMemberPicker({ role, client }) {
       else await client.admin.removeMod({ userId: id })
     } catch (err) {
       setMembers((prev) => [...prev, removed])
-      setOpError(err?.message || 'Failed to remove user')
+      setOpError(err?.message || t('admin.settings.failedRemove'))
     } finally {
       setPending((p) => { const n = new Set(p); n.delete(id); return n })
     }
@@ -371,7 +385,7 @@ function CircleMemberPicker({ role, client }) {
   return (
     <div className="flex flex-col gap-3">
       {members.length === 0 ? (
-        <p className="font-ui text-xs text-base-content/40">None.</p>
+        <p className="font-ui text-xs text-base-content/40">{t('admin.settings.none')}</p>
       ) : (
         <ul className="flex flex-col gap-1">
           {members.map((m) => (
@@ -385,8 +399,9 @@ function CircleMemberPicker({ role, client }) {
                 <p className="font-mono text-xs text-base-content/50 truncate">{m.id}</p>
               </div>
               <button type="button" onClick={() => handleRemove(m.id)} disabled={pending.has(m.id)}
+                aria-label={t('admin.removeName', { name: m.name || m.id })}
                 className="p-1 text-base-content/30 hover:text-error disabled:opacity-20 transition-colors">
-                {pending.has(m.id) ? <Loader size={13} className="animate-spin" /> : <X size={14} />}
+                {pending.has(m.id) ? <Loader size={13} aria-hidden="true" className="animate-spin" /> : <X size={14} aria-hidden="true" />}
               </button>
             </li>
           ))}
@@ -397,17 +412,18 @@ function CircleMemberPicker({ role, client }) {
         <input type="text" value={query}
           onChange={(e) => { setQuery(e.target.value); setResults([]); setSearchError(null) }}
           onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleSearch())}
-          placeholder="Search by name or @handle"
+          placeholder={t('admin.settings.searchPlaceholder')}
+          aria-label={t('admin.settings.searchPlaceholder')}
           className="flex-1 max-w-sm border border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none"
         />
         <button type="button" onClick={handleSearch} disabled={!query.trim() || searching}
           className="px-4 py-2 font-ui text-xs uppercase tracking-widest border border-base-300 hover:border-primary text-base-content/60 hover:text-base-content disabled:opacity-40 transition-colors">
-          {searching ? <Loader size={14} className="animate-spin" /> : 'Search'}
+          {searching ? <Loader size={14} aria-label={t('common.search')} className="animate-spin" /> : t('common.search')}
         </button>
       </div>
 
-      {searchError && <p className="font-ui text-xs text-error">{searchError}</p>}
-      {opError    && <p className="font-ui text-xs text-error">{opError}</p>}
+      {searchError && <p role="alert" className="font-ui text-xs text-error">{searchError}</p>}
+      {opError    && <p role="alert" className="font-ui text-xs text-error">{opError}</p>}
 
       {results.length > 0 && (
         <ul className="flex flex-col border border-base-300 max-w-sm">
@@ -426,7 +442,7 @@ function CircleMemberPicker({ role, client }) {
                     <p className="font-mono text-xs text-base-content/50 truncate">{user.id}</p>
                   </div>
                   {!already && (
-                    <span className="shrink-0 font-ui text-xs uppercase tracking-widest text-primary">Add</span>
+                    <span className="shrink-0 font-ui text-xs uppercase tracking-widest text-primary">{t('common.add')}</span>
                   )}
                 </button>
               </li>
@@ -441,6 +457,7 @@ function CircleMemberPicker({ role, client }) {
 // ── Rules editor ───────────────────────────────────────────────────────────
 
 function RulesEditor({ setting, client, onSaved }) {
+  const { t } = useTranslation()
   const initial = Array.isArray(setting?.value)
     ? setting.value.map((r) => ({ id: r.id, text: r.text ?? '' }))
     : []
@@ -473,7 +490,7 @@ function RulesEditor({ setting, client, onSaved }) {
       onSaved(setting.name, payload)
       setSaved(true)
     } catch (err) {
-      setError(err?.message || 'Save failed')
+      setError(err?.message || t('admin.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -483,7 +500,7 @@ function RulesEditor({ setting, client, onSaved }) {
     <div className="flex flex-col gap-3">
       {rules.length === 0 && (
         <p className="font-ui text-xs text-base-content/40 uppercase tracking-widest">
-          No rules — users won't see an acknowledgement step at registration.
+          {t('admin.settings.noRules')}
         </p>
       )}
       <ul className="flex flex-col gap-2">
@@ -491,15 +508,16 @@ function RulesEditor({ setting, client, onSaved }) {
           <li key={rule.id} className="flex items-start gap-2 border border-base-300 bg-base-100 p-2">
             <span className="font-ui text-xs text-base-content/40 mt-2 w-5 text-right tabular-nums shrink-0">{i + 1}</span>
             <textarea value={rule.text} onChange={(e) => update(i, e.target.value)}
-              placeholder="Markdown supported" rows={2} disabled={saving}
+              placeholder={t('admin.settings.markdownSupported')} rows={2} disabled={saving}
+              aria-label={t('admin.settings.ruleN', { n: i + 1 })}
               className="flex-1 bg-base-100 border border-base-300 focus:border-primary outline-none px-2 py-1 font-reading text-sm resize-y" />
             <div className="flex flex-col gap-0.5 shrink-0">
-              <button type="button" onClick={() => move(i, -1)} disabled={saving || i === 0}
-                className="p-1 text-base-content/40 hover:text-base-content disabled:opacity-20"><ArrowUp size={14} /></button>
-              <button type="button" onClick={() => move(i, 1)} disabled={saving || i === rules.length - 1}
-                className="p-1 text-base-content/40 hover:text-base-content disabled:opacity-20"><ArrowDown size={14} /></button>
-              <button type="button" onClick={() => remove(i)} disabled={saving}
-                className="p-1 text-base-content/40 hover:text-error disabled:opacity-20"><Trash2 size={14} /></button>
+              <button type="button" onClick={() => move(i, -1)} disabled={saving || i === 0} aria-label={t('admin.moveUp')}
+                className="p-1 text-base-content/40 hover:text-base-content disabled:opacity-20"><ArrowUp size={14} aria-hidden="true" /></button>
+              <button type="button" onClick={() => move(i, 1)} disabled={saving || i === rules.length - 1} aria-label={t('admin.moveDown')}
+                className="p-1 text-base-content/40 hover:text-base-content disabled:opacity-20"><ArrowDown size={14} aria-hidden="true" /></button>
+              <button type="button" onClick={() => remove(i)} disabled={saving} aria-label={t('common.delete')}
+                className="p-1 text-base-content/40 hover:text-error disabled:opacity-20"><Trash2 size={14} aria-hidden="true" /></button>
             </div>
           </li>
         ))}
@@ -507,7 +525,7 @@ function RulesEditor({ setting, client, onSaved }) {
       <div className="flex items-center justify-between gap-3">
         <button type="button" onClick={add} disabled={saving}
           className="flex items-center gap-1.5 px-3 py-1.5 font-ui text-xs uppercase tracking-widest border border-base-300 hover:border-primary text-base-content/60 hover:text-base-content disabled:opacity-40 transition-colors">
-          <Plus size={13} /> Add rule
+          <Plus size={13} aria-hidden="true" /> {t('admin.settings.addRule')}
         </button>
         <SaveBar saving={saving} saved={saved} error={error} onSave={save} dirty={dirty} />
       </div>
@@ -518,6 +536,7 @@ function RulesEditor({ setting, client, onSaved }) {
 // ── Emoji editor ───────────────────────────────────────────────────────────
 
 function EmojiEditor({ setting, client, onSaved }) {
+  const { t } = useTranslation()
   const initial = Array.isArray(setting?.value) ? setting.value : []
   const [emojis, setEmojis] = useState(initial)
   const [saving, setSaving] = useState(false)
@@ -547,7 +566,7 @@ function EmojiEditor({ setting, client, onSaved }) {
       onSaved(setting.name, emojis)
       setSaved(true)
     } catch (err) {
-      setError(err?.message || 'Save failed')
+      setError(err?.message || t('admin.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -561,26 +580,26 @@ function EmojiEditor({ setting, client, onSaved }) {
             <span className="text-xl w-8 text-center">{e.emoji}</span>
             <span className="font-ui text-sm flex-1">{e.name}</span>
             <div className="flex items-center gap-0.5">
-              <button type="button" onClick={() => move(i, -1)} disabled={saving || i === 0}
-                className="p-1 text-base-content/30 hover:text-base-content disabled:opacity-20"><ArrowUp size={12} /></button>
-              <button type="button" onClick={() => move(i, 1)} disabled={saving || i === emojis.length - 1}
-                className="p-1 text-base-content/30 hover:text-base-content disabled:opacity-20"><ArrowDown size={12} /></button>
-              <button type="button" onClick={() => remove(i)} disabled={saving}
-                className="p-1 text-base-content/30 hover:text-error disabled:opacity-20"><Trash2 size={12} /></button>
+              <button type="button" onClick={() => move(i, -1)} disabled={saving || i === 0} aria-label={t('admin.moveUp')}
+                className="p-1 text-base-content/30 hover:text-base-content disabled:opacity-20"><ArrowUp size={12} aria-hidden="true" /></button>
+              <button type="button" onClick={() => move(i, 1)} disabled={saving || i === emojis.length - 1} aria-label={t('admin.moveDown')}
+                className="p-1 text-base-content/30 hover:text-base-content disabled:opacity-20"><ArrowDown size={12} aria-hidden="true" /></button>
+              <button type="button" onClick={() => remove(i)} disabled={saving} aria-label={t('common.delete')}
+                className="p-1 text-base-content/30 hover:text-error disabled:opacity-20"><Trash2 size={12} aria-hidden="true" /></button>
             </div>
           </li>
         ))}
       </ul>
       <div className="flex items-center gap-2">
         <input type="text" value={newEmoji} onChange={(e) => setNewEmoji(e.target.value)}
-          placeholder="😀" maxLength={8}
+          placeholder="😀" maxLength={8} aria-label={t('admin.settings.emoji')}
           className="border border-base-300 focus:border-primary bg-base-100 px-2 py-1.5 text-center text-xl w-14 outline-none" />
         <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)}
-          placeholder="Reaction name" onKeyDown={(e) => e.key === 'Enter' && addEmoji()}
+          placeholder={t('admin.settings.reactionName')} aria-label={t('admin.settings.reactionName')} onKeyDown={(e) => e.key === 'Enter' && addEmoji()}
           className="border border-base-300 focus:border-primary bg-base-100 px-3 py-1.5 font-ui text-sm outline-none w-48" />
         <button type="button" onClick={addEmoji} disabled={!newEmoji.trim() || !newName.trim()}
           className="flex items-center gap-1.5 px-3 py-1.5 font-ui text-xs uppercase tracking-widest border border-base-300 hover:border-primary text-base-content/60 hover:text-base-content disabled:opacity-40 transition-colors">
-          <Plus size={13} /> Add
+          <Plus size={13} aria-hidden="true" /> {t('common.add')}
         </button>
       </div>
       <SaveBar saving={saving} saved={saved} error={error} onSave={save} dirty={dirty} />
@@ -591,6 +610,7 @@ function EmojiEditor({ setting, client, onSaved }) {
 // ── Tab sections ───────────────────────────────────────────────────────────
 
 function GeneralSection({ settings, client, onSaved }) {
+  const { t } = useTranslation()
   const get = (name) => settings.find((s) => s.name === name)
   const domainSetting = get('domain')
   const emailSetting  = get('adminEmail')
@@ -614,7 +634,7 @@ function GeneralSection({ settings, client, onSaved }) {
       onSaved('adminEmail', adminEmail)
       setSaved(true)
     } catch (err) {
-      setError(err?.message || 'Save failed')
+      setError(err?.message || t('admin.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -622,31 +642,27 @@ function GeneralSection({ settings, client, onSaved }) {
 
   return (
     <div>
-      <SectionHeading title="General" description="Core server identity." />
-      <FieldRow label="Domain" description="Fully-qualified domain name. Changing this after setup can break federation.">
+      <SectionHeading title={t('admin.settings.tabs.general')} description={t('admin.settings.general.desc')} />
+      <FieldRow label={t('admin.settings.general.domain')} description={t('admin.settings.general.domainDesc')}>
         <TextInput value={domain} onChange={(v) => { setDomain(v); setSaved(false) }} disabled={saving} />
       </FieldRow>
-      <FieldRow label="Admin email" description="Used for Let's Encrypt certificate warnings and server-level notifications.">
+      <FieldRow label={t('admin.settings.general.adminEmail')} description={t('admin.settings.general.adminEmailDesc')}>
         <TextInput type="email" value={adminEmail} onChange={(v) => { setAdminEmail(v); setSaved(false) }} disabled={saving} />
       </FieldRow>
       <SaveBar saving={saving} saved={saved} error={error} onSave={save} dirty={dirty} />
 
       <div className="mt-10 pt-8 border-t-2 border-base-300">
-        <h3 className="font-display text-xl tracking-wide mb-1">Administrators</h3>
+        <h3 className="font-display text-xl tracking-wide mb-1">{t('admin.settings.general.administrators')}</h3>
         <p className="font-ui text-sm text-base-content/50 mb-4">
-          Members of the admin circle have full access to this settings panel and all admin tools.
-          Changes take effect immediately.
+          {t('admin.settings.general.administratorsDesc')}
         </p>
         <CircleMemberPicker role="admin" client={client} />
       </div>
 
       <div className="mt-8 pt-8 border-t-2 border-base-300">
-        <h3 className="font-display text-xl tracking-wide mb-1">Moderators</h3>
+        <h3 className="font-display text-xl tracking-wide mb-1">{t('admin.settings.general.moderators')}</h3>
         <p className="font-ui text-sm text-base-content/50 mb-4">
-          Moderators handle reports, block people and servers (admins are told when they
-          defederate one), close and restore accounts, and add or edit Pages, Bookmarks,
-          Discover and server circles. They can't ban members, delete content, or change
-          settings, invites or themes. Changes take effect immediately.
+          {t('admin.settings.general.moderatorsDesc')}
         </p>
         <CircleMemberPicker role="mod" client={client} />
       </div>
@@ -655,6 +671,7 @@ function GeneralSection({ settings, client, onSaved }) {
 }
 
 function AppearanceSection({ settings, client, onSaved }) {
+  const { t } = useTranslation()
   const dispatch = useDispatch()
   const get = (name) => settings.find((s) => s.name === name)
   const profileSetting = get('profile')
@@ -696,7 +713,7 @@ function AppearanceSection({ settings, client, onSaved }) {
       dispatch(fetchServerInfoAsync())
       setSaved(true)
     } catch (err) {
-      setError(err?.message || 'Save failed')
+      setError(err?.message || t('admin.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -711,36 +728,36 @@ function AppearanceSection({ settings, client, onSaved }) {
 
   return (
     <div>
-      <SectionHeading title="Appearance" description="How your server presents itself to the world." />
-      <FieldRow label="Server name" description="Shown in the header and in federation metadata.">
+      <SectionHeading title={t('admin.settings.tabs.appearance')} description={t('admin.settings.appearance.desc')} />
+      <FieldRow label={t('admin.settings.appearance.serverName')} description={t('admin.settings.appearance.serverNameDesc')}>
         <TextInput value={form.name} onChange={(v) => set('name', v)} disabled={saving} />
       </FieldRow>
-      <FieldRow label="Subtitle" description="Short tagline shown under the server name.">
+      <FieldRow label={t('admin.settings.appearance.subtitle')} description={t('admin.settings.appearance.subtitleDesc')}>
         <TextInput value={form.subtitle} onChange={(v) => set('subtitle', v)} disabled={saving} />
       </FieldRow>
       <ImageUploadField
-        label="Server icon" client={client} value={form.icon}
-        description="Used in the header and federation previews. Recommended: square, at least 200x200px."
+        label={t('admin.settings.appearance.serverIcon')} client={client} value={form.icon}
+        description={t('admin.settings.appearance.serverIconDesc')}
         onUploaded={(url) => handleImageUploaded('icon', url)}
       />
       <ImageUploadField
-        label="Hero image" client={client} value={form.image}
-        description="Banner shown in the sidebar. Recommended: 1200x400px or wider."
+        label={t('admin.settings.appearance.heroImage')} client={client} value={form.image}
+        description={t('admin.settings.appearance.heroImageDesc')}
         onUploaded={(url) => handleImageUploaded('image', url)}
       />
-      <FieldRow label="Description" description="Public-facing server description, shown on the homepage.">
+      <FieldRow label={t('admin.settings.appearance.description')} description={t('admin.settings.appearance.descriptionDesc')}>
         <HtmlEditor value={form.description} onChange={(v) => set('description', v)} disabled={saving} />
       </FieldRow>
-      <FieldRow label="Location" description="Optional location name shown in the server profile.">
+      <FieldRow label={t('admin.settings.appearance.location')} description={t('admin.settings.appearance.locationDesc')}>
         <TextInput value={form.locationName} onChange={(v) => set('locationName', v)} disabled={saving} />
       </FieldRow>
       <SaveBar saving={saving} saved={saved} error={error} onSave={() => saveProfile()} dirty={dirty} />
 
       {emojiSetting && (
         <div className="mt-10 pt-8 border-t-2 border-base-300">
-          <h3 className="font-display text-xl tracking-wide mb-1">Reaction emojis</h3>
+          <h3 className="font-display text-xl tracking-wide mb-1">{t('admin.settings.appearance.reactionEmojis')}</h3>
           <p className="font-ui text-sm text-base-content/50 mb-4">
-            Reactions users can apply to posts.
+            {t('admin.settings.appearance.reactionEmojisDesc')}
           </p>
           <EmojiEditor setting={emojiSetting} client={client} onSaved={onSaved} />
         </div>
@@ -755,6 +772,7 @@ function AppearanceSection({ settings, client, onSaved }) {
 // Invites, not here. This tab is left for the one other per-user default
 // that lived alongside it for UI-organization reasons, not a shared group.
 function UsersSection({ settings, client, onSaved }) {
+  const { t } = useTranslation()
   const get = (name) => settings.find((s) => s.name === name)
   const pronounsSetting = get('defaultPronouns')
 
@@ -781,26 +799,24 @@ function UsersSection({ settings, client, onSaved }) {
       onSaved('defaultPronouns', pronouns)
       setSaved(true)
     } catch (err) {
-      setError(err?.message || 'Save failed')
+      setError(err?.message || t('admin.saveFailed'))
     } finally {
       setSaving(false)
     }
   }
 
-  const PRONOUN_FIELDS = [
-    { key: 'subject',   label: 'Subject',              placeholder: 'they' },
-    { key: 'object',    label: 'Object',               placeholder: 'them' },
-    { key: 'possAdj',  label: 'Possessive adjective',  placeholder: 'their' },
-    { key: 'possPro',  label: 'Possessive pronoun',    placeholder: 'theirs' },
-    { key: 'reflexive', label: 'Reflexive',            placeholder: 'themselves' },
-  ]
+  const PRONOUN_FIELDS = ['subject', 'object', 'possAdj', 'possPro', 'reflexive'].map((key) => ({
+    key,
+    label: t(`admin.settings.users.${key}`),
+    placeholder: t(`admin.settings.users.${key}Placeholder`),
+  }))
 
   return (
     <div>
-      <SectionHeading title="Users" description="Defaults new accounts start with. To control who can sign up, use Invites." />
+      <SectionHeading title={t('admin.settings.tabs.users')} description={t('admin.settings.users.desc')} />
       <div>
-        <h3 className="font-display text-xl tracking-wide mb-1">Default pronouns</h3>
-        <p className="font-ui text-sm text-base-content/50 mb-4">Pre-filled in new user profiles. Users can change them at any time.</p>
+        <h3 className="font-display text-xl tracking-wide mb-1">{t('admin.settings.users.defaultPronouns')}</h3>
+        <p className="font-ui text-sm text-base-content/50 mb-4">{t('admin.settings.users.defaultPronounsDesc')}</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-0">
           {PRONOUN_FIELDS.map(({ key, label, placeholder }) => (
             <FieldRow key={key} label={label} className="last:border-0">
@@ -821,6 +837,7 @@ function UsersSection({ settings, client, onSaved }) {
 }
 
 function EmailSection({ settings, client, onSaved }) {
+  const { t } = useTranslation()
   const get = (name) => settings.find((s) => s.name === name)
   const smtpSetting     = get('emailServer')
   const verifSetting    = get('requireEmailVerification')
@@ -858,7 +875,7 @@ function EmailSection({ settings, client, onSaved }) {
       onSaved('requireEmailVerification', requireVerif)
       setSaved(true)
     } catch (err) {
-      setError(err?.message || 'Save failed')
+      setError(err?.message || t('admin.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -866,27 +883,27 @@ function EmailSection({ settings, client, onSaved }) {
 
   return (
     <div>
-      <SectionHeading title="Email" description="Outbound email for notifications, password resets, and invite links." />
-      <FieldRow label="SMTP host">
+      <SectionHeading title={t('admin.settings.tabs.email')} description={t('admin.settings.email.desc')} />
+      <FieldRow label={t('admin.settings.email.smtpHost')}>
         <TextInput value={form.host} onChange={(v) => set('host', v)} placeholder="smtp.example.com" disabled={saving} />
       </FieldRow>
-      <FieldRow label="SMTP port">
+      <FieldRow label={t('admin.settings.email.smtpPort')}>
         <NumberInput value={form.port} onChange={(v) => set('port', v)} min={1} max={65535} disabled={saving} />
       </FieldRow>
-      <FieldRow label="Username">
+      <FieldRow label={t('admin.settings.email.username')}>
         <TextInput value={form.username} onChange={(v) => set('username', v)} disabled={saving} />
       </FieldRow>
-      <FieldRow label="Password">
+      <FieldRow label={t('admin.settings.email.password')}>
         <PasswordInput value={form.password} onChange={(v) => set('password', v)} disabled={saving} />
       </FieldRow>
-      <FieldRow label="From address"
-        description="Leave blank to send from the Username above (always deliverable, since it's the address your SMTP provider actually authenticates as). Only set this to something else if that address is also authorized to send through this account -- otherwise mail lands in spam.">
+      <FieldRow label={t('admin.settings.email.fromAddress')}
+        description={t('admin.settings.email.fromDesc')}>
         <TextInput value={form.from} onChange={(v) => set('from', v)} placeholder={form.username || 'noreply@example.com'} disabled={saving} />
       </FieldRow>
-      <FieldRow label="Require email verification"
-        description="New accounts must verify their email before logging in. Requires working SMTP above.">
+      <FieldRow label={t('admin.settings.email.requireVerif')}
+        description={t('admin.settings.email.requireVerifDesc')}>
         <Toggle checked={requireVerif} onChange={(v) => { setRequireVerif(v); setSaved(false) }} disabled={saving}
-          label={requireVerif ? 'Required' : 'Not required'} />
+          label={requireVerif ? t('admin.settings.email.required') : t('admin.settings.email.notRequired')} />
       </FieldRow>
       <SaveBar saving={saving} saved={saved} error={error} onSave={save} dirty={dirty} />
     </div>
@@ -896,6 +913,7 @@ function EmailSection({ settings, client, onSaved }) {
 // ── Flag options editor ────────────────────────────────────────────────────
 
 function FlagOptionsEditor({ setting, client, onSaved }) {
+  const { t } = useTranslation()
   const newKey = () => globalThis.crypto?.randomUUID?.() ?? `new-${Math.random()}`
 
   const toItems = (val) => {
@@ -951,9 +969,9 @@ function FlagOptionsEditor({ setting, client, onSaved }) {
   const save = async () => {
     const slugs = items.map((i) => i.slug.trim())
     const empty = slugs.some((s) => !s)
-    if (empty) { setError('All categories need a slug'); return }
+    if (empty) { setError(t('admin.settings.flags.needSlug')); return }
     const dupes = slugs.filter((s, i) => slugs.indexOf(s) !== i)
-    if (dupes.length) { setError(`Duplicate slugs: ${dupes.join(', ')}`); return }
+    if (dupes.length) { setError(t('admin.settings.flags.dupes', { list: dupes.join(', ') })); return }
 
     setSaving(true); setError(null); setSaved(false)
     try {
@@ -962,7 +980,7 @@ function FlagOptionsEditor({ setting, client, onSaved }) {
       onSaved(setting.name, value)
       setSaved(true)
     } catch (err) {
-      setError(err?.message || 'Save failed')
+      setError(err?.message || t('admin.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -971,7 +989,7 @@ function FlagOptionsEditor({ setting, client, onSaved }) {
   return (
     <div className="flex flex-col gap-3">
       {items.length === 0 && (
-        <p className="font-ui text-xs text-base-content/40 uppercase tracking-widest">No categories defined.</p>
+        <p className="font-ui text-xs text-base-content/40 uppercase tracking-widest">{t('admin.settings.flags.noCategories')}</p>
       )}
 
       <ul className="flex flex-col gap-3">
@@ -985,9 +1003,10 @@ function FlagOptionsEditor({ setting, client, onSaved }) {
                   type="text"
                   value={item.slug}
                   onChange={(e) => update(item._key, 'slug', e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-                  placeholder="slug"
+                  placeholder={t('admin.settings.flags.slugPlaceholder')}
                   disabled={saving}
-                  title="Internal ID — lowercase letters, numbers, underscores only"
+                  title={t('admin.settings.flags.slugTitle')}
+                  aria-label={t('admin.settings.flags.slugTitle')}
                   className="border border-base-300 focus:border-primary bg-base-200 px-2 py-1 font-mono text-xs outline-none w-32 disabled:opacity-50"
                 />
               </div>
@@ -995,24 +1014,26 @@ function FlagOptionsEditor({ setting, client, onSaved }) {
                 type="text"
                 value={item.label}
                 onChange={(e) => update(item._key, 'label', e.target.value)}
-                placeholder="Display name"
+                placeholder={t('admin.settings.flags.displayName')}
+                aria-label={t('admin.settings.flags.displayName')}
                 disabled={saving}
                 className="border border-base-300 focus:border-primary bg-base-100 px-2 py-1 font-ui text-sm outline-none flex-1 min-w-32 disabled:opacity-50"
               />
               <div className="flex gap-0.5 shrink-0">
-                <button type="button" onClick={() => move(item._key, -1)} disabled={saving || i === 0}
-                  className="p-1 text-base-content/40 hover:text-base-content disabled:opacity-20"><ArrowUp size={14} /></button>
-                <button type="button" onClick={() => move(item._key, 1)} disabled={saving || i === items.length - 1}
-                  className="p-1 text-base-content/40 hover:text-base-content disabled:opacity-20"><ArrowDown size={14} /></button>
-                <button type="button" onClick={() => remove(item._key)} disabled={saving}
-                  className="p-1 text-base-content/40 hover:text-error disabled:opacity-20"><Trash2 size={14} /></button>
+                <button type="button" onClick={() => move(item._key, -1)} disabled={saving || i === 0} aria-label={t('admin.moveUp')}
+                  className="p-1 text-base-content/40 hover:text-base-content disabled:opacity-20"><ArrowUp size={14} aria-hidden="true" /></button>
+                <button type="button" onClick={() => move(item._key, 1)} disabled={saving || i === items.length - 1} aria-label={t('admin.moveDown')}
+                  className="p-1 text-base-content/40 hover:text-base-content disabled:opacity-20"><ArrowDown size={14} aria-hidden="true" /></button>
+                <button type="button" onClick={() => remove(item._key)} disabled={saving} aria-label={t('common.delete')}
+                  className="p-1 text-base-content/40 hover:text-error disabled:opacity-20"><Trash2 size={14} aria-hidden="true" /></button>
               </div>
             </div>
             {/* Description */}
             <textarea
               value={item.description}
               onChange={(e) => update(item._key, 'description', e.target.value)}
-              placeholder="Description shown to users when they select this category"
+              placeholder={t('admin.settings.flags.descPlaceholder')}
+              aria-label={t('admin.settings.flags.descPlaceholder')}
               rows={2}
               disabled={saving}
               className="border border-base-300 focus:border-primary bg-base-100 px-2 py-1.5 font-reading text-sm outline-none w-full resize-y disabled:opacity-50"
@@ -1024,7 +1045,7 @@ function FlagOptionsEditor({ setting, client, onSaved }) {
       <div className="flex items-center justify-between gap-3">
         <button type="button" onClick={add} disabled={saving}
           className="flex items-center gap-1.5 px-3 py-1.5 font-ui text-xs uppercase tracking-widest border border-base-300 hover:border-primary text-base-content/60 hover:text-base-content disabled:opacity-40 transition-colors">
-          <Plus size={13} /> Add category
+          <Plus size={13} aria-hidden="true" /> {t('admin.settings.flags.addCategory')}
         </button>
         <SaveBar saving={saving} saved={saved} error={error} onSave={save} dirty={dirty} />
       </div>
@@ -1033,19 +1054,20 @@ function FlagOptionsEditor({ setting, client, onSaved }) {
 }
 
 function ModerationSection({ settings, client, onSaved }) {
+  const { t } = useTranslation()
   const get = (name) => settings.find((s) => s.name === name)
   const rulesSetting   = get('rules')
   const flagSetting    = get('flagOptions')
 
   return (
     <div>
-      <SectionHeading title="Moderation" description="Community rules and report categories. Block lists are on the Moderation page." />
+      <SectionHeading title={t('admin.settings.tabs.moderation')} description={t('admin.settings.moderation.desc')} />
 
       {rulesSetting && (
         <div className="mb-10">
-          <h3 className="font-display text-xl tracking-wide mb-1">Community rules</h3>
+          <h3 className="font-display text-xl tracking-wide mb-1">{t('admin.settings.moderation.communityRules')}</h3>
           <p className="font-ui text-sm text-base-content/50 mb-4">
-            Shown to new users at registration and on the public /rules page. Markdown supported.
+            {t('admin.settings.moderation.communityRulesDesc')}
           </p>
           <RulesEditor setting={rulesSetting} client={client} onSaved={onSaved} />
         </div>
@@ -1053,9 +1075,9 @@ function ModerationSection({ settings, client, onSaved }) {
 
       {flagSetting && (
         <div className="py-8 border-t-2 border-base-300">
-          <h3 className="font-display text-xl tracking-wide mb-1">Report categories</h3>
+          <h3 className="font-display text-xl tracking-wide mb-1">{t('admin.settings.moderation.reportCategories')}</h3>
           <p className="font-ui text-sm text-base-content/50 mb-4">
-            Categories shown to users when flagging content for review.
+            {t('admin.settings.moderation.reportCategoriesDesc')}
           </p>
           <FlagOptionsEditor setting={flagSetting} client={client} onSaved={onSaved} />
         </div>
@@ -1065,6 +1087,7 @@ function ModerationSection({ settings, client, onSaved }) {
 }
 
 function ContentSection({ settings, client, onSaved }) {
+  const { t } = useTranslation()
   const setting = settings.find((s) => s.name === 'maxUploadSize')
   const [maxUpload, setMaxUpload] = useState(setting?.value ?? 100)
   const [saving, setSaving] = useState(false)
@@ -1079,7 +1102,7 @@ function ContentSection({ settings, client, onSaved }) {
       onSaved('maxUploadSize', maxUpload)
       setSaved(true)
     } catch (err) {
-      setError(err?.message || 'Save failed')
+      setError(err?.message || t('admin.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -1087,11 +1110,11 @@ function ContentSection({ settings, client, onSaved }) {
 
   return (
     <div>
-      <SectionHeading title="Content" description="Upload limits and content handling." />
-      <FieldRow label="Max upload size" description="Maximum file size users can upload. Applies to images, video, and other attachments.">
+      <SectionHeading title={t('admin.settings.tabs.content')} description={t('admin.settings.content.desc')} />
+      <FieldRow label={t('admin.settings.content.maxUpload')} description={t('admin.settings.content.maxUploadDesc')}>
         <div className="flex items-center gap-3">
           <NumberInput value={maxUpload} onChange={(v) => { setMaxUpload(v); setSaved(false) }} min={1} max={2048} disabled={saving} />
-          <span className="font-ui text-sm text-base-content/50">MB</span>
+          <span className="font-ui text-sm text-base-content/50">{t('admin.settings.content.mb')}</span>
         </div>
       </FieldRow>
       <SaveBar saving={saving} saved={saved} error={error} onSave={save} dirty={dirty} />
@@ -1100,6 +1123,7 @@ function ContentSection({ settings, client, onSaved }) {
 }
 
 function MediaSection({ settings, client, onSaved }) {
+  const { t } = useTranslation()
   const get = (name) => settings.find((s) => s.name === name)
   const processorSetting  = get('mediaProcessor')
   const urlSetting        = get('mediaProcessorUrl')
@@ -1129,7 +1153,7 @@ function MediaSection({ settings, client, onSaved }) {
       onSaved('mediaProcessorUrl', url)
       setSaved(true)
     } catch (err) {
-      setError(err?.message || 'Save failed')
+      setError(err?.message || t('admin.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -1137,30 +1161,33 @@ function MediaSection({ settings, client, onSaved }) {
 
   return (
     <div>
-      <SectionHeading title="Media" description="How uploaded images and videos are processed." />
+      <SectionHeading title={t('admin.settings.tabs.media')} description={t('admin.settings.media.desc')} />
 
       <div className="flex flex-col gap-6 max-w-xl">
-        <FieldRow label="Processor" hint="Local uses Sharp + FFmpeg on this server. Remote forwards to a dedicated processor you control.">
+        <FieldRow label={t('admin.settings.media.processor')} hint={t('admin.settings.media.processorHint')}>
+          <FieldIdContext.Consumer>{(fieldId) => (
           <select
+            id={fieldId}
             value={processor}
             onChange={(e) => { setProcessor(e.target.value); setSaved(false) }}
             disabled={saving}
             className="w-full px-0 py-2 bg-transparent border-b-2 border-base-300 focus:border-primary outline-none font-ui text-sm text-base-content disabled:opacity-50"
           >
-            <option value="local">Local (Sharp + FFmpeg)</option>
-            <option value="remote">Remote processor</option>
+            <option value="local">{t('admin.settings.media.local')}</option>
+            <option value="remote">{t('admin.settings.media.remote')}</option>
           </select>
+          )}</FieldIdContext.Consumer>
         </FieldRow>
 
         {processor === 'remote' && (
           <>
-            <FieldRow label="Processor URL" hint="HTTPS endpoint that accepts media processing jobs.">
+            <FieldRow label={t('admin.settings.media.processorUrl')} hint={t('admin.settings.media.processorUrlHint')}>
               <TextInput value={url} onChange={(v) => { setUrl(v); setSaved(false) }}
                 placeholder="https://media.example.com" disabled={saving} type="url" />
             </FieldRow>
-            <FieldRow label="Processor Secret" hint="Shared secret sent in the Authorization header.">
+            <FieldRow label={t('admin.settings.media.processorSecret')} hint={t('admin.settings.media.processorSecretHint')}>
               <PasswordInput value={secret} onChange={(e) => { setSecret(e.target.value); setSaved(false) }}
-                placeholder="Leave blank to keep existing secret" disabled={saving} />
+                placeholder={t('admin.settings.media.keepSecret')} disabled={saving} />
             </FieldRow>
           </>
         )}
@@ -1172,6 +1199,7 @@ function MediaSection({ settings, client, onSaved }) {
 }
 
 function IntegrationsSection({ settings, client, onSaved }) {
+  const { t } = useTranslation()
   const setting = settings.find((s) => s.name === 'geocodingUrl')
   const [url, setUrl] = useState(setting?.value ?? '')
   const [saving, setSaving] = useState(false)
@@ -1186,7 +1214,7 @@ function IntegrationsSection({ settings, client, onSaved }) {
       onSaved('geocodingUrl', url)
       setSaved(true)
     } catch (err) {
-      setError(err?.message || 'Save failed')
+      setError(err?.message || t('admin.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -1194,9 +1222,9 @@ function IntegrationsSection({ settings, client, onSaved }) {
 
   return (
     <div>
-      <SectionHeading title="Integrations" description="Third-party service connections." />
-      <FieldRow label="Geocoding service URL"
-        description="Forward geocoding for the post composer location field. Must be Nominatim-compatible. Defaults to the public OpenStreetMap Nominatim instance.">
+      <SectionHeading title={t('admin.settings.tabs.integrations')} description={t('admin.settings.integrations.desc')} />
+      <FieldRow label={t('admin.settings.integrations.geocoding')}
+        description={t('admin.settings.integrations.geocodingDesc')}>
         <TextInput type="url" value={url} onChange={(v) => { setUrl(v); setSaved(false) }} disabled={saving} />
       </FieldRow>
       <SaveBar saving={saving} saved={saved} error={error} onSave={save} dirty={dirty} />
@@ -1205,6 +1233,7 @@ function IntegrationsSection({ settings, client, onSaved }) {
 }
 
 function MaintenanceSection({ settings, client, onSaved }) {
+  const { t } = useTranslation()
   const setting = settings.find((s) => s.name === 'gcRetentionDays')
   const [days, setDays] = useState(setting?.value ?? 30)
   const [saving, setSaving] = useState(false)
@@ -1219,7 +1248,7 @@ function MaintenanceSection({ settings, client, onSaved }) {
       onSaved('gcRetentionDays', days)
       setSaved(true)
     } catch (err) {
-      setError(err?.message || 'Save failed')
+      setError(err?.message || t('admin.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -1227,12 +1256,12 @@ function MaintenanceSection({ settings, client, onSaved }) {
 
   return (
     <div>
-      <SectionHeading title="Maintenance" description="Housekeeping and data management." />
-      <FieldRow label="Deleted content retention"
-        description="Days to keep soft-deleted posts, users, files, and groups before the nightly garbage collection job permanently removes them.">
+      <SectionHeading title={t('admin.settings.tabs.maintenance')} description={t('admin.settings.maintenance.desc')} />
+      <FieldRow label={t('admin.settings.maintenance.retention')}
+        description={t('admin.settings.maintenance.retentionDesc')}>
         <div className="flex items-center gap-3">
           <NumberInput value={days} onChange={(v) => { setDays(v); setSaved(false) }} min={1} max={365} disabled={saving} />
-          <span className="font-ui text-sm text-base-content/50">days</span>
+          <span className="font-ui text-sm text-base-content/50">{t('admin.settings.maintenance.days')}</span>
         </div>
       </FieldRow>
       <SaveBar saving={saving} saved={saved} error={error} onSave={saveGc} dirty={dirty} />
@@ -1259,6 +1288,7 @@ const SECTION_MAP = {
 }
 
 export default function AdminSettingsPage() {
+  const { t } = useTranslation()
   const client = useClient()
   const [settings, setSettings] = useState([])
   const [loading, setLoading] = useState(true)
@@ -1281,7 +1311,7 @@ export default function AdminSettingsPage() {
 
   if (denied) return (
     <div className="py-16 text-center">
-      <p className="font-display text-3xl tracking-wide">Access Denied</p>
+      <p className="font-display text-3xl tracking-wide">{t('admin.accessDenied')}</p>
     </div>
   )
 
@@ -1290,24 +1320,25 @@ export default function AdminSettingsPage() {
   return (
     <div>
       <div className="flex items-baseline justify-between border-b-2 border-base-300 pb-4">
-        <h1 className="font-display text-5xl tracking-wide">Settings</h1>
+        <h1 className="font-display text-5xl tracking-wide">{t('admin.settings.title')}</h1>
       </div>
 
-      <div className="flex gap-0 border-b border-base-300 mb-8 overflow-x-auto">
-        {TABS.map((t) => (
+      <nav className="flex gap-0 border-b border-base-300 mb-8 overflow-x-auto" aria-label={t('admin.settings.tabsLabel')}>
+        {TABS.map((id) => (
           <a
-            key={t.id}
-            href={`#${t.id}`}
+            key={id}
+            href={`#${id}`}
+            aria-current={tab === id ? 'page' : undefined}
             className={`px-4 py-3 font-ui text-xs uppercase tracking-widest whitespace-nowrap transition-colors border-b-2 -mb-px ${
-              tab === t.id
+              tab === id
                 ? 'border-primary text-base-content'
                 : 'border-transparent text-base-content/50 hover:text-base-content'
             }`}
           >
-            {t.label}
+            {t(`admin.settings.tabs.${id}`)}
           </a>
         ))}
-      </div>
+      </nav>
 
       {loading ? (
         <Spinner centered />

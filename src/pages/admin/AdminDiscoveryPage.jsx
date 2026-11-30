@@ -16,6 +16,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronUp, ChevronDown, Trash2, RotateCcw, Pencil, Check, X, AlertTriangle, Plus } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useClient } from '../../hooks/useClient'
 import Spinner from '../../components/ui/Spinner'
 import { toast } from '../../app/toast'
@@ -60,6 +61,7 @@ function normalizeServerRef(input) {
 }
 
 function AddServerModal({ open, sectionId, onClose, onAdded }) {
+  const { t } = useTranslation()
   const client = useClient()
   const [domain, setDomain] = useState('')
   const [note, setNote] = useState('')
@@ -81,45 +83,48 @@ function AddServerModal({ open, sectionId, onClose, onAdded }) {
       onAdded()
       onClose()
     } catch (err) {
-      setError(err?.message || 'Failed to add server')
+      setError(err?.message || t('admin.discovery.failedAdd'))
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Add Server">
+    <Modal open={open} onClose={onClose} title={t('admin.discovery.addServer')}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">Server</label>
+          <label htmlFor="discovery-add-server" className="font-ui text-xs uppercase tracking-widest text-base-content/60">{t('admin.server')}</label>
           <input
+            id="discovery-add-server"
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
-            placeholder="@kwln.city or https://kwln.city"
+            aria-invalid={(domain && !canSubmit) || undefined}
+            placeholder={t('admin.discovery.serverPlaceholder')}
             autoFocus
             className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-mono text-sm outline-none"
           />
           {domain && !canSubmit && (
-            <p className="font-ui text-[11px] text-error">Enter a valid domain, e.g. @kwln.city</p>
+            <p className="font-ui text-[11px] text-error">{t('admin.discovery.invalidDomain')}</p>
           )}
         </div>
         <div className="flex flex-col gap-1">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">Commentary (optional)</label>
+          <label htmlFor="discovery-add-note" className="font-ui text-xs uppercase tracking-widest text-base-content/60">{t('admin.discovery.commentaryOptional')}</label>
           <textarea
+            id="discovery-add-note"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={3}
-            placeholder="Why this server is worth featuring…"
+            placeholder={t('admin.discovery.commentaryPlaceholder')}
             className="border-2 border-base-300 focus:border-primary bg-base-100 p-2.5 font-ui text-sm outline-none resize-none"
           />
         </div>
-        {error && <p className="font-ui text-sm text-error">{error}</p>}
+        {error && <p role="alert" className="font-ui text-sm text-error">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className="px-4 py-2 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:text-base-content">
-            Cancel
+            {t('common.cancel')}
           </button>
           <button type="submit" disabled={!canSubmit} className="px-4 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/85 disabled:opacity-40 transition-colors">
-            {submitting ? 'Adding…' : 'Add'}
+            {submitting ? t('common.adding') : t('common.add')}
           </button>
         </div>
       </form>
@@ -128,6 +133,7 @@ function AddServerModal({ open, sectionId, onClose, onAdded }) {
 }
 
 function SectionHeader({ section, onSave, onToggleActive, onAddServer, pending }) {
+  const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(section.name)
   const [summary, setSummary] = useState(section.summary ?? '')
@@ -150,18 +156,19 @@ function SectionHeader({ section, onSave, onToggleActive, onAddServer, pending }
       <div className="flex-1 min-w-0">
         {editing ? (
           <div className="flex flex-col gap-2 max-w-md">
-            <input value={name} onChange={(e) => setName(e.target.value)}
+            <input value={name} onChange={(e) => setName(e.target.value)} aria-label={t('admin.discovery.shelfName')}
               className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-1.5 font-display text-xl outline-none" />
             <input value={summary} onChange={(e) => setSummary(e.target.value)}
-              placeholder="Optional shelf blurb"
+              placeholder={t('admin.discovery.shelfBlurb')}
+              aria-label={t('admin.discovery.shelfBlurb')}
               className="border border-base-300 focus:border-primary bg-base-100 px-2 py-1.5 font-ui text-xs outline-none" />
             <div className="flex gap-0 self-start">
               {['public', 'server'].map((v) => (
-                <button key={v} type="button" onClick={() => setTo(v)}
+                <button key={v} type="button" onClick={() => setTo(v)} aria-pressed={to === v}
                   className={`px-3 py-1.5 font-ui text-[10px] uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors ${
                     to === v ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
                   }`}>
-                  {v === 'public' ? 'Public' : 'Server-only'}
+                  {v === 'public' ? t('admin.public') : t('admin.discovery.serverOnly')}
                 </button>
               ))}
             </div>
@@ -177,7 +184,7 @@ function SectionHeader({ section, onSave, onToggleActive, onAddServer, pending }
                 {section.source}
               </span>
               <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40">
-                {section.to === '@public' ? 'Public' : 'Server-only'}
+                {section.to === '@public' ? t('admin.public') : t('admin.discovery.serverOnly')}
               </span>
               {onAddServer && (
                 <button
@@ -185,7 +192,7 @@ function SectionHeader({ section, onSave, onToggleActive, onAddServer, pending }
                   onClick={onAddServer}
                   className="flex items-center gap-1 font-ui text-[10px] uppercase tracking-widest text-primary hover:text-primary/80 transition-colors"
                 >
-                  <Plus size={11} /> Add Server
+                  <Plus size={11} aria-hidden="true" /> {t('admin.discovery.addServer')}
                 </button>
               )}
             </div>
@@ -197,26 +204,27 @@ function SectionHeader({ section, onSave, onToggleActive, onAddServer, pending }
       <div className="flex items-center gap-2 shrink-0">
         {editing ? (
           <>
-            <button onClick={() => setEditing(false)} className="p-1.5 text-base-content/40 hover:text-base-content transition-colors" title="Cancel">
-              <X size={15} />
+            <button onClick={() => setEditing(false)} className="p-1.5 text-base-content/40 hover:text-base-content transition-colors" title={t('common.cancel')} aria-label={t('common.cancel')}>
+              <X size={15} aria-hidden="true" />
             </button>
-            <button onClick={save} disabled={pending} className="p-1.5 text-primary hover:text-primary/80 transition-colors disabled:opacity-40" title="Save">
-              <Check size={15} />
+            <button onClick={save} disabled={pending} className="p-1.5 text-primary hover:text-primary/80 transition-colors disabled:opacity-40" title={t('common.save')} aria-label={t('common.save')}>
+              <Check size={15} aria-hidden="true" />
             </button>
           </>
         ) : (
           <>
-            <button onClick={startEdit} className="p-1.5 text-base-content/40 hover:text-base-content transition-colors" title="Edit shelf">
-              <Pencil size={14} />
+            <button onClick={startEdit} className="p-1.5 text-base-content/40 hover:text-base-content transition-colors" title={t('admin.discovery.editShelf')} aria-label={t('admin.discovery.editShelf')}>
+              <Pencil size={14} aria-hidden="true" />
             </button>
             <button
               onClick={() => onToggleActive(section)}
               disabled={pending}
+              aria-pressed={!!section.active}
               className={`px-3 py-1.5 font-ui text-[10px] uppercase tracking-widest border transition-colors disabled:opacity-40 ${
                 section.active ? 'border-base-300 text-base-content/60 hover:bg-base-200' : 'border-warning text-warning bg-warning/10'
               }`}
             >
-              {section.active ? 'Active' : 'Hidden'}
+              {section.active ? t('admin.active') : t('admin.discovery.hidden')}
             </button>
           </>
         )}
@@ -228,6 +236,7 @@ function SectionHeader({ section, onSave, onToggleActive, onAddServer, pending }
 // ── One curated item row ────────────────────────────────────────────────
 
 function ItemRow({ item, isFirst, isLast, onMove, onToggleActive, onSaveNote, onRemove, onRestore, pending }) {
+  const { t } = useTranslation()
   const [editingNote, setEditingNote] = useState(false)
   const [note, setNote] = useState(item.note ?? '')
   const missing = !item.target || item.target.deletedAt
@@ -241,11 +250,11 @@ function ItemRow({ item, isFirst, isLast, onMove, onToggleActive, onSaveNote, on
   return (
     <div className={`flex items-center gap-3 py-3 border-b border-base-200 last:border-b-0 ${item.deletedAt ? 'opacity-50' : ''}`}>
       <div className="flex flex-col shrink-0">
-        <button onClick={() => onMove(item, -1)} disabled={isFirst || pending} className="p-0.5 text-base-content/30 hover:text-base-content disabled:opacity-20 transition-colors">
-          <ChevronUp size={14} />
+        <button onClick={() => onMove(item, -1)} disabled={isFirst || pending} aria-label={t('admin.moveUp')} className="p-0.5 text-base-content/30 hover:text-base-content disabled:opacity-20 transition-colors">
+          <ChevronUp size={14} aria-hidden="true" />
         </button>
-        <button onClick={() => onMove(item, 1)} disabled={isLast || pending} className="p-0.5 text-base-content/30 hover:text-base-content disabled:opacity-20 transition-colors">
-          <ChevronDown size={14} />
+        <button onClick={() => onMove(item, 1)} disabled={isLast || pending} aria-label={t('admin.moveDown')} className="p-0.5 text-base-content/30 hover:text-base-content disabled:opacity-20 transition-colors">
+          <ChevronDown size={14} aria-hidden="true" />
         </button>
       </div>
 
@@ -264,7 +273,10 @@ function ItemRow({ item, isFirst, isLast, onMove, onToggleActive, onSaveNote, on
           </span>
           {missing ? (
             <span className="font-ui text-sm text-warning italic truncate">
-              {item.target?.deletedAt ? 'Target deleted' : 'Target not found'} — {item.ref}
+              {t('admin.discovery.missing', {
+                status: item.target?.deletedAt ? t('admin.discovery.targetDeleted') : t('admin.discovery.targetNotFound'),
+                ref: item.ref,
+              })}
             </span>
           ) : href ? (
             <Link to={href} className="font-ui text-sm hover:text-primary transition-colors truncate">
@@ -277,15 +289,16 @@ function ItemRow({ item, isFirst, isLast, onMove, onToggleActive, onSaveNote, on
         {editingNote ? (
           <div className="flex items-center gap-2 mt-1">
             <input value={note} onChange={(e) => setNote(e.target.value)} autoFocus
-              placeholder="Why this is worth featuring…"
+              aria-label={t('admin.discovery.editCommentary')}
+              placeholder={t('admin.discovery.notePlaceholder')}
               className="flex-1 border border-base-300 focus:border-primary bg-base-100 px-2 py-1 font-ui text-xs outline-none" />
-            <button onClick={() => setEditingNote(false)} className="text-base-content/40 hover:text-base-content transition-colors"><X size={13} /></button>
-            <button onClick={saveNote} className="text-primary hover:text-primary/80 transition-colors"><Check size={13} /></button>
+            <button onClick={() => setEditingNote(false)} aria-label={t('common.cancel')} className="text-base-content/40 hover:text-base-content transition-colors"><X size={13} aria-hidden="true" /></button>
+            <button onClick={saveNote} aria-label={t('common.save')} className="text-primary hover:text-primary/80 transition-colors"><Check size={13} aria-hidden="true" /></button>
           </div>
         ) : (
           <button onClick={() => { setNote(item.note ?? ''); setEditingNote(true) }} className="block mt-0.5 text-left">
             <span className={`font-reading text-xs italic ${item.note ? 'text-base-content/50' : 'text-base-content/30'}`}>
-              {item.note || 'Add commentary…'}
+              {item.note || t('admin.discovery.addCommentary')}
             </span>
           </button>
         )}
@@ -296,20 +309,21 @@ function ItemRow({ item, isFirst, isLast, onMove, onToggleActive, onSaveNote, on
           <button
             onClick={() => onToggleActive(item)}
             disabled={pending}
+            aria-pressed={!!item.active}
             className={`px-2 py-1 font-ui text-[9px] uppercase tracking-widest border transition-colors disabled:opacity-40 ${
               item.active ? 'border-base-300 text-base-content/50 hover:bg-base-200' : 'border-warning text-warning bg-warning/10'
             }`}
           >
-            {item.active ? 'Shown' : 'Hidden'}
+            {item.active ? t('admin.discovery.shown') : t('admin.discovery.hidden')}
           </button>
         )}
         {item.deletedAt ? (
-          <button onClick={() => onRestore(item)} disabled={pending} className="p-1 text-base-content/40 hover:text-success transition-colors disabled:opacity-30" title="Restore">
-            <RotateCcw size={14} />
+          <button onClick={() => onRestore(item)} disabled={pending} className="p-1 text-base-content/40 hover:text-success transition-colors disabled:opacity-30" title={t('admin.restore')} aria-label={t('admin.restore')}>
+            <RotateCcw size={14} aria-hidden="true" />
           </button>
         ) : (
-          <button onClick={() => onRemove(item)} disabled={pending} className="p-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title="Remove">
-            <Trash2 size={14} />
+          <button onClick={() => onRemove(item)} disabled={pending} className="p-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title={t('common.remove')} aria-label={t('common.remove')}>
+            <Trash2 size={14} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -320,6 +334,7 @@ function ItemRow({ item, isFirst, isLast, onMove, onToggleActive, onSaveNote, on
 // ── Page ──────────────────────────────────────────────────────────────────
 
 export default function AdminDiscoveryPage() {
+  const { t } = useTranslation()
   const client = useClient()
   const [sections, setSections] = useState([])
   const [items, setItems] = useState([])
@@ -350,7 +365,7 @@ export default function AdminDiscoveryPage() {
 
   const withPending = async (id, fn) => {
     setPending(id)
-    try { await fn() } catch (e) { toast.error("That didn't work", { detail: e?.message }) }
+    try { await fn() } catch (e) { toast.error(t('admin.didntWork'), { detail: e?.message }) }
     setPending(null)
   }
 
@@ -416,7 +431,7 @@ export default function AdminDiscoveryPage() {
     })
 
   if (denied) return (
-    <div className="py-16 text-center"><p className="font-display text-3xl tracking-wide">Access Denied</p></div>
+    <div className="py-16 text-center"><p className="font-display text-3xl tracking-wide">{t('admin.accessDenied')}</p></div>
   )
 
   const sortedSections = [...sections].sort((a, b) => a.order - b.order)
@@ -424,15 +439,15 @@ export default function AdminDiscoveryPage() {
   return (
     <div>
       <div className="flex items-baseline justify-between border-b-2 border-base-300 pb-4 mb-2">
-        <h1 className="font-display text-5xl tracking-wide">Discover</h1>
+        <h1 className="font-display text-5xl tracking-wide">{t('admin.discovery.title')}</h1>
       </div>
       <p className="font-reading text-sm text-base-content/50 italic mb-4">
-        To add something new, use "Add to Discovery" from its own page (or from the admin Posts/Circles lists).
+        {t('admin.discovery.hint')}
       </p>
 
       <label className="flex items-center gap-2 mb-6 cursor-pointer w-fit">
         <input type="checkbox" checked={showRemoved} onChange={(e) => setShowRemoved(e.target.checked)} className="cursor-pointer" />
-        <span className="font-ui text-xs uppercase tracking-widest text-base-content/60">Show removed items</span>
+        <span className="font-ui text-xs uppercase tracking-widest text-base-content/60">{t('admin.discovery.showRemoved')}</span>
       </label>
 
       {loading ? <Spinner centered /> : (
@@ -453,7 +468,7 @@ export default function AdminDiscoveryPage() {
                 />
                 {sectionItems.length === 0 ? (
                   <p className="font-ui text-xs uppercase tracking-widest text-base-content/40 py-6 text-center">
-                    No items in this shelf yet
+                    {t('admin.discovery.noItems')}
                   </p>
                 ) : (
                   <div className="mt-1">
@@ -481,7 +496,7 @@ export default function AdminDiscoveryPage() {
           })}
           {sortedSections.length === 0 && (
             <p className="font-ui text-xs uppercase tracking-widest text-base-content/40 py-8 text-center">
-              No Discover shelves found — run scripts/seed-discover-sections.js
+              {t('admin.discovery.noShelves')}
             </p>
           )}
         </div>

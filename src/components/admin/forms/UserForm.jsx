@@ -7,12 +7,14 @@
 //    onCreated gets the full response so the page can show that password.
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useClient } from '../../../hooks/useClient'
 
 const inputCls = 'w-full px-3 py-2 border-2 border-base-300 focus:border-primary bg-base-100 font-ui text-sm outline-none transition-colors'
 const labelCls = 'font-ui text-xs uppercase tracking-widest text-base-content/50 mb-1 block'
 
 export default function UserForm({ onCreated, onCancel }) {
+  const { t } = useTranslation()
   const client = useClient()
   const [username, setUsername] = useState('')
   const [name, setName] = useState('')
@@ -39,7 +41,7 @@ export default function UserForm({ onCreated, onCancel }) {
       })
       onCreated(res)
     } catch (err) {
-      setError(err?.message || 'Could not create user')
+      setError(err?.message || t('admin.userNew.couldNotCreate'))
       setBusy(false)
     }
   }
@@ -50,35 +52,37 @@ export default function UserForm({ onCreated, onCancel }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="sm:col-span-2">
-          <label className={labelCls}>Username</label>
-          <input type="text" value={username} autoFocus
+          <label className={labelCls} htmlFor="new-user-username">{t('auth.username')}</label>
+          <input id="new-user-username" type="text" value={username} autoFocus
             onChange={(e) => setUsername(e.target.value)}
-            placeholder="jane_doe" className={inputCls} />
-          <p className={`font-reading text-xs italic mt-1 ${badUsername ? 'text-error' : 'text-base-content/40'}`}>
+            aria-describedby="new-user-username-hint" aria-invalid={badUsername || undefined}
+            placeholder={t('admin.userNew.usernamePlaceholder')} className={inputCls} />
+          <p id="new-user-username-hint" className={`font-reading text-xs italic mt-1 ${badUsername ? 'text-error' : 'text-base-content/40'}`}>
             {badUsername
-              ? '2-32 characters, lowercase letters, numbers or underscores only.'
-              : 'Becomes their handle and cannot be changed later.'}
+              ? t('admin.userNew.badUsername')
+              : t('admin.userNew.usernameHint')}
           </p>
         </div>
 
         <div>
-          <label className={labelCls}>Display name</label>
-          <input type="text" value={name} onChange={(e) => setName(e.target.value)}
-            placeholder="Jane Doe" className={inputCls} />
+          <label className={labelCls} htmlFor="new-user-name">{t('auth.displayName')}</label>
+          <input id="new-user-name" type="text" value={name} onChange={(e) => setName(e.target.value)}
+            placeholder={t('admin.userNew.namePlaceholder')} className={inputCls} />
         </div>
 
         <div>
-          <label className={labelCls}>Email</label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-            placeholder="jane@example.com" className={inputCls} />
+          <label className={labelCls} htmlFor="new-user-email">{t('auth.email')}</label>
+          <input id="new-user-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+            placeholder={t('admin.userNew.emailPlaceholder')} className={inputCls} />
         </div>
 
         <div className="sm:col-span-2">
-          <label className={labelCls}>Password</label>
-          <input type="text" value={password} onChange={(e) => setPassword(e.target.value)}
-            placeholder="Leave blank to generate one" className={inputCls} />
-          <p className={`font-reading text-xs italic mt-1 ${badPassword ? 'text-error' : 'text-base-content/40'}`}>
-            {badPassword ? 'At least 8 characters.' : 'Leave blank and a strong one is generated for you.'}
+          <label className={labelCls} htmlFor="new-user-password">{t('auth.password')}</label>
+          <input id="new-user-password" type="text" value={password} onChange={(e) => setPassword(e.target.value)}
+            aria-describedby="new-user-password-hint" aria-invalid={badPassword || undefined}
+            placeholder={t('admin.userNew.passwordPlaceholder')} className={inputCls} />
+          <p id="new-user-password-hint" className={`font-reading text-xs italic mt-1 ${badPassword ? 'text-error' : 'text-base-content/40'}`}>
+            {badPassword ? t('admin.userNew.badPassword') : t('admin.userNew.passwordHint')}
           </p>
         </div>
       </div>
@@ -86,11 +90,11 @@ export default function UserForm({ onCreated, onCancel }) {
       <div className="flex gap-3">
         <button type="submit" disabled={!canSubmit}
           className="px-5 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest disabled:opacity-40 disabled:cursor-not-allowed">
-          {busy ? 'Creating...' : 'Create user'}
+          {busy ? t('admin.creating') : t('admin.userNew.createUser')}
         </button>
         <button type="button" onClick={onCancel}
           className="px-5 py-2 border border-base-300 font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors">
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>

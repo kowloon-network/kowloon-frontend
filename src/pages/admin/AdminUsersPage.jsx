@@ -2,6 +2,7 @@ import { Fragment, useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { Trash2, RotateCcw, Search, X, Ban } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useClient } from '../../hooks/useClient'
 import { useBatchSelect } from '../../hooks/useBatchSelect'
 import Spinner from '../../components/ui/Spinner'
@@ -22,6 +23,7 @@ function fmtDate(d) {
 export default function AdminUsersPage() {
   // Moderators can view, close and restore accounts -- not create, ban or erase.
   const isMod = useStaffRole() === 'mod'
+  const { t } = useTranslation()
   const client = useClient()
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
@@ -45,8 +47,8 @@ export default function AdminUsersPage() {
   useEffect(() => {
     const trimmed = searchInput.trim()
     if (trimmed.length > 0 && trimmed.length < SEARCH_MIN_CHARS) return
-    const t = setTimeout(() => setSearch(trimmed), SEARCH_DEBOUNCE_MS)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => setSearch(trimmed), SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
   }, [searchInput])
 
   const load = useCallback(async () => {
@@ -78,7 +80,7 @@ export default function AdminUsersPage() {
       setUsers((prev) => prev.map((u) => u.id === userId ? { ...u, deletedAt: new Date().toISOString(), active: false } : u))
     } catch (e) {
       // Say so (2026-11-29 audit: admin actions failed with no message).
-      toast.error("That didn't work", { detail: e?.message })
+      toast.error(t('admin.didntWork'), { detail: e?.message })
     }
     setPending(false)
   }
@@ -90,7 +92,7 @@ export default function AdminUsersPage() {
       setUsers((prev) => prev.map((u) => u.id === userId ? { ...u, deletedAt: null, active: true } : u))
     } catch (e) {
       // Say so (2026-11-29 audit: admin actions failed with no message).
-      toast.error("That didn't work", { detail: e?.message })
+      toast.error(t('admin.didntWork'), { detail: e?.message })
     }
     setPending(false)
   }
@@ -116,18 +118,18 @@ export default function AdminUsersPage() {
         summary: banReason.trim() || undefined,
         confirmBan: true,
       })
-      setNotice(`@${banUser.username} is banned. Their account and posts have been deleted.`)
+      setNotice(t('admin.ban.notice', { name: `@${banUser.username}` }))
       setBanUser(null)
       await load()
     } catch (err) {
-      setBanError(err?.message || 'Could not ban this user.')
+      setBanError(err?.message || t('admin.users.couldNotBan'))
     } finally {
       setPending(false)
     }
   }
 
   const handleBatchSoftDelete = async () => {
-    if (!confirm(`Soft-delete ${count} user(s)?`)) return
+    if (!confirm(t('admin.users.confirmSoftDelete', { count }))) return
     setPending(true)
     await Promise.allSettled([...selected].map((id) => client.admin.deleteUser({ userId: id })))
     clear()
@@ -136,16 +138,16 @@ export default function AdminUsersPage() {
   }
 
   const handleBatchHardDelete = async () => {
-    if (!confirm(`Permanently delete ${count} user(s) and everything they posted? This cannot be undone.`)) return
+    if (!confirm(t('admin.users.confirmHardDelete', { count }))) return
     setPending(true)
     const ids = [...selected]
     const results = await Promise.allSettled(ids.map((id) => client.admin.deleteUser({ userId: id, fullDelete: true })))
     // Some can be refused (admins, an admin who's the only one owning a
     // group) -- say which and why rather than failing silently.
     const refused = results
-      .map((r, i) => (r.status === 'rejected' ? `${ids[i]}: ${r.reason?.message || 'failed'}` : null))
+      .map((r, i) => (r.status === 'rejected' ? `${ids[i]}: ${r.reason?.message || t('admin.users.failed')}` : null))
       .filter(Boolean)
-    if (refused.length) alert(`Not deleted:\n\n${refused.join('\n')}`)
+    if (refused.length) alert(t('admin.users.notDeleted', { list: refused.join('\n') }))
     clear()
     await load()
     setPending(false)
@@ -160,26 +162,26 @@ export default function AdminUsersPage() {
   }
 
   if (denied) return (
-    <div className="py-16 text-center"><p className="font-display text-3xl tracking-wide">Access Denied</p></div>
+    <div className="py-16 text-center"><p className="font-display text-3xl tracking-wide">{t('admin.accessDenied')}</p></div>
   )
 
-  const FILTERS = [['active', 'Active'], ['deleted', 'Deleted'], ['all', 'All']]
+  const FILTERS = [['active', t('admin.active')], ['deleted', t('admin.deleted')], ['all', t('admin.all')]]
   const limit = 20
   const pages = Math.ceil(total / limit)
 
   return (
     <div>
       <AdminListHeader
-        title="Users"
+        title={t('admin.users.title')}
         newTo={isMod ? undefined : '/admin/users/new'}
-        newLabel="New user"
-        aside={<span className="font-ui text-xs uppercase tracking-widest text-base-content/40">{total} total</span>}
+        newLabel={t('admin.users.newUser')}
+        aside={<span className="font-ui text-xs uppercase tracking-widest text-base-content/40">{t('admin.users.total', { count: total })}</span>}
       />
 
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <div className="flex gap-0">
           {FILTERS.map(([val, label]) => (
-            <button key={val} onClick={() => { setFilter(val); setPage(1) }}
+            <button key={val} onClick={() => { setFilter(val); setPage(1) }} aria-pressed={filter === val}
               className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors ${
                 filter === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
               }`}>
@@ -189,18 +191,19 @@ export default function AdminUsersPage() {
         </div>
 
         <div className="relative w-full max-w-64">
-          <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40" />
+          <Search size={13} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/40" />
           <input
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search name, username, ID…"
+            placeholder={t('admin.users.searchPlaceholder')}
+            aria-label={t('admin.users.searchPlaceholder')}
             className="w-full pl-8 pr-8 py-2 border border-base-300 focus:border-primary bg-base-100 font-ui text-sm outline-none"
           />
           {searchInput && (
-            <button onClick={() => setSearchInput('')} title="Clear search"
+            <button onClick={() => setSearchInput('')} title={t('a11y.clearSearch')} aria-label={t('a11y.clearSearch')}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors">
-              <X size={13} />
+              <X size={13} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -210,7 +213,7 @@ export default function AdminUsersPage() {
         onSoftDelete={handleBatchSoftDelete} onHardDelete={isMod ? undefined : handleBatchHardDelete}
         onRestore={handleBatchRestore} onClear={clear} />
 
-      {notice && <p className="font-ui text-sm text-success border-l-4 border-success pl-3 mb-4 break-words">{notice}</p>}
+      {notice && <p role="status" className="font-ui text-sm text-success border-l-4 border-success pl-3 mb-4 break-words">{notice}</p>}
 
       {loading ? <Spinner centered /> : (
         <>
@@ -219,11 +222,18 @@ export default function AdminUsersPage() {
               <tr className="border-b-2 border-base-300">
                 <th className="pb-2 pr-3 w-6">
                   <input type="checkbox" checked={allSelected} ref={(el) => { if (el) el.indeterminate = someSelected }}
-                    onChange={() => allSelected ? clear() : selectAll()} className="cursor-pointer" />
+                    onChange={() => allSelected ? clear() : selectAll()} className="cursor-pointer"
+                    aria-label={t('admin.users.selectAll')} />
                 </th>
-                {['Username', 'Display Name', 'ID', 'Joined', 'Status', ''].map((h) => (
+                {[
+                  t('admin.users.colUsername'), t('admin.users.colDisplayName'), t('admin.users.colId'),
+                  t('admin.users.colJoined'), t('admin.users.colStatus'),
+                ].map((h) => (
                   <th key={h} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h}</th>
                 ))}
+                <th className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">
+                  <span className="sr-only">{t('admin.users.colActions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -231,7 +241,8 @@ export default function AdminUsersPage() {
                 <Fragment key={u.id}>
                 <tr className={`border-b border-base-300 hover:bg-base-200 ${u.deletedAt ? 'opacity-50' : ''} ${isSelected(u.id) ? 'bg-secondary/10' : ''}`}>
                   <td className="py-3 pr-3">
-                    <input type="checkbox" checked={isSelected(u.id)} onChange={() => toggle(u.id)} className="cursor-pointer" />
+                    <input type="checkbox" checked={isSelected(u.id)} onChange={() => toggle(u.id)} className="cursor-pointer"
+                      aria-label={t('admin.users.selectUser', { name: `@${u.username}` })} />
                   </td>
                   <td className="py-3 pr-4 font-ui text-sm">
                     <Link to={`/users/${encodeURIComponent(u.id)}`} className="hover:text-primary transition-colors">
@@ -243,25 +254,26 @@ export default function AdminUsersPage() {
                   <td className="py-3 pr-4 font-ui text-xs text-base-content/50 whitespace-nowrap">{fmtDate(u.createdAt)}</td>
                   <td className="py-3 pr-4">
                     <span className={`font-ui text-xs uppercase tracking-widest px-2 py-0.5 ${u.deletedAt ? 'bg-error/15 text-error' : 'bg-success/15 text-success'}`}>
-                      {u.deletedAt ? 'Deleted' : 'Active'}
+                      {u.deletedAt ? t('admin.deleted') : t('admin.active')}
                     </span>
                   </td>
                   <td className="py-3 text-right whitespace-nowrap">
                     {u.deletedAt ? (
                       <button onClick={() => handleRestore(u.id)} disabled={pending}
-                        className="p-1 text-base-content/40 hover:text-success transition-colors disabled:opacity-30" title="Restore">
-                        <RotateCcw size={14} />
+                        className="p-1 text-base-content/40 hover:text-success transition-colors disabled:opacity-30" title={t('admin.restore')} aria-label={t('admin.restore')}>
+                        <RotateCcw size={14} aria-hidden="true" />
                       </button>
                     ) : (
                       <button onClick={() => handleDelete(u.id)} disabled={pending}
-                        className="p-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title="Delete (can be restored)">
-                        <Trash2 size={14} />
+                        className="p-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title={t('admin.users.deleteRestorable')} aria-label={t('admin.users.deleteRestorable')}>
+                        <Trash2 size={14} aria-hidden="true" />
                       </button>
                     )}
                     {u.id !== viewerId && !isMod && (
                       <button onClick={() => (banUser?.id === u.id ? setBanUser(null) : openBan(u))} disabled={pending}
-                        className="p-1 ml-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title="Ban (permanent)">
-                        <Ban size={14} />
+                        className="p-1 ml-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title={t('admin.users.banPermanent')} aria-label={t('admin.users.banPermanent')}
+                        aria-expanded={banUser?.id === u.id}>
+                        <Ban size={14} aria-hidden="true" />
                       </button>
                     )}
                   </td>
@@ -270,30 +282,30 @@ export default function AdminUsersPage() {
                   <tr className="border-b border-base-300">
                     <td colSpan={7} className="py-4">
                       <div className="border-2 border-error bg-error/5 p-4">
-                        <p className="font-ui text-xs uppercase tracking-widest text-error mb-2">Ban @{u.username}</p>
+                        <p className="font-ui text-xs uppercase tracking-widest text-error mb-2">{t('admin.users.banHeading', { name: `@${u.username}` })}</p>
                         <p className="font-reading text-base text-base-content">{BAN_WARNING(`@${u.username}`)}</p>
                         <p className="font-reading text-sm text-base-content/60 mt-2">
-                          Their username stays reserved and their email address is banned. If you might want them back, use Delete instead -- it can be restored.
+                          {t('admin.users.banExplainWeb')}
                         </p>
-                        <label htmlFor={`ban-reason-${u.id}`} className="font-ui text-xs uppercase tracking-widest text-base-content/50 mt-4 mb-1 block">Reason</label>
+                        <label htmlFor={`ban-reason-${u.id}`} className="font-ui text-xs uppercase tracking-widest text-base-content/50 mt-4 mb-1 block">{t('admin.reason')}</label>
                         <textarea
                           id={`ban-reason-${u.id}`}
                           value={banReason}
                           onChange={(e) => setBanReason(e.target.value)}
                           rows={2}
-                          placeholder="Why are you banning them?"
+                          placeholder={t('admin.users.banReasonPlaceholder')}
                           className="w-full px-3 py-2 border-2 border-base-300 focus:border-primary bg-base-100 font-reading text-sm outline-none transition-colors"
                         />
-                        <p className="font-reading text-xs text-base-content/40 italic mt-1">Shown on the Blocked list. If that list is public, so is this.</p>
-                        {banError && <p className="font-ui text-sm text-error border-l-4 border-error pl-3 mt-3 break-words">{banError}</p>}
+                        <p className="font-reading text-xs text-base-content/40 italic mt-1">{t('admin.users.banReasonHint')}</p>
+                        {banError && <p role="alert" className="font-ui text-sm text-error border-l-4 border-error pl-3 mt-3 break-words">{banError}</p>}
                         <div className="flex flex-wrap gap-3 mt-4">
                           <button type="button" onClick={handleBan} disabled={pending}
                             className="px-5 py-2 bg-error text-error-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity">
-                            {pending ? 'Banning...' : `Ban @${u.username} permanently`}
+                            {pending ? t('admin.ban.banning') : t('admin.ban.permanently', { name: `@${u.username}` })}
                           </button>
                           <button type="button" onClick={() => setBanUser(null)} disabled={pending}
                             className="px-4 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest hover:bg-base-200 disabled:opacity-40 transition-colors">
-                            Cancel
+                            {t('common.cancel')}
                           </button>
                         </div>
                       </div>
@@ -303,7 +315,7 @@ export default function AdminUsersPage() {
                 </Fragment>
               ))}
               {users.length === 0 && (
-                <tr><td colSpan={7} className="py-8 text-center font-ui text-xs uppercase tracking-widest text-base-content/40">No users found</td></tr>
+                <tr><td colSpan={7} className="py-8 text-center font-ui text-xs uppercase tracking-widest text-base-content/40">{t('admin.users.noUsers')}</td></tr>
               )}
             </tbody>
           </table>
@@ -312,12 +324,12 @@ export default function AdminUsersPage() {
             <div className="flex items-center gap-3 mt-6">
               <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
                 className="font-ui text-xs uppercase tracking-widest px-3 py-1.5 border border-base-300 disabled:opacity-30 hover:bg-base-200 transition-colors">
-                Prev
+                {t('pagination.prevShort')}
               </button>
-              <span className="font-ui text-xs text-base-content/50">{page} / {pages}</span>
+              <span className="font-ui text-xs text-base-content/50">{t('admin.users.pageOf', { page, pages })}</span>
               <button onClick={() => setPage((p) => Math.min(pages, p + 1))} disabled={page === pages}
                 className="font-ui text-xs uppercase tracking-widest px-3 py-1.5 border border-base-300 disabled:opacity-30 hover:bg-base-200 transition-colors">
-                Next
+                {t('common.next')}
               </button>
             </div>
           )}

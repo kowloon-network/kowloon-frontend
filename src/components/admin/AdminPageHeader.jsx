@@ -17,7 +17,7 @@ export function AdminListHeader({ title, newTo, newLabel, aside }) {
             to={newTo}
             className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 transition-opacity"
           >
-            <Plus size={13} /> {newLabel}
+            <Plus size={13} aria-hidden="true" /> {newLabel}
           </Link>
         )}
       </div>
@@ -34,7 +34,7 @@ export function AdminFormShell({ backTo, backLabel, title, children }) {
         to={backTo}
         className="inline-flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors mb-3"
       >
-        <ArrowLeft size={13} /> {backLabel}
+        <ArrowLeft size={13} aria-hidden="true" /> {backLabel}
       </Link>
       <h1 className="font-display text-4xl sm:text-5xl tracking-wide border-b-2 border-base-300 pb-4 mb-6">{title}</h1>
       {children}

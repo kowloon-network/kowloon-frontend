@@ -7,9 +7,11 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Upload, X, Loader, Download, AlertTriangle, Database, Archive } from 'lucide-react'
+import { Trans, useTranslation } from 'react-i18next'
+import i18n from 'i18next'
 import Spinner from '../ui/Spinner'
 
-const FREQ = [['off', 'Off'], ['daily', 'Daily'], ['weekly', 'Weekly']]
+const FREQ_KEYS = ['off', 'daily', 'weekly']
 const HOURS = Array.from({ length: 24 }, (_, h) => h)
 
 function formatBytes(n) {
@@ -23,7 +25,8 @@ function formatBytes(n) {
 }
 
 const fmtWhen = (d) => (d ? new Date(d).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '')
-const kindLabel = (kind) => (kind === 'database' ? 'Database' : 'Everything')
+const kindLabel = (kind) => i18n.t(kind === 'database' ? 'admin.backups.kind.database' : 'admin.backups.kind.full')
+const kindLower = (kind) => i18n.t(kind === 'database' ? 'admin.backups.kindLower.database' : 'admin.backups.kindLower.full')
 
 function Segmented({ value, onChange, options, disabled, label }) {
   return (
@@ -59,6 +62,7 @@ function Heading({ children, sub }) {
 // ---- One backup (or a job still running / failed) ------------------------
 
 function BackupRow({ job, client, onDeleted }) {
+  const { t } = useTranslation()
   const [busy, setBusy] = useState(null) // 'download' | 'delete'
   const [err, setErr] = useState(null)
   const isActive = job.status === 'pending' || job.status === 'running'
@@ -71,7 +75,7 @@ function BackupRow({ job, client, onDeleted }) {
       const res = await fetch(client.admin.backupDownloadUrl(job._id), {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       })
-      if (!res.ok) throw new Error(`Download failed (${res.status})`)
+      if (!res.ok) throw new Error(t('admin.backups.downloadFailedStatus', { status: res.status }))
       const blob = await res.blob()
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -80,63 +84,68 @@ function BackupRow({ job, client, onDeleted }) {
       document.body.appendChild(a); a.click(); a.remove()
       URL.revokeObjectURL(url)
     } catch (e) {
-      setErr(e?.message || 'Download failed')
+      setErr(e?.message || t('admin.backups.downloadFailed'))
     } finally {
       setBusy(null)
     }
   }
 
   const remove = async () => {
-    const what = job.status === 'done' ? `this ${kindLabel(job.kind).toLowerCase()} backup${job.sizeBytes ? ` (${formatBytes(job.sizeBytes)})` : ''}` : 'this entry'
-    if (!window.confirm(`Delete ${what}? It can't be recovered.`)) return
+    const question = job.status !== 'done'
+      ? t('admin.backups.confirmDeleteEntry')
+      : job.sizeBytes
+        ? t('admin.backups.confirmDeleteSize', { kind: kindLower(job.kind), size: formatBytes(job.sizeBytes) })
+        : t('admin.backups.confirmDelete', { kind: kindLower(job.kind) })
+    if (!window.confirm(question)) return
     setBusy('delete'); setErr(null)
     try {
       await client.admin.deleteBackup(job._id)
       onDeleted(job._id)
     } catch (e) {
-      setErr(e?.message || 'Could not delete it')
+      setErr(e?.message || t('admin.backups.couldNotDelete'))
       setBusy(null)
     }
   }
 
   let status = null
-  if (job.status === 'failed') status = <span className="text-error">Failed: {job.error || 'unknown error'}</span>
-  else if (job.status === 'running') status = <span className="text-warning">{job.progress?.stage || 'Running'} ({job.progress?.pct ?? 0}%)</span>
-  else if (job.status === 'pending') status = <span className="text-base-content/50">Queued</span>
+  if (job.status === 'failed') status = <span className="text-error">{t('admin.backups.failed', { error: job.error || t('admin.backups.unknownError') })}</span>
+  else if (job.status === 'running') status = <span className="text-warning">{t('admin.backups.progress', { stage: job.progress?.stage || t('admin.backups.running'), pct: job.progress?.pct ?? 0 })}</span>
+  else if (job.status === 'pending') status = <span className="text-base-content/50">{t('admin.backups.queued')}</span>
 
   return (
     <li className="flex items-start gap-3 py-3 border-b border-base-300">
-      <span className="mt-0.5 text-base-content/40 shrink-0">
+      <span className="mt-0.5 text-base-content/40 shrink-0" aria-hidden="true">
         {isBackup ? (job.kind === 'database' ? <Database size={16} /> : <Archive size={16} />) : <Upload size={16} />}
       </span>
       <div className="flex-1 min-w-0">
         <p className="font-ui text-sm">
-          {isBackup ? kindLabel(job.kind) : 'Restore'}
+          {isBackup ? kindLabel(job.kind) : t('admin.backups.restoreKind')}
           <span className="text-base-content/50"> -- {fmtWhen(job.createdAt)}</span>
         </p>
         <p className="font-ui text-xs text-base-content/50 mt-0.5 flex flex-wrap gap-x-2">
-          {isBackup && <span>{job.trigger === 'scheduled' ? 'Automatic' : 'Made by hand'}</span>}
+          {isBackup && <span>{job.trigger === 'scheduled' ? t('admin.backups.automatic') : t('admin.backups.byHand')}</span>}
           {job.status === 'done' && job.sizeBytes != null && <span className="tabular-nums">{formatBytes(job.sizeBytes)}</span>}
           {status}
         </p>
         {job.status === 'running' && (
-          <div className="mt-1.5 w-48 h-1 bg-base-300 overflow-hidden">
+          <div className="mt-1.5 w-48 h-1 bg-base-300 overflow-hidden" role="progressbar"
+            aria-valuemin={0} aria-valuemax={100} aria-valuenow={job.progress?.pct ?? 0}>
             <div className="h-full bg-primary transition-all duration-500" style={{ width: `${job.progress?.pct ?? 0}%` }} />
           </div>
         )}
-        {err && <p className="font-ui text-xs text-error mt-1">{err}</p>}
+        {err && <p role="alert" className="font-ui text-xs text-error mt-1">{err}</p>}
       </div>
       <div className="flex items-center gap-1 shrink-0">
         {job.status === 'done' && isBackup && (
-          <button type="button" onClick={download} disabled={!!busy} title="Download" aria-label="Download"
+          <button type="button" onClick={download} disabled={!!busy} title={t('admin.download')} aria-label={t('admin.download')}
             className="p-1.5 text-base-content/50 hover:text-primary disabled:opacity-30 transition-colors">
-            {busy === 'download' ? <Loader size={15} className="animate-spin" /> : <Download size={15} />}
+            {busy === 'download' ? <Loader size={15} aria-hidden="true" className="animate-spin" /> : <Download size={15} aria-hidden="true" />}
           </button>
         )}
         {!isActive && (
-          <button type="button" onClick={remove} disabled={!!busy} title="Delete" aria-label="Delete"
+          <button type="button" onClick={remove} disabled={!!busy} title={t('common.delete')} aria-label={t('common.delete')}
             className="p-1.5 text-base-content/40 hover:text-error disabled:opacity-30 transition-colors">
-            {busy === 'delete' ? <Loader size={15} className="animate-spin" /> : <X size={15} />}
+            {busy === 'delete' ? <Loader size={15} aria-hidden="true" className="animate-spin" /> : <X size={15} aria-hidden="true" />}
           </button>
         )}
       </div>
@@ -147,6 +156,8 @@ function BackupRow({ job, client, onDeleted }) {
 // ---- Automatic backups ---------------------------------------------------
 
 function ScheduleForm({ client, summary, onSaved }) {
+  const { t } = useTranslation()
+  const FREQ = FREQ_KEYS.map((k) => [k, t(`admin.backups.freq.${k}`)])
   const saved = summary.schedule
   const [draft, setDraft] = useState(saved)
   const [saving, setSaving] = useState(false)
@@ -167,9 +178,9 @@ function ScheduleForm({ client, summary, onSaved }) {
   const save = async () => {
     const wasOff = saved.database === 'off' && saved.full === 'off'
     if (wasOff && enabled) {
-      const msg = `Turn on automatic backups?\n\nOnce ${draft.keep} of each are kept they'll use about ${formatBytes(steady)} of disk space` +
-        (free != null ? ` (${formatBytes(free)} is free now).` : '.') +
-        `\n\nThey're stored on this server, so download the important ones and keep a copy somewhere else.`
+      const msg = free != null
+        ? t('admin.backups.confirmOnFree', { keep: draft.keep, size: formatBytes(steady), free: formatBytes(free) })
+        : t('admin.backups.confirmOn', { keep: draft.keep, size: formatBytes(steady) })
       if (!window.confirm(msg)) return
     }
     setSaving(true); setError(null)
@@ -178,7 +189,7 @@ function ScheduleForm({ client, summary, onSaved }) {
       setJustSaved(true)
       onSaved()
     } catch (e) {
-      setError(e?.message || 'Could not save')
+      setError(e?.message || t('admin.backups.couldNotSave'))
     } finally {
       setSaving(false)
     }
@@ -187,68 +198,70 @@ function ScheduleForm({ client, summary, onSaved }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <p className="font-ui text-xs uppercase tracking-widest text-base-content/60">The database</p>
-        <Segmented label="Back up the database" value={draft.database} onChange={(v) => set('database', v)} options={FREQ} disabled={saving} />
+        <p className="font-ui text-xs uppercase tracking-widest text-base-content/60">{t('admin.backups.theDatabase')}</p>
+        <Segmented label={t('admin.backups.backUpDb')} value={draft.database} onChange={(v) => set('database', v)} options={FREQ} disabled={saving} />
         <p className="font-ui text-xs text-base-content/50">
-          Posts, accounts, settings -- everything except uploaded photos and video. About {formatBytes(est.databaseBytes)} each.
+          {t('admin.backups.dbDesc', { size: formatBytes(est.databaseBytes) })}
         </p>
       </div>
       <div className="flex flex-col gap-2">
-        <p className="font-ui text-xs uppercase tracking-widest text-base-content/60">Everything</p>
-        <Segmented label="Back up everything" value={draft.full} onChange={(v) => set('full', v)} options={FREQ} disabled={saving} />
+        <p className="font-ui text-xs uppercase tracking-widest text-base-content/60">{t('admin.backups.everything')}</p>
+        <Segmented label={t('admin.backups.backUpAll')} value={draft.full} onChange={(v) => set('full', v)} options={FREQ} disabled={saving} />
         <p className="font-ui text-xs text-base-content/50">
-          The database and every uploaded file. About {formatBytes(est.fullBytes)} each -- this is what fills a disk.
+          {t('admin.backups.allDesc', { size: formatBytes(est.fullBytes) })}
         </p>
       </div>
       <div className="flex flex-wrap gap-6">
         <label className="flex flex-col gap-1.5">
-          <span className="font-ui text-xs uppercase tracking-widest text-base-content/60">Keep the last</span>
+          <span className="font-ui text-xs uppercase tracking-widest text-base-content/60">{t('admin.backups.keepLast')}</span>
           <span className="flex items-center gap-2">
             <input type="number" min={1} max={60} value={draft.keep} disabled={saving}
               onChange={(e) => set('keep', Math.max(1, Math.min(60, Number(e.target.value) || 1)))}
               className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none w-20 tabular-nums" />
-            <span className="font-ui text-sm text-base-content/50">of each</span>
+            <span className="font-ui text-sm text-base-content/50">{t('admin.backups.ofEach')}</span>
           </span>
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="font-ui text-xs uppercase tracking-widest text-base-content/60">At</span>
+          <span className="font-ui text-xs uppercase tracking-widest text-base-content/60">{t('admin.backups.at')}</span>
           <span className="flex items-center gap-2">
             <select value={draft.hour} disabled={saving} onChange={(e) => set('hour', Number(e.target.value))}
               className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none tabular-nums">
               {HOURS.map((h) => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}
             </select>
-            <span className="font-ui text-sm text-base-content/50">UTC</span>
+            <span className="font-ui text-sm text-base-content/50">{t('admin.backups.utc')}</span>
           </span>
         </label>
       </div>
 
       {enabled && (
         <p className={`font-ui text-sm ${tight ? 'text-warning' : 'text-base-content/70'}`}>
-          {tight && <AlertTriangle size={14} className="inline -mt-0.5 mr-1.5" />}
-          These settings will use about <strong className="tabular-nums">{formatBytes(steady)}</strong> once {draft.keep} of each are kept
-          {free != null && <> -- <span className="tabular-nums">{formatBytes(free)}</span> is free now</>}.
-          {tight && ' That leaves little room for new uploads; keep fewer, or back up everything less often.'}
+          {tight && <AlertTriangle size={14} aria-hidden="true" className="inline -mt-0.5 mr-1.5" />}
+          <Trans
+            i18nKey={free != null ? 'admin.backups.usageFree' : 'admin.backups.usage'}
+            values={{ size: formatBytes(steady), keep: draft.keep, free: free != null ? formatBytes(free) : '' }}
+            components={{ b: <strong className="tabular-nums" />, n: <span className="tabular-nums" /> }}
+          />
+          {tight && ` ${t('admin.backups.tight')}`}
         </p>
       )}
 
       <div className="flex items-center gap-3 flex-wrap">
         <button type="button" onClick={save} disabled={saving || !dirty}
           className="px-5 py-2 font-ui text-xs uppercase tracking-widest bg-primary text-primary-content hover:opacity-90 disabled:opacity-40 transition-opacity">
-          {saving ? 'Saving...' : 'Save'}
+          {saving ? t('admin.saving') : t('common.save')}
         </button>
-        {justSaved && !dirty && <span className="font-ui text-xs uppercase tracking-widest text-success">Saved</span>}
-        {error && <span className="font-ui text-xs text-error">{error}</span>}
+        {justSaved && !dirty && <span role="status" className="font-ui text-xs uppercase tracking-widest text-success">{t('common.saved')}</span>}
+        {error && <span role="alert" className="font-ui text-xs text-error">{error}</span>}
       </div>
 
       {!dirty && (saved.database !== 'off' || saved.full !== 'off') && (
         <p className="font-ui text-xs text-base-content/50">
-          Next:{' '}
-          {[
-            summary.next?.full && `everything ${fmtWhen(summary.next.full)}`,
-            summary.next?.database && `database ${fmtWhen(summary.next.database)}`,
-          ].filter(Boolean).join('; ')}
-          . Older automatic backups are deleted once a new one succeeds; ones made by hand are kept until you delete them.
-          If one fails, every admin gets an email.
+          {t('admin.backups.next', {
+            list: [
+              summary.next?.full && t('admin.backups.nextFull', { when: fmtWhen(summary.next.full) }),
+              summary.next?.database && t('admin.backups.nextDb', { when: fmtWhen(summary.next.database) }),
+            ].filter(Boolean).join('; '),
+          })}
         </p>
       )}
     </div>
@@ -258,6 +271,7 @@ function ScheduleForm({ client, summary, onSaved }) {
 // ---- The whole section ---------------------------------------------------
 
 export default function BackupSection({ client }) {
+  const { t } = useTranslation()
   const [jobs, setJobs] = useState(null)
   const [summary, setSummary] = useState(null)
   const [loadError, setLoadError] = useState(null)
@@ -277,18 +291,18 @@ export default function BackupSection({ client }) {
       setSummary(sum)
       setLoadError(null)
     } catch (e) {
-      setLoadError(e?.message || 'Could not load backups')
+      setLoadError(e?.message || t('admin.backups.loadError'))
       setJobs((j) => j ?? [])
     }
-  }, [client])
+  }, [client, t])
 
   useEffect(() => { load() }, [load])
 
   const hasActive = (jobs || []).some((j) => j.status === 'pending' || j.status === 'running')
   useEffect(() => {
     if (!hasActive) return
-    const t = setInterval(load, 3000)
-    return () => clearInterval(t)
+    const timer = setInterval(load, 3000)
+    return () => clearInterval(timer)
   }, [hasActive, load])
 
   const start = async (kind) => {
@@ -297,7 +311,7 @@ export default function BackupSection({ client }) {
       await client.admin.createBackup({ kind })
       await load()
     } catch (e) {
-      setStartError(e?.message || 'Could not start the backup')
+      setStartError(e?.message || t('admin.backups.startError'))
     } finally {
       setStarting(null)
     }
@@ -312,7 +326,7 @@ export default function BackupSection({ client }) {
       if (restoreInputRef.current) restoreInputRef.current.value = ''
       await load()
     } catch (e) {
-      setRestoreError(e?.message || 'Could not start the restore')
+      setRestoreError(e?.message || t('admin.backups.restoreStartError'))
     } finally {
       setRestoring(false)
     }
@@ -326,26 +340,26 @@ export default function BackupSection({ client }) {
   return (
     <div className="flex flex-col gap-10">
       <div>
-        <Heading sub="A backup is a copy of the server you can restore from. Backups are stored on this server, so they protect against mistakes and crashes but not against losing the machine -- download the ones that matter and keep them somewhere else. Your host may also back up the server; ask them.">
-          Backups
+        <Heading sub={t('admin.backups.headingSub')}>
+          {t('admin.backups.heading')}
         </Heading>
-        {loadError && <p className="font-ui text-xs text-error mb-3">{loadError}</p>}
+        {loadError && <p role="alert" className="font-ui text-xs text-error mb-3">{loadError}</p>}
         {summary && (
           <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <div className="bg-base-200 px-4 py-3">
-              <dt className="font-ui text-[10px] uppercase tracking-widest text-base-content/50">Backups use</dt>
+              <dt className="font-ui text-[10px] uppercase tracking-widest text-base-content/50">{t('admin.backups.backupsUse')}</dt>
               <dd className="font-display text-2xl tabular-nums">{formatBytes(summary.usedBytes)}</dd>
-              <dd className="font-ui text-xs text-base-content/50">{summary.count} {summary.count === 1 ? 'backup' : 'backups'}</dd>
+              <dd className="font-ui text-xs text-base-content/50">{t('admin.backups.count', { count: summary.count })}</dd>
             </div>
             <div className="bg-base-200 px-4 py-3">
-              <dt className="font-ui text-[10px] uppercase tracking-widest text-base-content/50">Free disk</dt>
+              <dt className="font-ui text-[10px] uppercase tracking-widest text-base-content/50">{t('admin.backups.freeDisk')}</dt>
               <dd className="font-display text-2xl tabular-nums">{disk ? formatBytes(disk.freeBytes) : '--'}</dd>
-              <dd className="font-ui text-xs text-base-content/50">{disk ? `of ${formatBytes(disk.totalBytes)}` : 'not available'}</dd>
+              <dd className="font-ui text-xs text-base-content/50">{disk ? t('admin.backups.ofTotal', { total: formatBytes(disk.totalBytes) }) : t('admin.backups.notAvailable')}</dd>
             </div>
             <div className="bg-base-200 px-4 py-3 col-span-2 sm:col-span-1">
-              <dt className="font-ui text-[10px] uppercase tracking-widest text-base-content/50">One backup is about</dt>
-              <dd className="font-ui text-sm mt-1 tabular-nums">Database {formatBytes(est.databaseBytes)}</dd>
-              <dd className="font-ui text-sm tabular-nums">Everything {formatBytes(est.fullBytes)}</dd>
+              <dt className="font-ui text-[10px] uppercase tracking-widest text-base-content/50">{t('admin.backups.oneIsAbout')}</dt>
+              <dd className="font-ui text-sm mt-1 tabular-nums">{t('admin.backups.dbSize', { size: formatBytes(est.databaseBytes) })}</dd>
+              <dd className="font-ui text-sm tabular-nums">{t('admin.backups.allSize', { size: formatBytes(est.fullBytes) })}</dd>
             </div>
           </dl>
         )}
@@ -353,8 +367,8 @@ export default function BackupSection({ client }) {
 
       {summary && (
         <div className="pt-6 border-t-2 border-base-300">
-          <Heading sub="Off unless you turn it on. Back up the database often and everything less often -- the database is small; photos and video are what fill a disk.">
-            Automatic backups
+          <Heading sub={t('admin.backups.automaticSub')}>
+            {t('admin.backups.automaticTitle')}
           </Heading>
           {/* Remounts (fresh draft) whenever the saved schedule changes. */}
           <ScheduleForm key={JSON.stringify(summary.schedule)} client={client} summary={summary} onSaved={load} />
@@ -362,18 +376,18 @@ export default function BackupSection({ client }) {
       )}
 
       <div className="pt-6 border-t-2 border-base-300">
-        <Heading sub="Kept until you delete them. You'll get an email when it's ready to download.">Back up now</Heading>
+        <Heading sub={t('admin.backups.backUpNowSub')}>{t('admin.backups.backUpNow')}</Heading>
         <div className="flex flex-wrap gap-3">
-          {[['database', 'Back up the database', Database], ['full', 'Back up everything', Archive]].map(([kind, label, Icon]) => (
+          {[['database', t('admin.backups.backUpDb'), Database], ['full', t('admin.backups.backUpAll'), Archive]].map(([kind, label, Icon]) => (
             <button key={kind} type="button" onClick={() => start(kind)} disabled={!!starting || hasActive}
               className="flex items-center gap-2 px-5 py-2 font-ui text-xs uppercase tracking-widest bg-secondary text-secondary-content hover:opacity-90 disabled:opacity-40 transition-opacity">
-              {starting === kind ? <Loader size={13} className="animate-spin" /> : <Icon size={13} />}
+              {starting === kind ? <Loader size={13} aria-hidden="true" className="animate-spin" /> : <Icon size={13} aria-hidden="true" />}
               {label}
             </button>
           ))}
         </div>
-        {hasActive && <p className="font-ui text-xs uppercase tracking-widest text-warning mt-3">A backup or restore is running...</p>}
-        {startError && <p className="font-ui text-xs text-error mt-3">{startError}</p>}
+        {hasActive && <p role="status" className="font-ui text-xs uppercase tracking-widest text-warning mt-3">{t('admin.backups.runningNotice')}</p>}
+        {startError && <p role="alert" className="font-ui text-xs text-error mt-3">{startError}</p>}
 
         {jobs.length > 0 ? (
           <ul className="mt-6 border-t border-base-300">
@@ -383,13 +397,13 @@ export default function BackupSection({ client }) {
             ))}
           </ul>
         ) : (
-          <p className="font-ui text-sm text-base-content/50 mt-6">No backups yet.</p>
+          <p className="font-ui text-sm text-base-content/50 mt-6">{t('admin.backups.noBackups')}</p>
         )}
       </div>
 
       <div className="pt-6 border-t-2 border-base-300">
-        <Heading sub="Upload a .tar.gz archive made by this server. A full backup replaces the database and uploaded files; a database backup replaces only the database. The site stays up, but may look empty for a moment while it's replaced.">
-          Restore from a backup
+        <Heading sub={t('admin.backups.restoreSub')}>
+          {t('admin.backups.restoreTitle')}
         </Heading>
         <div className="flex flex-col gap-3 max-w-md">
           <div className="flex items-center gap-3">
@@ -397,31 +411,31 @@ export default function BackupSection({ client }) {
               onChange={(e) => { setRestoreFile(e.target.files?.[0] || null); setRestoreConfirm(false); setRestoreError(null) }} />
             <button type="button" onClick={() => restoreInputRef.current?.click()} disabled={restoring || hasActive}
               className="flex items-center gap-2 px-3 py-1.5 font-ui text-xs uppercase tracking-widest border border-base-300 hover:border-primary text-base-content/60 hover:text-base-content disabled:opacity-40 transition-colors min-w-0">
-              <Upload size={13} className="shrink-0" />
-              <span className="truncate">{restoreFile ? restoreFile.name : 'Choose archive...'}</span>
+              <Upload size={13} aria-hidden="true" className="shrink-0" />
+              <span className="truncate">{restoreFile ? restoreFile.name : t('admin.backups.chooseArchive')}</span>
             </button>
             {restoreFile && (
-              <button type="button" aria-label="Clear"
+              <button type="button" aria-label={t('common.clear')}
                 onClick={() => { setRestoreFile(null); setRestoreConfirm(false); if (restoreInputRef.current) restoreInputRef.current.value = '' }}
                 className="p-1 text-base-content/30 hover:text-error transition-colors">
-                <X size={14} />
+                <X size={14} aria-hidden="true" />
               </button>
             )}
           </div>
           {restoreFile && (
             <label className="flex items-start gap-2 cursor-pointer select-none">
               <input type="checkbox" checked={restoreConfirm} onChange={(e) => setRestoreConfirm(e.target.checked)} className="mt-0.5 accent-error" />
-              <span className="font-ui text-xs text-error/80">I understand this replaces what's on the server now.</span>
+              <span className="font-ui text-xs text-error/80">{t('admin.backups.understand')}</span>
             </label>
           )}
           {restoreFile && (
             <button type="button" onClick={restore} disabled={!restoreConfirm || restoring || hasActive}
               className="flex items-center gap-2 w-fit px-5 py-2 font-ui text-xs uppercase tracking-widest bg-error text-error-content hover:opacity-90 disabled:opacity-40 transition-opacity">
-              {restoring ? <Loader size={13} className="animate-spin" /> : <AlertTriangle size={13} />}
-              {restoring ? 'Starting restore...' : 'Restore now'}
+              {restoring ? <Loader size={13} aria-hidden="true" className="animate-spin" /> : <AlertTriangle size={13} aria-hidden="true" />}
+              {restoring ? t('admin.backups.startingRestore') : t('admin.backups.restoreNow')}
             </button>
           )}
-          {restoreError && <p className="font-ui text-xs text-error">{restoreError}</p>}
+          {restoreError && <p role="alert" className="font-ui text-xs text-error">{restoreError}</p>}
         </div>
       </div>
     </div>

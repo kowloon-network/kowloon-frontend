@@ -6,6 +6,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { Pencil, X, Lock, Globe } from 'lucide-react'
+import { Trans, useTranslation } from 'react-i18next'
 import Spinner from '../ui/Spinner'
 import {
   localDomains, parseTarget, isLocalPersonId, errStatus, fmtDay, BAN_WARNING,
@@ -44,25 +45,28 @@ function Avatar({ member }) {
 
 // The strong, inline "this is a ban" confirmation.
 function BanConfirm({ name, message, busy, onConfirm, onCancel }) {
+  const { t } = useTranslation()
   return (
-    <div className="border-2 border-error bg-error/5 p-4 mt-4">
-      <p className="font-ui text-xs uppercase tracking-widest text-error mb-2">This is a ban</p>
+    <div className="border-2 border-error bg-error/5 p-4 mt-4" role="alert">
+      <p className="font-ui text-xs uppercase tracking-widest text-error mb-2">{t('admin.blocklist.thisIsBan')}</p>
       <p className="font-reading text-base text-base-content">{BAN_WARNING(name)}</p>
       {message && <p className="font-ui text-xs text-base-content/50 mt-2">{message}</p>}
       <p className="font-reading text-sm text-base-content/60 mt-2">
-        Their username stays reserved and their email address is added to the banned emails list.
+        {t('admin.blocklist.banExtra')}
       </p>
       <div className="flex flex-wrap gap-3 mt-4">
         <button type="button" onClick={onConfirm} disabled={busy} className={BTN_DANGER}>
-          {busy ? 'Banning...' : `Ban ${name} permanently`}
+          {busy ? t('admin.ban.banning') : t('admin.ban.permanently', { name })}
         </button>
-        <button type="button" onClick={onCancel} disabled={busy} className={BTN_QUIET}>Cancel</button>
+        <button type="button" onClick={onCancel} disabled={busy} className={BTN_QUIET}>{t('common.cancel')}</button>
       </div>
     </div>
   )
 }
 
 function MemberRow({ member, list, banned, busy, onSaveSummary, onRemove, canRemove = true }) {
+  const { t } = useTranslation()
+  const listTitle = t(`admin.blocklist.${list}.title`)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(member.summary || '')
   const [saving, setSaving] = useState(false)
@@ -82,9 +86,9 @@ function MemberRow({ member, list, banned, busy, onSaveSummary, onRemove, canRem
           <p className="font-ui text-sm font-medium break-words">{member.name || member.id}</p>
           <p className="font-ui text-xs text-base-content/50 break-all">{member.id}</p>
           <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-            <Chip>{member.type === 'Server' ? 'Server' : 'Person'}</Chip>
-            {banned && <Chip tone="error">Banned</Chip>}
-            <span className="font-ui text-xs text-base-content/40">Added {fmtDay(member.createdAt)}</span>
+            <Chip>{member.type === 'Server' ? t('admin.server') : t('admin.person')}</Chip>
+            {banned && <Chip tone="error">{t('admin.banned')}</Chip>}
+            <span className="font-ui text-xs text-base-content/40">{t('admin.blocklist.addedOn', { date: fmtDay(member.createdAt) })}</span>
           </div>
         </div>
         {canRemove && (
@@ -93,10 +97,10 @@ function MemberRow({ member, list, banned, busy, onSaveSummary, onRemove, canRem
           onClick={() => onRemove(member)}
           disabled={busy}
           className="shrink-0 p-1.5 text-base-content/40 hover:text-error disabled:opacity-30 transition-colors"
-          title={`Remove from ${list === 'blocked' ? 'Blocked' : 'Defederated'}`}
-          aria-label="Remove"
+          title={t('admin.blocklist.removeFrom', { list: listTitle })}
+          aria-label={t('admin.removeName', { name: member.name || member.id })}
         >
-          <X size={16} />
+          <X size={16} aria-hidden="true" />
         </button>
         )}
       </div>
@@ -109,28 +113,29 @@ function MemberRow({ member, list, banned, busy, onSaveSummary, onRemove, canRem
               onChange={(e) => setDraft(e.target.value)}
               rows={3}
               className={`${INPUT} font-reading`}
-              placeholder="Why is this on the list?"
+              placeholder={t('admin.blocklist.reasonPlaceholderEdit')}
+              aria-label={t('admin.reason')}
               autoFocus
             />
             <div className="flex gap-3 mt-2">
               <button type="button" onClick={save} disabled={saving} className={BTN_PRIMARY}>
-                {saving ? 'Saving...' : 'Save'}
+                {saving ? t('admin.saving') : t('common.save')}
               </button>
               <button type="button" disabled={saving} className={BTN_QUIET}
                 onClick={() => { setDraft(member.summary || ''); setEditing(false) }}>
-                Cancel
+                {t('common.cancel')}
               </button>
             </div>
           </div>
         ) : (
           <div className="flex items-start gap-2">
             <p className={`font-reading text-sm flex-1 min-w-0 break-words whitespace-pre-line ${member.summary ? 'text-base-content/80' : 'text-base-content/40 italic'}`}>
-              {member.summary || 'No reason given.'}
+              {member.summary || t('admin.blocklist.noReason')}
             </p>
             <button type="button" onClick={() => setEditing(true)} disabled={busy}
               className="shrink-0 p-1 text-base-content/40 hover:text-primary disabled:opacity-30 transition-colors"
-              title="Edit reason" aria-label="Edit reason">
-              <Pencil size={14} />
+              title={t('admin.blocklist.editReason')} aria-label={t('admin.blocklist.editReason')}>
+              <Pencil size={14} aria-hidden="true" />
             </button>
           </div>
         )}
@@ -140,28 +145,31 @@ function MemberRow({ member, list, banned, busy, onSaveSummary, onRemove, canRem
 }
 
 function VisibilityToggle({ isPublic, busy, onChange }) {
+  const { t } = useTranslation()
   const opts = [
-    [false, Lock, 'Private', 'admins only'],
-    [true, Globe, 'Public', 'anyone can see this list and its reasons'],
+    [false, Lock, t('admin.private'), t('admin.blocklist.privateHint')],
+    [true, Globe, t('admin.public'), t('admin.blocklist.publicHint')],
   ]
   return (
     <div className="mb-6">
-      <span className={LABEL}>Who can see this list</span>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-0 border-2 border-base-300">
+      <span className={LABEL} id="bl-visibility-label">{t('admin.blocklist.whoCanSee')}</span>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-0 border-2 border-base-300" role="radiogroup" aria-labelledby="bl-visibility-label">
         {opts.map(([val, Icon, label, hint]) => (
           <button
             key={label}
             type="button"
             disabled={busy || isPublic === val}
+            role="radio"
+            aria-checked={isPublic === val}
             onClick={() => onChange(val)}
             className={`flex items-start gap-2 text-left px-3 py-2 transition-colors disabled:cursor-default ${
               isPublic === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
             }`}
           >
-            <Icon size={14} className="mt-0.5 shrink-0" />
+            <Icon size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span>
               <span className="block font-ui text-xs uppercase tracking-widest">{label}</span>
-              <span className="block font-ui text-xs opacity-75">({hint})</span>
+              <span className="block font-ui text-xs opacity-75">{hint}</span>
             </span>
           </button>
         ))}
@@ -170,33 +178,24 @@ function VisibilityToggle({ isPublic, busy, onChange }) {
   )
 }
 
-const COPY = {
-  blocked: {
-    title: 'Blocked',
-    intro: [
-      'People and servers this server won\'t interact with.',
-      'A remote person: everything they send is refused. A server: its replies and reactions are refused, but its posts still come in for members who follow people there. A person on this server: banned -- their account and posts are permanently deleted.',
-    ],
-    placeholder: '@name@example.org or example.org',
-    reasonHint: 'If you make this list public, the reason is public too.',
-    add: 'Add to Blocked',
-    empty: 'Nobody is blocked. Anyone you add will be listed here.',
-  },
-  defederated: {
-    title: 'Defederated',
-    intro: [
-      'Cut off completely: nothing in, nothing out, hidden from search and discovery. Use for spam, malware or hostile servers.',
-      'Servers only, and stricter than Blocked. A server is only ever on one of the two lists.',
-    ],
-    placeholder: 'example.org',
-    reasonHint: 'For your own records. This list is always private.',
-    add: 'Defederate',
-    empty: 'No servers are defederated.',
-  },
+// Wording per list, from the phrasebook (admin.blocklist.blocked.* /
+// admin.blocklist.defederated.*).
+function useCopy(list) {
+  const { t } = useTranslation()
+  const k = `admin.blocklist.${list}`
+  return {
+    title: t(`${k}.title`),
+    intro: [t(`${k}.intro1`), t(`${k}.intro2`)],
+    placeholder: list === 'blocked' ? t('admin.blocklist.blocked.placeholder') : 'example.org',
+    reasonHint: t(`${k}.reasonHint`),
+    add: t(`${k}.add`),
+    empty: t(`${k}.empty`),
+  }
 }
 
 export function BlocklistTab({ client, list }) {
-  const copy = COPY[list]
+  const { t } = useTranslation()
+  const copy = useCopy(list)
   const locals = useLocals()
   const [data, setData] = useState(null) // null = loading
   const [error, setError] = useState(null)
@@ -214,26 +213,26 @@ export function BlocklistTab({ client, list }) {
       const res = await client.admin.getBlocklists()
       setData(res?.[list] || { members: [] })
     } catch (err) {
-      setError(err?.message || 'Could not load the list.')
+      setError(err?.message || t('admin.blocklist.couldNotLoad'))
       setData({ members: [] })
     }
-  }, [client, list])
+  }, [client, list, t])
 
   useEffect(() => { load() }, [load])
 
   const submit = async (confirmBan = false) => {
-    const t = target.trim()
-    if (!t) return
-    const parsed = parseTarget(t)
+    const raw = target.trim()
+    if (!raw) return
+    const parsed = parseTarget(raw)
     setError(null)
     setNotice(null)
-    if (!parsed) { setError('That doesn\'t look like a person or a server.'); return }
+    if (!parsed) { setError(t('admin.blocklist.notPersonOrServer')); return }
     if (list === 'defederated' && parsed.kind === 'person') {
-      setError('Defederated is for servers only. To block a person, use Blocked.')
+      setError(t('admin.blocklist.defedServersOnly'))
       return
     }
     if (isMod && parsed.kind === 'person' && locals.has(parsed.domain)) {
-      setError('Only an admin can ban a member of this server. Report it to an admin, or close their account from Users.')
+      setError(t('admin.ban.modCantBan'))
       return
     }
     if (!confirmBan && parsed.kind === 'person' && locals.has(parsed.domain)) {
@@ -244,23 +243,23 @@ export function BlocklistTab({ client, list }) {
     try {
       const res = await client.admin.addToBlocklist({
         list,
-        target: t,
+        target: raw,
         summary: summary.trim() || undefined,
         ...(confirmBan ? { confirmBan: true } : {}),
       })
-      const who = res?.member?.name || res?.member?.id || t
+      const who = res?.member?.name || res?.member?.id || raw
       setNotice(res?.banned
-        ? `${who} is banned. Their account and posts have been deleted.`
-        : `${who} added to ${copy.title}.`)
+        ? t('admin.ban.notice', { name: who })
+        : t('admin.blocklist.addedTo', { name: who, list: copy.title }))
       setTarget('')
       setSummary('')
       setPendingBan(null)
       await load()
     } catch (err) {
       if (errStatus(err) === 409 && !confirmBan) {
-        setPendingBan({ name: parsed.name ? `@${parsed.name}` : t, message: err?.message })
+        setPendingBan({ name: parsed.name ? `@${parsed.name}` : raw, message: err?.message })
       } else {
-        setError(err?.message || 'Could not add that to the list.')
+        setError(err?.message || t('admin.blocklist.couldNotAdd'))
         setPendingBan(null)
       }
     } finally {
@@ -278,7 +277,7 @@ export function BlocklistTab({ client, list }) {
       }))
       return true
     } catch (err) {
-      setError(err?.message || 'Could not save the reason.')
+      setError(err?.message || t('admin.blocklist.couldNotSaveReason'))
       return false
     }
   }
@@ -287,8 +286,10 @@ export function BlocklistTab({ client, list }) {
     const name = member.name || member.id
     const banned = member.type !== 'Server' && isLocalPersonId(member.id, locals)
     const msg = banned
-      ? `Remove ${name} from Blocked?\n\nThis only frees the username ${member.id} for someone to register. Their account and posts were deleted when they were banned and can't be restored. Their email stays banned until you remove it under Emails.`
-      : `Remove ${name} from ${copy.title}? ${member.type === 'Server' ? 'That server' : 'They'} will be able to reach this server again.`
+      ? t('admin.blocklist.removeBannedConfirm', { name, id: member.id })
+      : member.type === 'Server'
+        ? t('admin.blocklist.removeConfirmServer', { name, list: copy.title })
+        : t('admin.blocklist.removeConfirmPerson', { name, list: copy.title })
     if (!confirm(msg)) return
     setBusy(true)
     setError(null)
@@ -296,23 +297,23 @@ export function BlocklistTab({ client, list }) {
     try {
       await client.admin.removeFromBlocklist({ list, id: member.id })
       setData((prev) => ({ ...prev, members: prev.members.filter((m) => m.id !== member.id) }))
-      setNotice(`${name} removed from ${copy.title}.`)
+      setNotice(t('admin.blocklist.removedFrom', { name, list: copy.title }))
     } catch (err) {
-      setError(err?.message || 'Could not remove that entry.')
+      setError(err?.message || t('admin.blocklist.couldNotRemove'))
     } finally {
       setBusy(false)
     }
   }
 
   const setVisibility = async (isPublic) => {
-    if (isPublic && !confirm('Make the Blocked list public?\n\nAnyone will be able to see who and what is on it, and the reason you gave for each entry. Check the reasons before you do this.')) return
+    if (isPublic && !confirm(t('admin.blocklist.makePublicConfirm'))) return
     setBusy(true)
     setError(null)
     try {
       await client.admin.setBlocklistVisibility({ list, isPublic })
       setData((prev) => ({ ...prev, isPublic }))
     } catch (err) {
-      setError(err?.message || 'Could not change who can see the list.')
+      setError(err?.message || t('admin.blocklist.couldNotChangeVis'))
     } finally {
       setBusy(false)
     }
@@ -332,8 +333,8 @@ export function BlocklistTab({ client, list }) {
         ) : (
           <p className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/50 mb-6">
             {list === 'blocked' && isMod
-              ? <>{data?.isPublic ? 'Public -- anyone can see this list' : 'Private -- staff only'}</>
-              : <><Lock size={12} /> Private -- admins and moderators only</>}
+              ? <>{data?.isPublic ? t('admin.blocklist.modPublic') : t('admin.blocklist.modPrivate')}</>
+              : <><Lock size={12} aria-hidden="true" /> {t('admin.blocklist.privateStaff')}</>}
           </p>
         )}
       </div>
@@ -342,7 +343,7 @@ export function BlocklistTab({ client, list }) {
         className="border-2 border-base-300 p-4 sm:p-5 mb-6"
         onSubmit={(e) => { e.preventDefault(); submit(false) }}
       >
-        <label className={LABEL} htmlFor={`bl-target-${list}`}>{list === 'blocked' ? 'Person or server' : 'Server'}</label>
+        <label className={LABEL} htmlFor={`bl-target-${list}`}>{list === 'blocked' ? t('admin.blocklist.personOrServer') : t('admin.server')}</label>
         <input
           id={`bl-target-${list}`}
           type="text"
@@ -355,18 +356,18 @@ export function BlocklistTab({ client, list }) {
           className={INPUT}
         />
 
-        <label className={`${LABEL} mt-4`} htmlFor={`bl-reason-${list}`}>Reason</label>
+        <label className={`${LABEL} mt-4`} htmlFor={`bl-reason-${list}`}>{t('admin.reason')}</label>
         <textarea
           id={`bl-reason-${list}`}
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
           rows={2}
-          placeholder="Why is this going on the list?"
+          placeholder={t('admin.blocklist.reasonPlaceholderAdd')}
           className={`${INPUT} font-reading`}
         />
         <p className="font-reading text-xs text-base-content/40 italic mt-1">{copy.reasonHint}</p>
         {isMod && list === 'defederated' && (
-          <p className="font-reading text-xs text-base-content/40 italic mt-1">Every admin is told when a moderator defederates a server or lifts it.</p>
+          <p className="font-reading text-xs text-base-content/40 italic mt-1">{t('admin.blocklist.modDefedNote')}</p>
         )}
 
         {pendingBan ? (
@@ -379,16 +380,16 @@ export function BlocklistTab({ client, list }) {
           />
         ) : (
           <button type="submit" disabled={!target.trim() || busy} className={`${list === 'defederated' ? BTN_DANGER : BTN_PRIMARY} mt-4`}>
-            {busy ? 'Adding...' : copy.add}
+            {busy ? t('admin.adding') : copy.add}
           </button>
         )}
       </form>
 
-      {notice && <p className="font-ui text-sm text-success border-l-4 border-success pl-3 mb-4 break-words">{notice}</p>}
-      {error && <p className="font-ui text-sm text-error border-l-4 border-error pl-3 mb-4 break-words">{error}</p>}
+      {notice && <p role="status" className="font-ui text-sm text-success border-l-4 border-success pl-3 mb-4 break-words">{notice}</p>}
+      {error && <p role="alert" className="font-ui text-sm text-error border-l-4 border-error pl-3 mb-4 break-words">{error}</p>}
 
       <div className="flex items-baseline justify-between border-b-2 border-base-300 pb-2">
-        <h2 className="font-display text-2xl tracking-wide">On the list</h2>
+        <h2 className="font-display text-2xl tracking-wide">{t('admin.blocklist.onTheList')}</h2>
         {data && <span className="font-ui text-xs uppercase tracking-widest text-base-content/40">{members.length}</span>}
       </div>
 
@@ -415,6 +416,7 @@ export function BlocklistTab({ client, list }) {
 }
 
 function EmailSection({ client, kind, title, intro, placeholder, entries, onChanged }) {
+  const { t } = useTranslation()
   const [value, setValue] = useState('')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -432,21 +434,21 @@ function EmailSection({ client, kind, title, intro, placeholder, entries, onChan
       setNote('')
       await onChanged()
     } catch (err) {
-      setError(err?.message || 'Could not add that.')
+      setError(err?.message || t('admin.emails.couldNotAdd'))
     } finally {
       setBusy(false)
     }
   }
 
   const remove = async (entry) => {
-    if (!confirm(`Remove ${entry.value}? It will be usable again for signups, email changes and invites.`)) return
+    if (!confirm(t('admin.emails.removeConfirm', { value: entry.value }))) return
     setBusy(true)
     setError(null)
     try {
       await client.admin.removeBannedEmail({ kind, value: entry.value })
       await onChanged()
     } catch (err) {
-      setError(err?.message || 'Could not remove that.')
+      setError(err?.message || t('admin.emails.couldNotRemove'))
     } finally {
       setBusy(false)
     }
@@ -461,7 +463,7 @@ function EmailSection({ client, kind, title, intro, placeholder, entries, onChan
       <p className="font-reading text-sm text-base-content/60 mb-4">{intro}</p>
 
       <form onSubmit={add} className="border-2 border-base-300 p-4 mb-4">
-        <label className={LABEL} htmlFor={`be-${kind}`}>{kind === 'email' ? 'Address' : 'Domain'}</label>
+        <label className={LABEL} htmlFor={`be-${kind}`}>{kind === 'email' ? t('admin.address') : t('admin.domain')}</label>
         <input
           id={`be-${kind}`}
           type={kind === 'email' ? 'email' : 'text'}
@@ -474,25 +476,25 @@ function EmailSection({ client, kind, title, intro, placeholder, entries, onChan
           className={INPUT}
         />
         <label className={`${LABEL} mt-3`} htmlFor={`be-note-${kind}`}>
-          Note <span className="normal-case tracking-normal text-base-content/30">(optional, admins only)</span>
+          <Trans i18nKey="admin.emails.noteLabel" components={{ muted: <span className="normal-case tracking-normal text-base-content/30" /> }} />
         </label>
         <input
           id={`be-note-${kind}`}
           type="text"
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Why?"
+          placeholder={t('admin.emails.why')}
           className={INPUT}
         />
         <button type="submit" disabled={!value.trim() || busy} className={`${BTN_PRIMARY} mt-4`}>
-          {busy ? 'Adding...' : kind === 'email' ? 'Ban address' : 'Ban domain'}
+          {busy ? t('admin.adding') : kind === 'email' ? t('admin.emails.banAddress') : t('admin.emails.banDomain')}
         </button>
       </form>
 
-      {error && <p className="font-ui text-sm text-error border-l-4 border-error pl-3 mb-3 break-words">{error}</p>}
+      {error && <p role="alert" className="font-ui text-sm text-error border-l-4 border-error pl-3 mb-3 break-words">{error}</p>}
 
       {entries.length === 0 ? (
-        <p className="font-reading text-sm text-base-content/50 italic">Nothing here yet.</p>
+        <p className="font-reading text-sm text-base-content/50 italic">{t('admin.emails.nothingYet')}</p>
       ) : (
         <ul>
           {entries.map((en) => (
@@ -500,12 +502,12 @@ function EmailSection({ client, kind, title, intro, placeholder, entries, onChan
               <div className="min-w-0 flex-1">
                 <p className="font-ui text-sm break-all">{en.value}</p>
                 {en.note && <p className="font-reading text-sm text-base-content/60 break-words mt-0.5">{en.note}</p>}
-                <p className="font-ui text-xs text-base-content/40 mt-0.5">Added {fmtDay(en.addedAt)}</p>
+                <p className="font-ui text-xs text-base-content/40 mt-0.5">{t('admin.blocklist.addedOn', { date: fmtDay(en.addedAt) })}</p>
               </div>
               <button type="button" onClick={() => remove(en)} disabled={busy}
                 className="shrink-0 p-1.5 text-base-content/40 hover:text-error disabled:opacity-30 transition-colors"
-                title="Remove" aria-label={`Remove ${en.value}`}>
-                <X size={16} />
+                title={t('common.remove')} aria-label={t('admin.removeName', { name: en.value })}>
+                <X size={16} aria-hidden="true" />
               </button>
             </li>
           ))}
@@ -516,6 +518,7 @@ function EmailSection({ client, kind, title, intro, placeholder, entries, onChan
 }
 
 export function BannedEmailsTab({ client }) {
+  const { t } = useTranslation()
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
 
@@ -525,29 +528,29 @@ export function BannedEmailsTab({ client }) {
       const res = await client.admin.getBannedEmails()
       setData({ emails: res?.emails || [], domains: res?.domains || [] })
     } catch (err) {
-      setError(err?.message || 'Could not load banned emails.')
+      setError(err?.message || t('admin.emails.couldNotLoad'))
       setData({ emails: [], domains: [] })
     }
-  }, [client])
+  }, [client, t])
 
   useEffect(() => { load() }, [load])
 
   return (
     <div className="min-w-0">
       <p className="font-reading text-sm text-base-content/70 mb-2">
-        Addresses and domains on these lists can't be used to sign up, to change an account's email, or to get an individual invite.
+        {t('admin.emails.intro1')}
       </p>
       <p className="font-reading text-sm text-base-content/70 mb-6">
-        When you ban someone on this server, their email address is added here automatically. Only admins can see these lists.
+        {t('admin.emails.intro2')}
       </p>
-      {error && <p className="font-ui text-sm text-error border-l-4 border-error pl-3 mb-4 break-words">{error}</p>}
+      {error && <p role="alert" className="font-ui text-sm text-error border-l-4 border-error pl-3 mb-4 break-words">{error}</p>}
       {data === null ? <Spinner centered /> : (
         <>
           <EmailSection
             client={client}
             kind="email"
-            title="Addresses"
-            intro="Exact addresses only."
+            title={t('admin.addresses')}
+            intro={t('admin.emails.addressesIntro')}
             placeholder="name@example.com"
             entries={data.emails}
             onChanged={load}
@@ -555,8 +558,8 @@ export function BannedEmailsTab({ client }) {
           <EmailSection
             client={client}
             kind="domain"
-            title="Domains"
-            intro="Every address at the domain. Use for disposable-mail providers and the like."
+            title={t('admin.domains')}
+            intro={t('admin.emails.domainsIntro')}
             placeholder="example.com"
             entries={data.domains}
             onChanged={load}
