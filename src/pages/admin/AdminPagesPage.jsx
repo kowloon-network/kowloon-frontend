@@ -8,6 +8,7 @@ import BatchActionBar from '../../components/admin/BatchActionBar'
 import { AdminListHeader } from '../../components/admin/AdminPageHeader'
 import SortableTableBody from '../../components/admin/SortableTableBody'
 import { applyOrder } from '../../components/admin/sortOrder'
+import { toast } from '../../app/toast'
 import { useStaffRole } from '../../lib/staff'
 
 function fmtDate(d) {
@@ -62,7 +63,10 @@ export default function AdminPagesPage() {
     try {
       await client.admin.deletePage({ pageId })
       setPages((prev) => prev.map((p) => p.id === pageId ? { ...p, deletedAt: new Date().toISOString() } : p))
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(false)
   }
 
@@ -71,7 +75,10 @@ export default function AdminPagesPage() {
     try {
       await client.admin.restorePage({ pageId })
       setPages((prev) => prev.map((p) => p.id === pageId ? { ...p, deletedAt: null } : p))
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(false)
   }
 

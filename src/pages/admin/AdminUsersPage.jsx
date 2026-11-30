@@ -8,6 +8,7 @@ import Spinner from '../../components/ui/Spinner'
 import BatchActionBar from '../../components/admin/BatchActionBar'
 import { useStaffRole } from '../../lib/staff'
 import { AdminListHeader } from '../../components/admin/AdminPageHeader'
+import { toast } from '../../app/toast'
 import { BAN_WARNING } from '../../components/admin/blocklistUtils'
 
 const SEARCH_DEBOUNCE_MS = 300
@@ -75,7 +76,10 @@ export default function AdminUsersPage() {
     try {
       await client.admin.deleteUser({ userId })
       setUsers((prev) => prev.map((u) => u.id === userId ? { ...u, deletedAt: new Date().toISOString(), active: false } : u))
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(false)
   }
 
@@ -84,7 +88,10 @@ export default function AdminUsersPage() {
     try {
       await client.admin.restoreUser({ userId })
       setUsers((prev) => prev.map((u) => u.id === userId ? { ...u, deletedAt: null, active: true } : u))
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(false)
   }
 

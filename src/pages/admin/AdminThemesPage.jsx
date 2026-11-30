@@ -8,6 +8,7 @@ import { useClient } from '../../hooks/useClient'
 import { useDispatch } from 'react-redux'
 import { fetchThemesAsync } from '../../features/theme/themeSlice'
 import Spinner from '../../components/ui/Spinner'
+import { toast } from '../../app/toast'
 import { AdminListHeader } from '../../components/admin/AdminPageHeader'
 
 // Small row of color swatches -- visual fingerprint for a theme
@@ -58,7 +59,10 @@ export default function AdminThemesPage() {
       await client.themes.setDefault(id)
       setDefaultId(id)
       dispatch(fetchThemesAsync()) // refresh global theme list
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(null)
   }
 
@@ -68,7 +72,10 @@ export default function AdminThemesPage() {
     try {
       await client.themes.delete(id)
       setThemes((prev) => prev.filter((t) => t.id !== id))
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(null)
   }
 

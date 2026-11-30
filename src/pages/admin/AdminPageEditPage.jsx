@@ -20,7 +20,7 @@ export default function AdminPageEditPage() {
   useEffect(() => {
     if (!client) return
     Promise.all([
-      client.admin.getPages().then((res) => setAllPages(res?.orderedItems ?? [])).catch(() => {}),
+      client.admin.getPages({ limit: 100 }).then((res) => setAllPages(res?.orderedItems ?? [])).catch(() => {}),
       isEdit
         ? client.admin.getPage({ pageId: id }).then((res) => setPage(res?.page ?? null))
         : null,

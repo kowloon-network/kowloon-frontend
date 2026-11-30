@@ -7,6 +7,7 @@ import Spinner from '../../components/ui/Spinner'
 import BatchActionBar from '../../components/admin/BatchActionBar'
 import { AdminListHeader } from '../../components/admin/AdminPageHeader'
 import AddToDiscoveryModal from '../../components/discover/AddToDiscoveryModal'
+import { toast } from '../../app/toast'
 import { useStaffRole } from '../../lib/staff'
 
 function fmtDate(d) {
@@ -64,7 +65,10 @@ export default function AdminCirclesPage() {
     try {
       await client.admin.deleteCircle({ circleId })
       setCircles((prev) => prev.map((c) => c.id === circleId ? { ...c, deletedAt: new Date().toISOString() } : c))
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(false)
   }
 
@@ -73,7 +77,10 @@ export default function AdminCirclesPage() {
     try {
       await client.admin.restoreCircle({ circleId })
       setCircles((prev) => prev.map((c) => c.id === circleId ? { ...c, deletedAt: null } : c))
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(false)
   }
 

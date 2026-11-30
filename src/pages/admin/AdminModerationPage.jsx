@@ -21,7 +21,7 @@ export default function AdminModerationPage() {
     if (!client) return
     setLoading(true)
     try {
-      const res = await client.admin.getFlagged({ status: filter })
+      const res = await client.admin.getFlagged({ status: filter, limit: 100 })
       setFlags(res?.orderedItems ?? [])
     } catch (err) {
       if (err?.status === 403 || err?.statusCode === 403) setDenied(true)

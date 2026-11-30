@@ -8,6 +8,7 @@ import BatchActionBar from '../../components/admin/BatchActionBar'
 import { AdminListHeader } from '../../components/admin/AdminPageHeader'
 import SortableTableBody from '../../components/admin/SortableTableBody'
 import { applyOrder } from '../../components/admin/sortOrder'
+import { toast } from '../../app/toast'
 import { useStaffRole } from '../../lib/staff'
 
 function fmtDate(d) {
@@ -80,7 +81,10 @@ export default function AdminBookmarksPage() {
     try {
       await client.admin.deleteBookmark({ bookmarkId })
       await load()
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(false)
   }
 
@@ -89,7 +93,10 @@ export default function AdminBookmarksPage() {
     try {
       await client.admin.restoreBookmark({ bookmarkId })
       await load()
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(false)
   }
 

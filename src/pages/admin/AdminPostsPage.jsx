@@ -7,6 +7,7 @@ import stripHtml from '../../lib/stripHtml'
 import Spinner from '../../components/ui/Spinner'
 import BatchActionBar from '../../components/admin/BatchActionBar'
 import AddToDiscoveryModal from '../../components/discover/AddToDiscoveryModal'
+import { toast } from '../../app/toast'
 import { AdminListHeader } from '../../components/admin/AdminPageHeader'
 
 function fmtDate(d) {
@@ -71,7 +72,10 @@ export default function AdminPostsPage() {
     try {
       await client.admin.deletePost({ postId })
       setPosts((prev) => prev.map((p) => p.id === postId ? { ...p, deletedAt: new Date().toISOString() } : p))
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(false)
   }
 
@@ -80,7 +84,10 @@ export default function AdminPostsPage() {
     try {
       await client.admin.restorePost({ postId })
       setPosts((prev) => prev.map((p) => p.id === postId ? { ...p, deletedAt: null } : p))
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(false)
   }
 

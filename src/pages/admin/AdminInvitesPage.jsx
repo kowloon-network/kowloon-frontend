@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Trash2, Copy, Check, QrCode, Download, X } from 'lucide-react'
 import { useClient } from '../../hooks/useClient'
 import Spinner from '../../components/ui/Spinner'
+import { toast } from '../../app/toast'
 import { AdminListHeader } from '../../components/admin/AdminPageHeader'
 
 function fmtDate(d) {
@@ -94,7 +95,7 @@ export default function AdminInvitesPage() {
     if (!client) return
     setLoading(true)
     try {
-      const params = {}
+      const params = { limit: 100 }
       if (filter === 'active') params.active = true
       else if (filter === 'inactive') params.active = false
       const res = await client.admin.getInvites(params)
@@ -114,7 +115,10 @@ export default function AdminInvitesPage() {
     try {
       await client.admin.deleteInvite({ inviteId })
       setInvites((prev) => prev.map((i) => i.id === inviteId ? { ...i, active: false } : i))
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(null)
   }
 

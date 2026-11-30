@@ -16,6 +16,7 @@ import Spinner from '../components/ui/Spinner'
 import ErrorState from '../components/ui/ErrorState'
 import Modal from '../components/ui/Modal'
 import PostComposer from '../components/posts/PostComposer'
+import { toast } from '../app/toast'
 import sizedUrl from '../lib/sizedUrl'
 
 // A Circle member is either a person ("@user@domain") or a whole server
@@ -237,17 +238,30 @@ export default function CirclePage() {
   useEffect(() => { load() }, [load])
 
   useEffect(() => {
-    if (circle) setReactCount(circle.reactCount ?? 0)
+    if (circle) {
+      setReactCount(circle.reactCount ?? 0)
+      setReacted(!!circle.userReacted)
+    }
   }, [circle])
 
+  // Tap to heart, tap again to take it back (an empty emoji clears the
+  // reaction). Errors are shown, not swallowed (2026-11-29 audit).
   const handleReact = async () => {
-    if (reacting || reacted || !client) return
+    if (reacting || !client) return
     setReacting(true)
     try {
-      await client.activities.react({ postId: circle.id, emoji: '❤️', name: 'heart' })
-      setReacted(true)
-      setReactCount((n) => n + 1)
-    } catch {}
+      if (reacted) {
+        await client.activities.react({ postId: circle.id, emoji: '' })
+        setReacted(false)
+        setReactCount((n) => Math.max(0, n - 1))
+      } else {
+        await client.activities.react({ postId: circle.id, emoji: '❤️', name: 'heart' })
+        setReacted(true)
+        setReactCount((n) => n + 1)
+      }
+    } catch (e) {
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setReacting(false)
   }
 

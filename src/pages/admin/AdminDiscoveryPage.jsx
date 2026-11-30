@@ -18,6 +18,7 @@ import { Link } from 'react-router-dom'
 import { ChevronUp, ChevronDown, Trash2, RotateCcw, Pencil, Check, X, AlertTriangle, Plus } from 'lucide-react'
 import { useClient } from '../../hooks/useClient'
 import Spinner from '../../components/ui/Spinner'
+import { toast } from '../../app/toast'
 import Modal from '../../components/ui/Modal'
 
 const REF_TYPE_PATH = {
@@ -349,7 +350,7 @@ export default function AdminDiscoveryPage() {
 
   const withPending = async (id, fn) => {
     setPending(id)
-    try { await fn() } catch {}
+    try { await fn() } catch (e) { toast.error("That didn't work", { detail: e?.message }) }
     setPending(null)
   }
 

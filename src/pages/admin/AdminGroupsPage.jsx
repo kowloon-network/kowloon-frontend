@@ -5,6 +5,7 @@ import { useClient } from '../../hooks/useClient'
 import { useBatchSelect } from '../../hooks/useBatchSelect'
 import Spinner from '../../components/ui/Spinner'
 import BatchActionBar from '../../components/admin/BatchActionBar'
+import { toast } from '../../app/toast'
 import { AdminListHeader } from '../../components/admin/AdminPageHeader'
 
 function fmtDate(d) {
@@ -60,7 +61,10 @@ export default function AdminGroupsPage() {
     try {
       await client.admin.deleteGroup({ groupId })
       setGroups((prev) => prev.map((g) => g.id === groupId ? { ...g, deletedAt: new Date().toISOString() } : g))
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(false)
   }
 
@@ -69,7 +73,10 @@ export default function AdminGroupsPage() {
     try {
       await client.admin.restoreGroup({ groupId })
       setGroups((prev) => prev.map((g) => g.id === groupId ? { ...g, deletedAt: null } : g))
-    } catch {}
+    } catch (e) {
+      // Say so (2026-11-29 audit: admin actions failed with no message).
+      toast.error("That didn't work", { detail: e?.message })
+    }
     setPending(false)
   }
 
