@@ -80,12 +80,12 @@ export default function UsersPage() {
 
       <div className="border-b-2 border-base-content pb-4 mb-2">
         <h1 className="font-display text-3xl tracking-wide">
-          {t('users.title', { defaultValue: 'Members' })}
+          {t('users.title')}
         </h1>
       </div>
 
       {users.length === 0 ? (
-        <EmptyState message={t('users.empty', { defaultValue: 'No members found.' })} />
+        <EmptyState message={t('users.empty')} />
       ) : (
         <>
           <div className="flex flex-col gap-0">

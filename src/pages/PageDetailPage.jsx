@@ -86,7 +86,7 @@ export default function PageDetailPage() {
         className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/65 hover:text-primary transition-colors self-start"
       >
         <ArrowLeft size={13} />
-        {t('pages.allPages', { defaultValue: 'All Pages' })}
+        {t('pages.allPages')}
       </Link>
 
       {/* Header */}
@@ -125,7 +125,7 @@ export default function PageDetailPage() {
                   <div className="flex items-center gap-2 font-ui text-xs text-base-content/45 uppercase tracking-widest">
                     {page.updatedAt && page.updatedAt !== page.createdAt ? (
                       <>
-                        {t('common.updated', { defaultValue: 'Updated' })}
+                        {t('common.updated')}
                         <Timestamp date={page.updatedAt} />
                       </>
                     ) : (
@@ -140,7 +140,7 @@ export default function PageDetailPage() {
           {page.wordCount > 0 && (
             <div className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/35">
               <BookOpen size={12} />
-              {t('pages.wordCount', { count: page.wordCount, defaultValue: `${page.wordCount} words` })}
+              {t('pages.wordCount', { count: page.wordCount })}
             </div>
           )}
         </div>

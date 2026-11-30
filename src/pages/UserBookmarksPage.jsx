@@ -123,7 +123,7 @@ function SubfolderNode({ subfolder, isOwner, userId, client, bookmarks, allFolde
             children.map((b) => <BookmarkRow key={b.id} bookmark={b} isOwner={isOwner} allFolders={allFolders} onMutated={onMutated} />)
           ) : (
             <p className="font-ui text-xs uppercase tracking-widest text-base-content/40 px-4 py-3">
-              {t('bookmark.empty', { defaultValue: 'No bookmarks' })}
+              {t('bookmark.empty')}
             </p>
           )}
         </div>
@@ -214,7 +214,7 @@ function FolderNode({ folder, isOwner, userId, client, bookmarks, subfolders, al
                 folderBookmarks.map((b) => <BookmarkRow key={b.id} bookmark={b} isOwner={isOwner} allFolders={allFolders} onMutated={onMutated} />)
               ) : folderSubfolders.length === 0 ? (
                 <p className="font-ui text-xs uppercase tracking-widest text-base-content/40 px-4 py-3">
-                  {t('bookmark.empty', { defaultValue: 'No bookmarks' })}
+                  {t('bookmark.empty')}
                 </p>
               ) : null}
             </>
@@ -287,15 +287,15 @@ export default function UserBookmarksPage() {
           {'←'} {user?.name ?? id}
         </Link>
         <h1 className="font-display text-4xl tracking-wide">
-          {t('bookmark.bookmarks', { defaultValue: 'Bookmarks' })}
+          {t('bookmark.bookmarks')}
         </h1>
       </div>
 
       {items.length === 0 ? (
         <p className="font-ui text-sm uppercase tracking-widest text-base-content/50">
           {isOwner
-            ? t('bookmark.emptyOwn', { defaultValue: 'You have no bookmarks yet.' })
-            : t('bookmark.emptyOther', { defaultValue: 'No public bookmarks.' })}
+            ? t('bookmark.emptyOwn')
+            : t('bookmark.emptyOther')}
         </p>
       ) : (
         <div className="flex flex-col gap-4">
@@ -317,7 +317,7 @@ export default function UserBookmarksPage() {
             <div className="flex flex-col border border-base-300">
               <div className="px-4 py-2 bg-base-200 border-b border-base-300">
                 <span className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-                  {t('bookmark.unsorted', { defaultValue: 'Unsorted' })}
+                  {t('bookmark.unsorted')}
                 </span>
               </div>
               {rootBookmarks.map((b) => <BookmarkRow key={b.id} bookmark={b} isOwner={isOwner} allFolders={allFolders} onMutated={load} />)}

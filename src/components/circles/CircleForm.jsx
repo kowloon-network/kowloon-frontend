@@ -119,7 +119,7 @@ function AddMemberRow({ onAdd, existingIds }) {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={t('circle.addMemberPlaceholder', { defaultValue: 'Name, @handle, or @user@other.server' })}
+          placeholder={t('circle.addMemberPlaceholder')}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="none"
@@ -146,8 +146,8 @@ function AddMemberRow({ onAdd, existingIds }) {
                   disabled={alreadyAdded}
                   className="flex items-center gap-3 px-3 py-2 flex-1 min-w-0 text-left disabled:cursor-default"
                   title={alreadyAdded
-                    ? t('circle.alreadyAdded', { defaultValue: 'Already in member list' })
-                    : t('circle.addMember', { defaultValue: 'Add' })
+                    ? t('circle.alreadyAdded')
+                    : t('circle.addMember')
                   }
                 >
                   {user.icon
@@ -167,7 +167,7 @@ function AddMemberRow({ onAdd, existingIds }) {
                   className="flex items-center gap-1.5 mr-3 px-3 py-1.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/80 transition-colors disabled:opacity-40"
                 >
                   <UserPlus size={11} />
-                  {t('circle.addMember', { defaultValue: 'Add' })}
+                  {t('circle.addMember')}
                 </button>
               </div>
             )
@@ -236,10 +236,10 @@ export default function CircleForm({
   const isCopy = isCreate && !!initialValues.name
 
   const submitLabel = mode === 'edit'
-    ? t('common.saveChanges', { defaultValue: 'Save Changes' })
+    ? t('common.saveChanges')
     : isCopy
-      ? t('circle.createCopy', { defaultValue: 'Create Copy' })
-      : t('circle.create', { defaultValue: 'Create Circle' })
+      ? t('circle.createCopy')
+      : t('circle.create')
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-8 pb-6">
@@ -249,10 +249,10 @@ export default function CircleForm({
         <div className="pt-6 pb-5 border-b-2 border-base-300">
           <h1 className="font-display text-4xl leading-none tracking-wide">
             {mode === 'edit'
-              ? t('circle.editTitle', { defaultValue: 'Edit Circle' })
+              ? t('circle.editTitle')
               : isCopy
-                ? t('circle.copyTitle', { defaultValue: 'Copy Circle' })
-                : t('circle.newTitle', { defaultValue: 'New Circle' })
+                ? t('circle.copyTitle')
+                : t('circle.newTitle')
             }
           </h1>
         </div>
@@ -267,7 +267,7 @@ export default function CircleForm({
         <button
           type="button"
           onClick={() => iconInputRef.current?.click()}
-          aria-label={t('circle.changeIcon', { defaultValue: 'Change icon' })}
+          aria-label={t('circle.changeIcon')}
           className="cursor-pointer opacity-80 hover:opacity-100 transition-opacity shrink-0"
         >
           {iconPreview
@@ -277,7 +277,7 @@ export default function CircleForm({
               </div>
           }
           <p className="font-ui text-xs uppercase tracking-widest text-base-content/40 text-center mt-1">
-            {t('circle.icon', { defaultValue: 'Icon' })}
+            {t('circle.icon')}
           </p>
         </button>
         <input ref={iconInputRef} type="file" accept="image/*" className="hidden" onChange={handleIconChange} />
@@ -285,7 +285,7 @@ export default function CircleForm({
         <div className="flex flex-col gap-4 flex-1 min-w-0">
           <div className="flex flex-col gap-1.5">
             <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-              {t('circle.name', { defaultValue: 'Name' })} *
+              {t('circle.name')} *
             </label>
             <input
               type="text"
@@ -300,7 +300,7 @@ export default function CircleForm({
 
           <div className="flex flex-col gap-1.5">
             <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-              {t('circle.description', { defaultValue: 'Description' })}
+              {t('circle.description')}
             </label>
             <textarea
               value={description}
@@ -313,7 +313,7 @@ export default function CircleForm({
 
           <div className="flex items-center gap-3">
             <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-              {t('circle.visibility', { defaultValue: 'Visibility' })}
+              {t('circle.visibility')}
             </label>
             <select
               value={to}
@@ -331,7 +331,7 @@ export default function CircleForm({
       {/* Members */}
       <div className="flex flex-col gap-4">
         <h2 className="font-display text-2xl tracking-wide border-b border-base-300 pb-3">
-          {t('circle.members', { defaultValue: 'Members' })}
+          {t('circle.members')}
           {members.length > 0 && (
             <span className="font-ui text-sm font-normal tracking-widest text-base-content/50 ml-3">
               {members.length}
@@ -362,14 +362,14 @@ export default function CircleForm({
             onClick={onCancel}
             className="px-4 py-2 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
           >
-            {t('common.cancel', { defaultValue: 'Cancel' })}
+            {t('common.cancel')}
           </button>
         ) : (
           <Link
             to={cancelHref}
             className="px-4 py-2 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
           >
-            {t('common.cancel', { defaultValue: 'Cancel' })}
+            {t('common.cancel')}
           </Link>
         )}
         <button

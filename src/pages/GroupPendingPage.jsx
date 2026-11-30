@@ -34,7 +34,7 @@ export default function GroupPendingPage() {
     } catch (e) {
       setError(
         e?.statusCode === 403 || e?.status === 403
-          ? t('group.pendingForbidden', { defaultValue: 'Only group admins can see pending requests.' })
+          ? t('group.pendingForbidden')
           : e?.message || 'Failed to load pending requests.'
       )
     } finally {
@@ -81,20 +81,20 @@ export default function GroupPendingPage() {
           to={`/groups/${encodeURIComponent(id)}`}
           className="font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors self-start"
         >
-          {'←'} {t('group.backToGroup', { defaultValue: 'Back to group' })}
+          {'←'} {t('group.backToGroup')}
         </Link>
         <h1 className="font-display text-4xl tracking-wide">
-          {t('group.pendingRequests', { defaultValue: 'Pending Requests' })}
+          {t('group.pendingRequests')}
         </h1>
       </div>
 
       {items.length === 0 ? (
         <div className="py-16 text-center">
           <p className="font-ui text-lg text-base-content/70 mb-1">
-            {t('group.noPending', { defaultValue: 'No pending requests.' })}
+            {t('group.noPending')}
           </p>
           <p className="font-ui text-sm text-base-content/50">
-            {t('group.noPendingHint', { defaultValue: "When someone asks to join, they'll show up here." })}
+            {t('group.noPendingHint')}
           </p>
         </div>
       ) : (
@@ -124,7 +124,7 @@ export default function GroupPendingPage() {
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/80 transition-colors disabled:opacity-40"
                 >
                   <Check size={13} strokeWidth={2} />
-                  {t('group.approve', { defaultValue: 'Approve' })}
+                  {t('group.approve')}
                 </button>
                 <button
                   onClick={() => reject(u)}
@@ -132,7 +132,7 @@ export default function GroupPendingPage() {
                   className="flex items-center gap-1.5 px-3 py-1.5 border border-error/40 text-error font-ui text-xs uppercase tracking-widest hover:border-error transition-colors disabled:opacity-40"
                 >
                   <X size={13} strokeWidth={1.75} />
-                  {t('group.reject', { defaultValue: 'Reject' })}
+                  {t('group.reject')}
                 </button>
               </div>
             </div>

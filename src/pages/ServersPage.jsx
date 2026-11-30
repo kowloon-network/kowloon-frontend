@@ -80,7 +80,7 @@ export default function ServersPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 border-b-2 border-base-300 pb-4">
         <h1 className="font-display text-3xl tracking-wide leading-none">
-          {t('nav.servers', { defaultValue: 'Servers' })}
+          {t('nav.servers')}
         </h1>
       </div>
 
@@ -89,7 +89,7 @@ export default function ServersPage() {
       ) : error ? (
         <ErrorState message={error} onRetry={load} />
       ) : servers.length === 0 ? (
-        <EmptyState message={t('server.noneDiscovered', { defaultValue: 'No other servers discovered yet. Add a server to one of your Circles to start discovering.' })} />
+        <EmptyState message={t('server.noneDiscovered')} />
       ) : (
         <div className="flex flex-col">
           {servers.map((s) => <ServerRow key={s.domain} server={s} />)}

@@ -227,24 +227,24 @@ export default function NotificationsPage() {
   const unreadCount = notifications.filter((n) => !n.read).length
 
   const FILTER_LABELS = {
-    all:           t('notif.all',          { defaultValue: 'All' }),
-    reply:         t('notif.replies',      { defaultValue: 'Replies' }),
-    react:         t('notif.reacts',       { defaultValue: 'Reacts' }),
-    new_post:      t('notif.newPosts',     { defaultValue: 'New Posts' }),
-    join_request:  t('notif.joinRequests', { defaultValue: 'Join Requests' }),
-    join_approved: t('notif.joinApproved', { defaultValue: 'Approved' }),
+    all:           t('notif.all'),
+    reply:         t('notif.replies'),
+    react:         t('notif.reacts'),
+    new_post:      t('notif.newPosts'),
+    join_request:  t('notif.joinRequests'),
+    join_approved: t('notif.joinApproved'),
   }
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-end justify-between border-b-2 border-base-300 pb-4">
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-3xl tracking-wide leading-none">{t('notif.title', { defaultValue: 'Notifications' })}</h1>
-          {unreadCount > 0 && <p className="font-ui text-sm uppercase tracking-widest text-base-content/50">{unreadCount} {t('notif.unread', { defaultValue: 'unread' })}</p>}
+          <h1 className="font-display text-3xl tracking-wide leading-none">{t('notif.title')}</h1>
+          {unreadCount > 0 && <p className="font-ui text-sm uppercase tracking-widest text-base-content/50">{unreadCount} {t('notif.unread')}</p>}
         </div>
         {unreadCount > 0 && (
           <button onClick={markAllRead} className="flex items-center gap-1.5 px-4 py-2 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors">
-            <CheckCheck size={13} /> {t('notif.markAllRead', { defaultValue: 'Mark all read' })}
+            <CheckCheck size={13} /> {t('notif.markAllRead')}
           </button>
         )}
       </div>
@@ -262,7 +262,7 @@ export default function NotificationsPage() {
       {!loading && error && <ErrorState message={error} onRetry={load} />}
       {!loading && !error && visible.length === 0 && (
         <div className="py-16 text-center">
-          <p className="font-ui text-sm uppercase tracking-widest text-base-content/40">{t('notif.empty', { defaultValue: 'No notifications.' })}</p>
+          <p className="font-ui text-sm uppercase tracking-widest text-base-content/40">{t('notif.empty')}</p>
         </div>
       )}
       {!loading && !error && visible.length > 0 && (

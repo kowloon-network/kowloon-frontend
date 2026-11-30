@@ -113,18 +113,18 @@ export default function PagesListPage() {
 
       <div className="border-b-2 border-base-content pb-4 mb-2">
         <h1 className="font-display text-3xl tracking-wide">
-          {t('pages.title', { defaultValue: 'Pages' })}
+          {t('pages.title')}
         </h1>
       </div>
 
       {pages.length === 0 && (
-        <EmptyState message={t('pages.empty', { defaultValue: 'No pages have been published yet.' })} />
+        <EmptyState message={t('pages.empty')} />
       )}
 
       {folders.length > 0 && (
         <div className="flex flex-col gap-0">
           <h2 className="font-ui text-xs uppercase tracking-widest text-base-content/45 mt-6 mb-1 border-b border-base-300 pb-2">
-            {t('pages.folders', { defaultValue: 'Folders' })}
+            {t('pages.folders')}
           </h2>
           {folders.map((page) => (
             <PageCard key={page.id} page={page} />
@@ -136,7 +136,7 @@ export default function PagesListPage() {
         <div className="flex flex-col gap-0">
           {folders.length > 0 && (
             <h2 className="font-ui text-xs uppercase tracking-widest text-base-content/45 mt-6 mb-1 border-b border-base-300 pb-2">
-              {t('pages.pages', { defaultValue: 'Pages' })}
+              {t('pages.pages')}
             </h2>
           )}
           {docs.map((page) => (

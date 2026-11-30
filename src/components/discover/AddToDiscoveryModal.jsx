@@ -56,9 +56,7 @@ export default function AddToDiscoveryModal({ item, refType, open, onClose, onAd
         )
         if (!match) {
           setSectionError(
-            t('discovery.noSection', {
-              defaultValue: 'No Discover section is set up for this content type yet.',
-            })
+            t('discovery.noSection')
           )
         } else {
           setSectionId(match.id)
@@ -81,11 +79,11 @@ export default function AddToDiscoveryModal({ item, refType, open, onClose, onAd
         section: sectionId,
         note: note.trim() || undefined,
       })
-      toast.success(t('discovery.added', { defaultValue: 'Added to Discovery' }))
+      toast.success(t('discovery.added'))
       onAdded?.()
       onClose()
     } catch (err) {
-      toast.error(t('discovery.addFailed', { defaultValue: "Couldn't add to Discovery" }), {
+      toast.error(t('discovery.addFailed'), {
         detail: err?.message,
       })
     } finally {
@@ -97,7 +95,7 @@ export default function AddToDiscoveryModal({ item, refType, open, onClose, onAd
     <Modal
       open={open}
       onClose={onClose}
-      title={t('discovery.addTitle', { defaultValue: 'Add to Discovery' })}
+      title={t('discovery.addTitle')}
     >
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-3 p-3 bg-base-200">
@@ -115,7 +113,7 @@ export default function AddToDiscoveryModal({ item, refType, open, onClose, onAd
               {refType}
             </span>
             <span className="font-ui text-sm font-bold truncate">
-              {preview.title || t('discovery.untitled', { defaultValue: 'Untitled' })}
+              {preview.title || t('discovery.untitled')}
             </span>
             {preview.blurb && (
               <span className="font-ui text-xs text-base-content/60 truncate">{preview.blurb}</span>
@@ -131,16 +129,14 @@ export default function AddToDiscoveryModal({ item, refType, open, onClose, onAd
           <>
             <div className="flex flex-col gap-1.5">
               <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-                {t('discovery.commentary', { defaultValue: 'Commentary (optional)' })}
+                {t('discovery.commentary')}
               </label>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))}
                 maxLength={NOTE_MAX}
                 rows={3}
-                placeholder={t('discovery.commentaryPlaceholder', {
-                  defaultValue: 'Why this is worth featuring…',
-                })}
+                placeholder={t('discovery.commentaryPlaceholder')}
                 className="bg-transparent font-ui text-sm border-2 border-base-300 p-2.5 outline-none focus:border-primary resize-none"
               />
               <span className="font-ui text-[10px] text-base-content/40 self-end">
@@ -154,7 +150,7 @@ export default function AddToDiscoveryModal({ item, refType, open, onClose, onAd
                 onClick={onClose}
                 className="px-4 py-2 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:text-base-content"
               >
-                {t('common.cancel', { defaultValue: 'Cancel' })}
+                {t('common.cancel')}
               </button>
               <button
                 type="button"
@@ -163,8 +159,8 @@ export default function AddToDiscoveryModal({ item, refType, open, onClose, onAd
                 className="px-4 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/85 disabled:opacity-40 transition-colors"
               >
                 {submitting
-                  ? t('common.adding', { defaultValue: 'Adding…' })
-                  : t('common.add', { defaultValue: 'Add' })}
+                  ? t('common.adding')
+                  : t('common.add')}
               </button>
             </div>
           </>

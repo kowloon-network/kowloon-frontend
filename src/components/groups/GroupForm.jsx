@@ -121,8 +121,8 @@ export default function GroupForm({
       <div className="sticky top-0 bg-base-100 z-10 flex items-center justify-between pt-6 pb-5 border-b-2 border-base-300">
         <h1 className="font-display text-4xl leading-none tracking-wide">
           {mode === 'edit'
-            ? t('group.editTitle', { defaultValue: 'Edit Group' })
-            : t('group.newTitle', { defaultValue: 'New Group' })
+            ? t('group.editTitle')
+            : t('group.newTitle')
           }
         </h1>
         <div className="flex items-center gap-2">
@@ -130,7 +130,7 @@ export default function GroupForm({
             to={cancelHref}
             className="px-4 py-2 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
           >
-            {t('common.cancel', { defaultValue: 'Cancel' })}
+            {t('common.cancel')}
           </Link>
           <button
             type="submit"
@@ -139,8 +139,8 @@ export default function GroupForm({
           >
             {submitting && <Loader size={12} className="animate-spin" />}
             {mode === 'edit'
-              ? t('common.saveChanges', { defaultValue: 'Save Changes' })
-              : t('group.create', { defaultValue: 'Create Group' })
+              ? t('common.saveChanges')
+              : t('group.create')
             }
           </button>
         </div>
@@ -157,13 +157,13 @@ export default function GroupForm({
           onClick={() => bannerInputRef.current?.click()}
           className="w-full cursor-pointer group relative overflow-hidden border border-base-300 hover:border-primary transition-colors"
           style={{ aspectRatio: '3/1' }}
-          aria-label={t('group.changeBanner', { defaultValue: 'Change banner image' })}
+          aria-label={t('group.changeBanner')}
         >
           {bannerPreview
             ? <img src={bannerPreview} alt="Group banner" className="w-full h-full object-cover" />
             : <div className="w-full h-full bg-base-200 flex items-center justify-center">
                 <span className="font-ui text-xs uppercase tracking-widest text-base-content/40">
-                  {t('group.addBanner', { defaultValue: 'Add banner image' })}
+                  {t('group.addBanner')}
                 </span>
               </div>
           }
@@ -176,7 +176,7 @@ export default function GroupForm({
             onClick={() => { if (bannerPreview && bannerFile) URL.revokeObjectURL(bannerPreview); setBannerFile(null); setBannerPreview(null) }}
             className="self-start font-ui text-xs uppercase tracking-widest text-base-content/40 hover:text-error transition-colors"
           >
-            {t('group.removeBanner', { defaultValue: 'Remove banner' })}
+            {t('group.removeBanner')}
           </button>
         )}
       </div>
@@ -186,7 +186,7 @@ export default function GroupForm({
         <button
           type="button"
           onClick={() => iconInputRef.current?.click()}
-          aria-label={t('group.changeIcon', { defaultValue: 'Change icon' })}
+          aria-label={t('group.changeIcon')}
           className="cursor-pointer opacity-80 hover:opacity-100 transition-opacity shrink-0"
         >
           {iconPreview
@@ -196,7 +196,7 @@ export default function GroupForm({
               </div>
           }
           <p className="font-ui text-xs uppercase tracking-widest text-base-content/40 text-center mt-1">
-            {t('group.icon', { defaultValue: 'Icon' })}
+            {t('group.icon')}
           </p>
         </button>
         <input ref={iconInputRef} type="file" accept="image/*" className="hidden" onChange={handleIconChange} />
@@ -204,13 +204,13 @@ export default function GroupForm({
         <div className="flex flex-col gap-4 flex-1 min-w-0">
           <div className="flex flex-col gap-1.5">
             <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-              {t('group.name', { defaultValue: 'Name' })} *
+              {t('group.name')} *
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={t('group.namePlaceholder', { defaultValue: 'Group name' })}
+              placeholder={t('group.namePlaceholder')}
               required
               autoFocus
               className="bg-base-200 border border-base-300 px-3 py-2.5 font-display text-2xl tracking-wide focus:outline-none focus:border-primary"
@@ -219,13 +219,13 @@ export default function GroupForm({
 
           <div className="flex flex-col gap-1.5">
             <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-              {t('group.summary', { defaultValue: 'Description' })}
+              {t('group.summary')}
             </label>
             <textarea
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               rows={3}
-              placeholder={t('group.summaryPlaceholder', { defaultValue: 'Optional description' })}
+              placeholder={t('group.summaryPlaceholder')}
               className="bg-base-200 border border-base-300 px-3 py-2 font-reading text-base focus:outline-none focus:border-primary resize-none"
             />
           </div>
@@ -233,13 +233,13 @@ export default function GroupForm({
           <div className="flex flex-col gap-1.5">
             <label className="font-ui text-xs uppercase tracking-widest text-base-content/60 flex items-center gap-1.5">
               <MapPin size={11} />
-              {t('group.location', { defaultValue: 'Location' })}
+              {t('group.location')}
             </label>
             <input
               type="text"
               value={locationName}
               onChange={(e) => setLocationName(e.target.value)}
-              placeholder={t('group.locationPlaceholder', { defaultValue: 'City, region, or "Online"' })}
+              placeholder={t('group.locationPlaceholder')}
               className="bg-base-200 border border-base-300 px-3 py-2 font-ui text-sm focus:outline-none focus:border-primary"
             />
           </div>
@@ -247,7 +247,7 @@ export default function GroupForm({
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <div className="flex items-center gap-3">
               <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-                {t('group.visibility', { defaultValue: 'Visibility' })}
+                {t('group.visibility')}
               </label>
               <select
                 value={to}
@@ -262,7 +262,7 @@ export default function GroupForm({
 
             <div className="flex items-center gap-3">
               <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-                {t('group.membership', { defaultValue: 'Membership' })}
+                {t('group.membership')}
               </label>
               <select
                 value={rsvpPolicy}

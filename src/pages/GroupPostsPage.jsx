@@ -78,10 +78,10 @@ export default function GroupPostsPage() {
           to={`/groups/${encodeURIComponent(id)}`}
           className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/65 hover:text-primary transition-colors self-start mb-2"
         >
-          <ArrowLeft size={13} /> {group?.name ?? t('group.group', { defaultValue: 'Group' })}
+          <ArrowLeft size={13} /> {group?.name ?? t('group.group')}
         </Link>
         <h1 className="font-display text-4xl leading-none tracking-wide">
-          {t('group.posts', { defaultValue: 'Posts' })}
+          {t('group.posts')}
         </h1>
       </div>
 
@@ -113,7 +113,7 @@ export default function GroupPostsPage() {
             onOpenChange={setComposerOpen}
             onPostCreated={() => setRefreshKey((k) => k + 1)}
             initialValues={{ to: groupId, type: composerType }}
-            prompt={t('composer.promptGroup', { name: group?.name ?? '…', defaultValue: `Write a post to ${group?.name ?? '…'}…` })}
+            prompt={t('composer.promptGroup', { name: group?.name ?? '…' })}
           />
           <ComposeFab onSelectType={(type) => { setComposerType(type); setComposerOpen(true) }} />
         </>

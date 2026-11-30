@@ -285,7 +285,7 @@ export default function CircleSelector({
                 className="border-t-2 border-base-300 px-4 pt-2 pb-1 font-ui text-[10px] uppercase tracking-widest text-base-content/40"
                 role="presentation"
               >
-                {t('composer.groups', { defaultValue: 'Groups' })}
+                {t('composer.groups')}
               </li>
             )}
             {filteredGroups.map((grp) => {

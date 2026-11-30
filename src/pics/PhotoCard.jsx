@@ -40,12 +40,12 @@ export default function PhotoCard({ post, attachment, photoCount = 1, onOpen }) 
       role="button"
       tabIndex={0}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen?.() } }}
-      aria-label={title || t('pics.openPhoto', { defaultValue: 'Open photo' })}
+      aria-label={title || t('pics.openPhoto')}
     >
       {cw.hideImage && (
         <div className="absolute inset-0 flex items-center justify-center p-4 bg-base-200">
           <span className="font-ui text-xs uppercase tracking-widest text-base-content/60 text-center line-clamp-4">
-            {cw.text || t('pics.sensitive', { defaultValue: 'Sensitive -- tap to show' })}
+            {cw.text || t('pics.sensitive')}
           </span>
         </div>
       )}

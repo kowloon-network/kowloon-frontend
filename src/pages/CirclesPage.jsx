@@ -51,11 +51,11 @@ function CircleBrowseCard({ circle, isLoggedIn }) {
                   <span>·</span>
                 </>
               )}
-              <span>{circle.memberCount ?? 0} {t('circle.members', { defaultValue: 'members' })}</span>
+              <span>{t('common.members', { count: circle.memberCount ?? 0 })}</span>
               {circle.reactCount > 0 && (
                 <>
                   <span>·</span>
-                  <span>{circle.reactCount} {t('circle.reacts', { defaultValue: 'reacts' })}</span>
+                  <span>{circle.reactCount} {t('circle.reacts')}</span>
                 </>
               )}
             </div>
@@ -96,11 +96,11 @@ function SystemCircleRow({ circle, kind }) {
       <div className="flex flex-col gap-0.5 min-w-0 flex-1">
         <span className="font-display text-lg tracking-wide leading-none">
           {isBlocked
-            ? t('circles.blocked', { defaultValue: 'Blocked' })
-            : t('circles.muted', { defaultValue: 'Muted' })}
+            ? t('circles.blocked')
+            : t('circles.muted')}
         </span>
         <span className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-          {circle.memberCount ?? 0} {t('circle.members', { defaultValue: 'members' })}
+          {t('common.members', { count: circle.memberCount ?? 0 })}
         </span>
       </div>
     </Link>
@@ -205,11 +205,11 @@ export default function CirclesPage() {
       <div className="flex items-end justify-between border-b-2 border-base-300 pb-4">
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-3xl tracking-wide leading-none">
-            {t('circles.browse', { defaultValue: 'Circles' })}
+            {t('circles.browse')}
           </h1>
           {tab === 'browse' && totalItems > 0 && !loading && (
             <p className="font-ui text-sm uppercase tracking-widest text-base-content/50">
-              {totalItems} {t('circles.total', { defaultValue: 'circles' })}
+              {totalItems} {t('circles.total')}
             </p>
           )}
         </div>
@@ -225,7 +225,7 @@ export default function CirclesPage() {
                 : 'text-base-content/60 hover:text-base-content hover:bg-base-200'
             }`}
           >
-            {t('sort.newest', { defaultValue: 'Newest' })}
+            {t('sort.newest')}
           </button>
           <button
             onClick={() => handleSort('reacts')}
@@ -235,7 +235,7 @@ export default function CirclesPage() {
                 : 'text-base-content/60 hover:text-base-content hover:bg-base-200'
             }`}
           >
-            {t('sort.popular', { defaultValue: 'Popular' })}
+            {t('sort.popular')}
           </button>
         </div>
           )}
@@ -264,7 +264,7 @@ export default function CirclesPage() {
                 : 'border-transparent text-base-content/50 hover:text-base-content'
             }`}
           >
-            {t('circles.mine', { defaultValue: 'My Circles' })}
+            {t('circles.mine')}
           </button>
           <button
             onClick={() => setTab('browse')}
@@ -274,7 +274,7 @@ export default function CirclesPage() {
                 : 'border-transparent text-base-content/50 hover:text-base-content'
             }`}
           >
-            {t('circles.browseTab', { defaultValue: 'Browse' })}
+            {t('circles.browseTab')}
           </button>
         </div>
       )}
@@ -285,7 +285,7 @@ export default function CirclesPage() {
           {mineLoading && <Spinner centered />}
           {!mineLoading && mineError && <ErrorState message={mineError} onRetry={loadMine} />}
           {!mineLoading && !mineError && mine.length === 0 && (
-            <EmptyState message={t('circles.mineEmpty', { defaultValue: 'You haven’t created any circles yet.' })} />
+            <EmptyState message={t('circles.mineEmpty')} />
           )}
           {!mineLoading && !mineError && mine.length > 0 && (
             <div className="flex flex-col">
@@ -300,10 +300,10 @@ export default function CirclesPage() {
           {!mineLoading && !mineError && (blockedCircle || mutedCircle) && (
             <div className="flex flex-col mt-8 pt-2 border-t-2 border-base-300">
               <h2 className="font-display text-xl tracking-wide leading-none mb-1 mt-4">
-                {t('circles.blockedMuted', { defaultValue: 'Blocked & Muted' })}
+                {t('circles.blockedMuted')}
               </h2>
               <p className="font-ui text-xs uppercase tracking-widest text-base-content/50 mb-2">
-                {t('circles.blockedMutedHint', { defaultValue: 'Manage membership and visibility' })}
+                {t('circles.blockedMutedHint')}
               </p>
               <div className="flex flex-col">
                 {blockedCircle && <SystemCircleRow circle={blockedCircle} kind="blocked" />}
@@ -319,7 +319,7 @@ export default function CirclesPage() {
       {loading && <Spinner centered />}
       {!loading && error && <ErrorState message={error} onRetry={() => load(sort, page)} />}
       {!loading && !error && circles.length === 0 && (
-        <EmptyState message={t('circles.empty', { defaultValue: 'No circles found.' })} />
+        <EmptyState message={t('circles.empty')} />
       )}
       {!loading && !error && circles.length > 0 && (
         <div className="flex flex-col">
@@ -341,17 +341,17 @@ export default function CirclesPage() {
             disabled={page <= 1}
             className="px-4 py-2 font-ui text-xs uppercase tracking-widest border border-base-300 text-base-content/60 hover:text-base-content hover:border-base-content transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
-            {t('pagination.prev', { defaultValue: 'Previous' })}
+            {t('pagination.prev')}
           </button>
           <span className="font-ui text-xs uppercase tracking-widest text-base-content/50">
-            {t('pagination.pageOf', { page, total: totalPages, defaultValue: `Page ${page} of ${totalPages}` })}
+            {t('pagination.pageOf', { page, total: totalPages })}
           </span>
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page >= totalPages}
             className="px-4 py-2 font-ui text-xs uppercase tracking-widest border border-base-300 text-base-content/60 hover:text-base-content hover:border-base-content transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
-            {t('pagination.next', { defaultValue: 'Next' })}
+            {t('pagination.next')}
           </button>
         </div>
       )}

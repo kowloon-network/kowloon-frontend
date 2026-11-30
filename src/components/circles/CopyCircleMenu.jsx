@@ -65,7 +65,7 @@ export default function CopyCircleMenu({ circle, className = '', onCopied, onAdd
     setBusy(true)
     try {
       const created = await client.activities.createCircle({
-        name: t('circle.copyOfName', { name: circle.name, defaultValue: `Copy of ${circle.name}` }),
+        name: t('circle.copyOfName', { name: circle.name }),
         description: circle.summary ?? '',
         icon: circle.icon ?? undefined,
         to: circle.to ?? '@public',
@@ -83,15 +83,15 @@ export default function CopyCircleMenu({ circle, className = '', onCopied, onAdd
       dispatch(fetchMyCircles())
       setOpen(false)
       toast.success(
-        t('circle.copiedToast', { defaultValue: 'Circle copied' }),
+        t('circle.copiedToast'),
         newCircleId
-          ? { action: { label: t('circle.goToNewCircle', { defaultValue: 'Go to new circle' }), to: `/circles/${encodeURIComponent(newCircleId)}` } }
+          ? { action: { label: t('circle.goToNewCircle'), to: `/circles/${encodeURIComponent(newCircleId)}` } }
           : undefined,
       )
       onCopied?.(newCircleId)
     } catch (err) {
       toast.error(
-        t('circle.copyFailed', { defaultValue: 'Copy failed' }),
+        t('circle.copyFailed'),
         { detail: err?.message },
       )
     } finally {
@@ -110,13 +110,13 @@ export default function CopyCircleMenu({ circle, className = '', onCopied, onAdd
       dispatch(fetchMyCircles())
       setOpen(false)
       toast.success(
-        t('circle.addedToast', { count: members.length, name: targetCircle.name, defaultValue: `Added ${members.length} members to ${targetCircle.name}` }),
-        { action: { label: t('circle.viewCircle', { defaultValue: 'View circle' }), to: `/circles/${encodeURIComponent(targetCircle.id)}` } },
+        t('circle.addedToast', { count: members.length, name: targetCircle.name }),
+        { action: { label: t('circle.viewCircle'), to: `/circles/${encodeURIComponent(targetCircle.id)}` } },
       )
       onAdded?.(targetCircle.id)
     } catch (err) {
       toast.error(
-        t('circle.addFailed', { defaultValue: 'Failed to add members' }),
+        t('circle.addFailed'),
         { detail: err?.message },
       )
     } finally {
@@ -137,11 +137,11 @@ export default function CopyCircleMenu({ circle, className = '', onCopied, onAdd
         aria-haspopup="menu"
         aria-expanded={open}
         className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors disabled:opacity-50 ${className}`}
-        title={t('circle.copyOrAdd', { defaultValue: 'Copy or add members' })}
+        title={t('circle.copyOrAdd')}
         disabled={busy}
       >
         <ButtonIcon size={12} className={busy ? 'animate-spin' : ''} />
-        {t('circle.copy', { defaultValue: 'Copy' })}
+        {t('circle.copy')}
         {!busy && <ChevronDown size={11} className="opacity-60" />}
       </button>
 
@@ -161,18 +161,18 @@ export default function CopyCircleMenu({ circle, className = '', onCopied, onAdd
             className="w-full flex items-center gap-2 px-4 py-2.5 text-left font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors"
           >
             <Copy size={13} className="text-base-content/50" />
-            {t('circle.copyAsNew', { defaultValue: 'Copy as new circle' })}
+            {t('circle.copyAsNew')}
           </button>
 
           <div className="border-t border-base-300" />
 
           <p className="px-4 pt-3 pb-1.5 font-ui text-[10px] uppercase tracking-widest text-base-content/40">
-            {t('circle.addMembersTo', { defaultValue: 'Or add members to' })}
+            {t('circle.addMembersTo')}
           </p>
 
           {targets.length === 0 ? (
             <p className="px-4 pb-3 font-reading text-sm italic text-base-content/40">
-              {t('circle.noOwnCircles', { defaultValue: "You don't have any other circles yet." })}
+              {t('circle.noOwnCircles')}
             </p>
           ) : (
             <ul className="max-h-80 overflow-y-auto pb-1">

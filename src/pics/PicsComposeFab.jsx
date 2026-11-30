@@ -26,7 +26,7 @@ export default function PicsComposeFab({ onPostCreated }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label={t('composer.newPost', { defaultValue: 'New post' })}
+          aria-label={t('composer.newPost')}
           className="pointer-events-auto w-14 h-14 bg-primary text-primary-content flex items-center justify-center shadow-lg hover:bg-primary/90 active:bg-primary/80 transition-colors"
         >
           <Plus size={26} strokeWidth={2} />
@@ -42,7 +42,7 @@ export default function PicsComposeFab({ onPostCreated }) {
         autoOpenFilePicker
         mediaAccept="image/*"
         onPostCreated={() => { setOpen(false); onPostCreated?.() }}
-        prompt={t('pics.composerPrompt', { defaultValue: 'Add a photo…' })}
+        prompt={t('pics.composerPrompt')}
       />
     </>
   )

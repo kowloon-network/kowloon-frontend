@@ -138,12 +138,12 @@ export default function GroupPage() {
         else setJoined(true)
       }
     } catch (err) {
-      setJoinError(err?.message || t('group.joinFailed', { defaultValue: "That didn't work. Please try again." }))
+      setJoinError(err?.message || t('group.joinFailed'))
     }
   }
 
   const handleDelete = async () => {
-    if (!window.confirm(t('group.confirmDelete', { defaultValue: 'Delete this group? This cannot be undone.' }))) return
+    if (!window.confirm(t('group.confirmDelete'))) return
     setDeleting(true)
     try {
       await client.activities.deleteGroup({ groupId: id })
@@ -229,7 +229,7 @@ export default function GroupPage() {
               <span>·</span>
               <span className="flex items-center gap-1">
                 <Users size={10} />
-                {(group.memberCount ?? members.length).toLocaleString()} {t('group.members', { defaultValue: 'members' })}
+                {t('common.members', { count: group.memberCount ?? members.length })}
               </span>
               {group.location?.name && (
                 <>
@@ -282,7 +282,7 @@ export default function GroupPage() {
                 onClick={() => setSharing(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
               >
-                <Share2 size={12} /> {t('group.share', { defaultValue: 'Share' })}
+                <Share2 size={12} /> {t('group.share')}
               </button>
             )}
             <button
@@ -290,8 +290,8 @@ export default function GroupPage() {
               className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
             >
               {copied
-                ? <><Check size={12} /> {t('group.copied', { defaultValue: 'Copied' })}</>
-                : <><Copy size={12} /> {t('group.copyLink', { defaultValue: 'Copy link' })}</>
+                ? <><Check size={12} /> {t('group.copied')}</>
+                : <><Copy size={12} /> {t('group.copyLink')}</>
               }
             </button>
             {isLoggedIn && !isOwner && (joined || canJoin) && (
@@ -304,12 +304,12 @@ export default function GroupPage() {
                 }`}
               >
                 {joined
-                  ? <><UserCheck size={12} /> {t('group.joined', { defaultValue: 'Joined' })}</>
+                  ? <><UserCheck size={12} /> {t('group.joined')}</>
                   : requested
-                    ? <><UserCheck size={12} /> {t('group.requested', { defaultValue: 'Requested' })}</>
+                    ? <><UserCheck size={12} /> {t('group.requested')}</>
                   : needsApproval
-                    ? <><UserPlus size={12} /> {t('group.requestJoin', { defaultValue: 'Request to Join' })}</>
-                    : <><UserPlus size={12} /> {t('group.join', { defaultValue: 'Join' })}</>
+                    ? <><UserPlus size={12} /> {t('group.requestJoin')}</>
+                    : <><UserPlus size={12} /> {t('group.join')}</>
                 }
               </button>
             )}
@@ -319,8 +319,8 @@ export default function GroupPage() {
             {isLoggedIn && !isOwner && !joined && !canJoin && (
               <span className="font-ui text-xs uppercase tracking-widest text-base-content/40">
                 {groupIsRemote
-                  ? t('group.otherServerOnly', { defaultValue: 'Only members of {{domain}} can join for now', domain: groupDomain })
-                  : t('group.inviteOnly', { defaultValue: 'Invite only' })}
+                  ? t('group.otherServerOnly', {  domain: groupDomain })
+                  : t('group.inviteOnly')}
               </span>
             )}
             {isLoggedIn && !isOwner && (
@@ -328,7 +328,7 @@ export default function GroupPage() {
                 onClick={() => setReportOpen(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
               >
-                <Flag size={12} /> {t('group.report', { defaultValue: 'Report' })}
+                <Flag size={12} /> {t('group.report')}
               </button>
             )}
             {(authUser?.isServerAdmin || authUser?.isServerMod) && (
@@ -336,7 +336,7 @@ export default function GroupPage() {
                 onClick={() => setDiscoveryOpen(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
               >
-                <Compass size={12} /> {t('discovery.addTitle', { defaultValue: 'Add to Discovery' })}
+                <Compass size={12} /> {t('discovery.addTitle')}
               </button>
             )}
             {isOwner && (
@@ -345,13 +345,13 @@ export default function GroupPage() {
                   to={`/groups/${encodeURIComponent(group.id)}/pending`}
                   className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
                 >
-                  <Inbox size={12} /> {t('group.pending', { defaultValue: 'Pending' })}
+                  <Inbox size={12} /> {t('group.pending')}
                 </Link>
                 <Link
                   to={`/groups/${encodeURIComponent(group.id)}/edit`}
                   className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
                 >
-                  <Pencil size={12} /> {t('common.edit', { defaultValue: 'Edit' })}
+                  <Pencil size={12} /> {t('common.edit')}
                 </Link>
                 <button
                   onClick={handleDelete}
@@ -360,8 +360,8 @@ export default function GroupPage() {
                 >
                   <Trash2 size={12} />
                   {deleting
-                    ? t('common.deleting', { defaultValue: 'Deleting…' })
-                    : t('common.delete', { defaultValue: 'Delete' })
+                    ? t('common.deleting')
+                    : t('common.delete')
                   }
                 </button>
               </>
@@ -373,7 +373,7 @@ export default function GroupPage() {
       {/* Members */}
       {members.length > 0 && (
         <div className="flex flex-col gap-3">
-          <h2 className="font-display text-2xl tracking-wide">{t('group.members', { defaultValue: 'Members' })}</h2>
+          <h2 className="font-display text-2xl tracking-wide">{t('group.members')}</h2>
           <div className="flex flex-col gap-0 border-t border-base-300">
             {visibleMembers.map((member) => (
               <Link
@@ -393,7 +393,7 @@ export default function GroupPage() {
                 </div>
                 {member.id === group.actor?.id && (
                   <span className="ml-auto font-ui text-xs uppercase tracking-widest text-base-content/40 shrink-0">
-                    {t('group.owner', { defaultValue: 'Owner' })}
+                    {t('group.owner')}
                   </span>
                 )}
               </Link>
@@ -406,8 +406,8 @@ export default function GroupPage() {
               className="self-start flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:text-primary transition-colors"
             >
               {showAllMembers
-                ? <><ChevronUp size={13} /> {t('group.showFewer', { defaultValue: 'Show less' })}</>
-                : <><ChevronDown size={13} /> {t('group.showAll', { count: members.length, defaultValue: `All ${members.length} members` })}</>
+                ? <><ChevronUp size={13} /> {t('group.showFewer')}</>
+                : <><ChevronDown size={13} /> {t('group.showAll', { count: members.length })}</>
               }
             </button>
           )}
@@ -438,7 +438,7 @@ export default function GroupPage() {
             onOpenChange={setComposerOpen}
             onPostCreated={() => setRefreshKey((k) => k + 1)}
             initialValues={{ to: id, type: composerType }}
-            prompt={t('composer.promptGroup', { name: group?.name ?? '…', defaultValue: `Write a post to ${group?.name ?? '…'}…` })}
+            prompt={t('composer.promptGroup', { name: group?.name ?? '…' })}
           />
           <ComposeFab onSelectType={(type) => { setComposerType(type); setComposerOpen(true) }} />
         </>
@@ -460,7 +460,7 @@ export default function GroupPage() {
           }}
           onClose={() => setSharing(false)}
           onPostCreated={() => setSharing(false)}
-          prompt={t('composer.shareGroupPrompt', { defaultValue: 'Share this group…' })}
+          prompt={t('composer.shareGroupPrompt')}
         />
       )}
 

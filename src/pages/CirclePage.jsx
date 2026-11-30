@@ -135,7 +135,7 @@ function AddMemberRow({ circleId, onAdded }) {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={t('circle.addMemberPlaceholder', { defaultValue: 'Name, @handle, or @user@other.server' })}
+          placeholder={t('circle.addMemberPlaceholder')}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="none"
@@ -167,7 +167,7 @@ function AddMemberRow({ circleId, onAdded }) {
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/80 transition-colors disabled:opacity-40"
               >
                 {adding === user.id ? <Loader size={11} className="animate-spin" /> : <UserPlus size={11} />}
-                {t('circle.addMember', { defaultValue: 'Add' })}
+                {t('circle.addMember')}
               </button>
             </div>
           ))}
@@ -346,7 +346,7 @@ export default function CirclePage() {
   }
 
   const handleDelete = async () => {
-    if (!window.confirm(t('circle.confirmDelete', { defaultValue: 'Delete this circle? This cannot be undone.' }))) return
+    if (!window.confirm(t('circle.confirmDelete'))) return
     setDeleting(true)
     try {
       await client.activities.deleteCircle({ circleId: circle.id })
@@ -436,7 +436,7 @@ export default function CirclePage() {
             type="button"
             onClick={() => editing && !isSystem && iconInputRef.current?.click()}
             className={editing && !isSystem ? 'cursor-pointer opacity-80 hover:opacity-100 transition-opacity shrink-0' : 'shrink-0 cursor-default'}
-            aria-label={editing && !isSystem ? t('circle.changeIcon', { defaultValue: 'Change icon' }) : undefined}
+            aria-label={editing && !isSystem ? t('circle.changeIcon') : undefined}
           >
             {currentIcon
               ? <img src={sizedUrl(currentIcon, 200)} alt={circle.name} className="w-20 h-20 object-cover" style={hexMask} />
@@ -473,9 +473,9 @@ export default function CirclePage() {
                 </Link>
               )}
               <span>·</span>
-              <span>{members.length} {t('circle.members', { defaultValue: 'members' })}</span>
+              <span>{t('common.members', { count: members.length })}</span>
               {reactCount > 0 && (
-                <><span>·</span><span>{reactCount} {t('circle.reacts', { defaultValue: 'reacts' })}</span></>
+                <><span>·</span><span>{reactCount} {t('circle.reacts')}</span></>
               )}
             </div>
 
@@ -495,7 +495,7 @@ export default function CirclePage() {
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center gap-3">
                   <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-                    {t('circle.visibility', { defaultValue: 'Visibility' })}
+                    {t('circle.visibility')}
                   </label>
                   <select
                     value={editTo}
@@ -510,12 +510,8 @@ export default function CirclePage() {
                 {(isBlockedCircle || isMutedCircle) && editTo === '@public' && (
                   <p className="font-ui text-xs text-base-content/60 max-w-md">
                     {isBlockedCircle
-                      ? t('circle.publicBlockedWarning', {
-                          defaultValue: "This isn't a display setting — anyone, including the people and servers on this list, will be able to browse who you've blocked. Some people use a public blocklist on purpose, as a community-defense signal. Private by default; you're choosing to share it.",
-                        })
-                      : t('circle.publicMutedWarning', {
-                          defaultValue: "This isn't a display setting — anyone will be able to browse who you've muted. Private by default; you're choosing to share it.",
-                        })}
+                      ? t('circle.publicBlockedWarning')
+                      : t('circle.publicMutedWarning')}
                   </p>
                 )}
               </div>
@@ -543,14 +539,14 @@ export default function CirclePage() {
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/80 transition-colors disabled:opacity-40"
                 >
                   {saving ? <Loader size={12} className="animate-spin" /> : <Check size={12} />}
-                  {t('common.save', { defaultValue: 'Save' })}
+                  {t('common.save')}
                 </button>
                 <button
                   onClick={cancelEditing}
                   disabled={saving}
                   className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
                 >
-                  <X size={12} /> {t('common.cancel', { defaultValue: 'Cancel' })}
+                  <X size={12} /> {t('common.cancel')}
                 </button>
               </>
             ) : (
@@ -575,7 +571,7 @@ export default function CirclePage() {
                     }`}
                   >
                     <Heart size={12} fill={reacted ? 'currentColor' : 'none'} />
-                    {reactCount > 0 ? reactCount : t('circle.heart', { defaultValue: 'Heart' })}
+                    {reactCount > 0 ? reactCount : t('circle.heart')}
                   </button>
                 )}
                 {(authUser?.isServerAdmin || authUser?.isServerMod) && (
@@ -583,7 +579,7 @@ export default function CirclePage() {
                     onClick={() => setDiscoveryOpen(true)}
                     className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
                   >
-                    <Compass size={12} /> {t('discovery.addTitle', { defaultValue: 'Add to Discovery' })}
+                    <Compass size={12} /> {t('discovery.addTitle')}
                   </button>
                 )}
                 {canManage && (
@@ -593,7 +589,7 @@ export default function CirclePage() {
                       className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
                     >
                       <Pencil size={12} />
-                      {isSystem ? t('circle.editVisibility', { defaultValue: 'Edit Visibility' }) : t('common.edit')}
+                      {isSystem ? t('circle.editVisibility') : t('common.edit')}
                     </button>
                     {/* System circles (Following, Groups, Blocked, Muted, …) are
                         fixed identity — never deletable, see isSystem above. */}
@@ -603,7 +599,7 @@ export default function CirclePage() {
                         disabled={deleting}
                         className="flex items-center gap-1.5 px-3 py-1.5 border border-error/40 font-ui text-xs uppercase tracking-widest text-error/60 hover:border-error hover:text-error disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                       >
-                        <Trash2 size={12} /> {deleting ? t('common.deleting', { defaultValue: 'Deleting…' }) : t('common.delete')}
+                        <Trash2 size={12} /> {deleting ? t('common.deleting') : t('common.delete')}
                       </button>
                     )}
                   </>
@@ -657,7 +653,7 @@ export default function CirclePage() {
           </div>
         ) : (
           <p className="font-ui text-sm uppercase tracking-widest text-base-content/45">
-            {t('circle.noMembers', { defaultValue: 'No members yet.' })}
+            {t('circle.noMembers')}
           </p>
         )}
       </div>
@@ -678,25 +674,23 @@ export default function CirclePage() {
           }}
           onClose={() => setSharing(false)}
           onPostCreated={() => setSharing(false)}
-          prompt={t('composer.shareCirclePrompt', { defaultValue: 'Share this circle\u2026' })}
+          prompt={t('composer.shareCirclePrompt')}
         />
       )}
 
       {confirmUnblock && (
         <Modal
           open
-          title={t('circle.unblockTitle', { defaultValue: 'Unblock?' })}
+          title={t('circle.unblockTitle')}
           onClose={() => setConfirmUnblock(null)}
         >
           <p className="font-reading text-base text-base-content/80 leading-relaxed mb-5">
             {isServerMember(confirmUnblock.id)
               ? t('circle.unblockServerBody', {
                   domain: confirmUnblock.id.slice(1),
-                  defaultValue: `Unblock the whole server ${confirmUnblock.id.slice(1)}? Everyone on that server will be able to reach you again.`,
                 })
               : t('circle.unblockUserBody', {
                   name: confirmUnblock.name ?? confirmUnblock.id,
-                  defaultValue: `Unblock ${confirmUnblock.name ?? confirmUnblock.id}? They'll be able to interact with you again.`,
                 })}
           </p>
           <div className="flex items-center justify-end gap-3">
@@ -704,13 +698,13 @@ export default function CirclePage() {
               onClick={() => setConfirmUnblock(null)}
               className="px-4 py-2 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
             >
-              {t('common.cancel', { defaultValue: 'Cancel' })}
+              {t('common.cancel')}
             </button>
             <button
               onClick={confirmUnblockNow}
               className="px-4 py-2 bg-error text-error-content font-ui text-xs uppercase tracking-widest hover:opacity-90 transition-opacity"
             >
-              {t('circle.unblockConfirm', { defaultValue: 'Unblock' })}
+              {t('circle.unblockConfirm')}
             </button>
           </div>
         </Modal>

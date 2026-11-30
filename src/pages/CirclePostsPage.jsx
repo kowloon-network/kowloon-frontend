@@ -65,13 +65,13 @@ export default function CirclePostsPage() {
       <div className="flex flex-col gap-4 py-16 items-center">
         <p className="font-display text-5xl text-base-content/20">404</p>
         <p className="font-ui text-xs uppercase tracking-widest text-base-content/40">
-          {t('circle.notFound', { defaultValue: 'Feed not found' })}
+          {t('circle.notFound')}
         </p>
         <button
           onClick={() => navigate(-1)}
           className="mt-4 font-ui text-xs uppercase tracking-widest text-base-content/40 hover:text-primary transition-colors flex items-center gap-1.5"
         >
-          <ArrowLeft size={13} /> {t('common.goBack', { defaultValue: 'Go back' })}
+          <ArrowLeft size={13} /> {t('common.goBack')}
         </button>
       </div>
     )
@@ -89,7 +89,7 @@ export default function CirclePostsPage() {
           <ArrowLeft size={13} /> {circle?.name ?? '…'}
         </Link>
         <h1 className="font-display text-4xl leading-none tracking-wide">
-          {t('circle.posts', { defaultValue: 'Posts' })}
+          {t('circle.posts')}
         </h1>
       </div>
 
@@ -116,7 +116,7 @@ export default function CirclePostsPage() {
             onOpenChange={setComposerOpen}
             onPostCreated={() => setRefreshKey((k) => k + 1)}
             initialValues={{ to: circleId, type: composerType }}
-            prompt={t('composer.promptCircle', { name: circle?.name ?? '…', defaultValue: `Write a post to ${circle?.name ?? '…'}…` })}
+            prompt={t('composer.promptCircle', { name: circle?.name ?? '…' })}
           />
           <ComposeFab onSelectType={(type) => { setComposerType(type); setComposerOpen(true) }} />
         </>

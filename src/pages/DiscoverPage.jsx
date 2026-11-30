@@ -108,7 +108,7 @@ function CircleCard({ circle, isLoggedIn, client }) {
                   <span>·</span>
                 </>
               )}
-              <span>{circle.memberCount ?? 0} {t('circle.members', { defaultValue: 'members' })}</span>
+              <span>{t('common.members', { count: circle.memberCount ?? 0 })}</span>
             </div>
           </div>
 
@@ -297,7 +297,7 @@ export default function DiscoverPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('search.placeholder', { defaultValue: 'Search for people...' })}
+            placeholder={t('search.peoplePlaceholder')}
             className="w-full bg-black/30 border border-white/15 pl-9 pr-4 py-2.5 font-ui text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white/40"
           />
         </div>

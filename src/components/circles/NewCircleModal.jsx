@@ -93,19 +93,19 @@ export default function NewCircleModal({ onClose, onCreated }) {
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label={t('circle.newTitle', { defaultValue: 'New Circle' })}
+        aria-label={t('circle.newTitle')}
         className="relative w-full max-w-2xl bg-base-100 border-2 border-base-300 shadow-xl mx-4 my-auto"
       >
 
         {/* Header — modal owns the title, form is rendered embedded */}
         <div className="flex items-center justify-between px-6 py-4 border-b-2 border-base-300">
           <h2 className="font-display text-3xl leading-none tracking-wide">
-            {t('circle.newTitle', { defaultValue: 'New Circle' })}
+            {t('circle.newTitle')}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label={t('common.close', { defaultValue: 'Close' })}
+            aria-label={t('common.close')}
             className="text-base-content/40 hover:text-base-content transition-colors"
           >
             <X size={18} />

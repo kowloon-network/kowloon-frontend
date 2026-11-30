@@ -47,11 +47,11 @@ function CircleCard({ circle, isOwner }) {
               {circle.name}
             </Link>
             <div className="flex items-center gap-2 font-ui text-xs uppercase tracking-widest text-base-content/60">
-              <span>{(circle.memberCount ?? 0).toLocaleString()} {t('circle.members', { defaultValue: 'members' })}</span>
+              <span>{t('common.members', { count: circle.memberCount ?? 0 })}</span>
               {(circle.reactCount ?? 0) > 0 && (
                 <>
                   <span>·</span>
-                  <span>{circle.reactCount} {t('circle.reacts', { defaultValue: 'reacts' })}</span>
+                  <span>{circle.reactCount} {t('circle.reacts')}</span>
                 </>
               )}
               {circle.to && circle.to !== '@public' && (
@@ -141,11 +141,11 @@ export default function UserCirclesPage() {
         <div className="flex items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h1 className="font-display text-4xl leading-none tracking-wide">
-              {t('circle.circles', { defaultValue: 'Circles' })}
+              {t('circle.circles')}
             </h1>
             {isOwner && totalItems > 0 && !loading && (
               <p className="font-ui text-sm uppercase tracking-widest text-base-content/50 mt-1">
-                {totalItems.toLocaleString()} {t('circles.total', { defaultValue: 'circles' })}
+                {totalItems.toLocaleString()} {t('circles.total')}
               </p>
             )}
           </div>
@@ -155,7 +155,7 @@ export default function UserCirclesPage() {
               state={{ to: '@public' }}
               className="px-4 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/80 transition-colors shrink-0"
             >
-              {t('circle.create', { defaultValue: 'Create Circle' })}
+              {t('circle.create')}
             </Link>
           )}
         </div>
@@ -163,7 +163,7 @@ export default function UserCirclesPage() {
 
       {/* Content */}
       {!isOwner ? (
-        <EmptyState message={t('circles.private', { defaultValue: "This user's circles are only visible to them." })} />
+        <EmptyState message={t('circles.private')} />
       ) : loading ? (
         <Spinner centered />
       ) : error ? (

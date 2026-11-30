@@ -411,7 +411,7 @@ export default function ServerPage() {
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-primary hover:opacity-70 transition-opacity"
           >
-            <ExternalLink size={11} /> {t('server.visit', { defaultValue: `Visit ${domain}` })}
+            <ExternalLink size={11} /> {t('server.visit', { domain })}
           </a>
           {authUser && (
             <ServerMoreMenu domain={domain} client={client} authUser={authUser} />

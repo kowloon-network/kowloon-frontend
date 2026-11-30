@@ -575,8 +575,8 @@ export default function SearchPage() {
         setGoToResult(null)
         setGoToError(
           err?.statusCode === 404
-            ? t('search.goToNotFound', { defaultValue: "Nothing found at that ID — it may not exist, or you may not have access to it." })
-            : t('search.goToFailed', { defaultValue: 'Could not look that up.' })
+            ? t('search.goToNotFound')
+            : t('search.goToFailed')
         )
       })
       .finally(() => { if (!cancelled) setGoToLoading(false) })
@@ -594,12 +594,12 @@ export default function SearchPage() {
     CONTENT_TYPES.every((ct) => (sections[ct]?.length ?? 0) === 0)
 
   const TYPE_LABELS = {
-    all:    t('search.all',    { defaultValue: 'All' }),
-    posts:  t('search.posts',  { defaultValue: 'Posts' }),
-    users:  t('search.users',  { defaultValue: 'Users' }),
-    groups: t('search.groups', { defaultValue: 'Groups' }),
-    pages:  t('search.pages',  { defaultValue: 'Pages' }),
-    bookmarks: t('search.bookmarks', { defaultValue: 'Bookmarks' }),
+    all:    t('search.all'),
+    posts:  t('search.posts'),
+    users:  t('search.users'),
+    groups: t('search.groups'),
+    pages:  t('search.pages'),
+    bookmarks: t('search.bookmarks'),
   }
 
   return (
@@ -617,13 +617,13 @@ export default function SearchPage() {
             type="search"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder={t('search.placeholder', { defaultValue: 'Search…' })}
+            placeholder={t('search.placeholder')}
             autoFocus
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="none"
             spellCheck="false"
-            aria-label={t('search.placeholder', { defaultValue: 'Search' })}
+            aria-label={t('common.search')}
             className="w-full pl-9 pr-9 py-2.5 bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-ui text-sm text-base-content placeholder:text-base-content/30 transition-colors"
           />
           {inputValue && (
@@ -673,14 +673,14 @@ export default function SearchPage() {
       {isGoToQuery && (
         <div className="flex flex-col gap-2">
           <p className="font-ui text-[10px] uppercase tracking-widest text-base-content/40">
-            {t('search.goTo', { defaultValue: 'Go to' })}
+            {t('search.goTo')}
           </p>
           {goToLoading ? (
             <Spinner />
           ) : goToResult ? (
             <GoToResultCard item={goToResult} />
           ) : (
-            <EmptyState message={goToError || t('search.goToNotFound', { defaultValue: 'Nothing found at that ID.' })} />
+            <EmptyState message={goToError || t('search.goToNotFoundShort')} />
           )}
         </div>
       )}
@@ -691,7 +691,7 @@ export default function SearchPage() {
         <div className="py-16 text-center">
           <Search size={28} className="mx-auto mb-4 text-base-content/20" />
           <p className="font-ui text-sm uppercase tracking-widest text-base-content/40">
-            {t('search.prompt', { defaultValue: 'Type to search' })}
+            {t('search.prompt')}
           </p>
         </div>
       )}
@@ -699,14 +699,14 @@ export default function SearchPage() {
       {/* "All" tab — a first page of each type, each with a "See all" jump. */}
       {!loading && q && type === 'all' && (
         allEmpty && !isServerQuery && !isGoToQuery ? (
-          <EmptyState message={t('search.noResults', { defaultValue: `No results for "${query}"` })} />
+          <EmptyState message={t('search.noResults', { query })} />
         ) : (
           <div className="flex flex-col gap-2">
             {/* Partial cached-server matches — never the exact @domain shown by
                 the live lookup above. */}
             {partialServers.length > 0 && (
               <div>
-                <SectionHeader title={t('search.servers', { defaultValue: 'Servers' })} count={partialServers.length} />
+                <SectionHeader title={t('search.servers')} count={partialServers.length} />
                 {partialServers.map((s) => (
                   <ServerResultCard key={s.domain} server={s} domain={s.domain} />
                 ))}
@@ -736,7 +736,7 @@ export default function SearchPage() {
       {/* Single-type tab — one paginated list with "Load more". */}
       {!loading && q && type !== 'all' && (
         list.length === 0 && !isServerQuery ? (
-          <EmptyState message={t('search.noResults', { defaultValue: `No results for "${query}"` })} />
+          <EmptyState message={t('search.noResults', { query })} />
         ) : (
           <div className="flex flex-col gap-2">
             {list.map((item) => (
@@ -750,8 +750,8 @@ export default function SearchPage() {
                   className="px-6 py-2.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
                 >
                   {loadingMore
-                    ? t('search.loading', { defaultValue: 'Loading…' })
-                    : t('search.loadMore', { defaultValue: 'Load more' })}
+                    ? t('search.loading')
+                    : t('search.loadMore')}
                 </button>
               </div>
             )}

@@ -149,7 +149,7 @@ export function ShareButton({ post, t, user }) {
           initialValues={initialValues}
           onClose={() => setSharing(false)}
           onPostCreated={() => setSharing(false)}
-          prompt={t('composer.sharePrompt', { defaultValue: 'Share this post\u2026' })}
+          prompt={t('composer.sharePrompt')}
         />
       )}
     </>

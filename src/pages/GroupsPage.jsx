@@ -145,7 +145,7 @@ function GroupBrowseCard({ group, isLoggedIn }) {
               )}
               <span className="flex items-center gap-1">
                 <Users size={10} />
-                {(group.memberCount ?? 0).toLocaleString()} {t('group.members', { defaultValue: 'members' })}
+                {t('common.members', { count: group.memberCount ?? 0 })}
               </span>
               {group.location?.name && (
                 <>
@@ -166,7 +166,7 @@ function GroupBrowseCard({ group, isLoggedIn }) {
               to={`/groups/${encodeURIComponent(group.id)}`}
               className="shrink-0 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
             >
-              {t('group.view', { defaultValue: 'View' })}
+              {t('group.view')}
             </Link>
           )}
         </div>
@@ -259,11 +259,11 @@ export default function GroupsPage() {
       <div className="flex items-end justify-between border-b-2 border-base-300 pb-4">
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-3xl tracking-wide leading-none">
-            {t('groups.browse', { defaultValue: 'Groups' })}
+            {t('groups.browse')}
           </h1>
           {tab === 'browse' && totalItems > 0 && !loading && (
             <p className="font-ui text-sm uppercase tracking-widest text-base-content/50">
-              {totalItems.toLocaleString()} {t('groups.total', { defaultValue: 'groups' })}
+              {totalItems.toLocaleString()} {t('groups.total')}
             </p>
           )}
         </div>
@@ -279,7 +279,7 @@ export default function GroupsPage() {
                   : 'text-base-content/60 hover:text-base-content hover:bg-base-200'
               }`}
             >
-              {t('sort.newest', { defaultValue: 'Newest' })}
+              {t('sort.newest')}
             </button>
             <button
               onClick={() => handleSort('popular')}
@@ -289,7 +289,7 @@ export default function GroupsPage() {
                   : 'text-base-content/60 hover:text-base-content hover:bg-base-200'
               }`}
             >
-              {t('sort.popular', { defaultValue: 'Popular' })}
+              {t('sort.popular')}
             </button>
           </div>
           )}
@@ -302,7 +302,7 @@ export default function GroupsPage() {
           className="flex items-center justify-center gap-2 py-3.5 bg-primary text-primary-content font-ui text-sm uppercase tracking-widest hover:bg-primary/80 transition-colors"
         >
           <Plus size={16} strokeWidth={2.25} />
-          {t('group.new', { defaultValue: 'Create Group' })}
+          {t('group.new')}
         </Link>
       )}
 
@@ -317,7 +317,7 @@ export default function GroupsPage() {
                 : 'border-transparent text-base-content/50 hover:text-base-content'
             }`}
           >
-            {t('groups.mine', { defaultValue: 'My Groups' })}
+            {t('groups.mine')}
           </button>
           <button
             onClick={() => setTab('browse')}
@@ -327,7 +327,7 @@ export default function GroupsPage() {
                 : 'border-transparent text-base-content/50 hover:text-base-content'
             }`}
           >
-            {t('groups.browseTab', { defaultValue: 'Browse' })}
+            {t('groups.browseTab')}
           </button>
         </div>
       )}
@@ -338,7 +338,7 @@ export default function GroupsPage() {
           {mineLoading && <Spinner centered />}
           {!mineLoading && mineError && <ErrorState message={mineError} onRetry={loadMine} />}
           {!mineLoading && !mineError && mine.length === 0 && (
-            <EmptyState message={t('groups.mineEmpty', { defaultValue: 'You haven’t joined any groups yet.' })} />
+            <EmptyState message={t('groups.mineEmpty')} />
           )}
           {!mineLoading && !mineError && mine.length > 0 && (
             <div className="flex flex-col">
@@ -355,7 +355,7 @@ export default function GroupsPage() {
       {loading && <Spinner centered />}
       {!loading && error && <ErrorState message={error} onRetry={() => load(sort, page)} />}
       {!loading && !error && groups.length === 0 && (
-        <EmptyState message={t('groups.empty', { defaultValue: 'No groups found.' })} />
+        <EmptyState message={t('groups.empty')} />
       )}
       {!loading && !error && groups.length > 0 && (
         <div className="flex flex-col">
@@ -373,17 +373,17 @@ export default function GroupsPage() {
             disabled={page <= 1}
             className="px-4 py-2 font-ui text-xs uppercase tracking-widest border border-base-300 text-base-content/60 hover:text-base-content hover:border-base-content transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
-            {t('pagination.prev', { defaultValue: 'Previous' })}
+            {t('pagination.prev')}
           </button>
           <span className="font-ui text-xs uppercase tracking-widest text-base-content/50">
-            {t('pagination.pageOf', { page, total: totalPages, defaultValue: `Page ${page} of ${totalPages}` })}
+            {t('pagination.pageOf', { page, total: totalPages })}
           </span>
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page >= totalPages}
             className="px-4 py-2 font-ui text-xs uppercase tracking-widest border border-base-300 text-base-content/60 hover:text-base-content hover:border-base-content transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
-            {t('pagination.next', { defaultValue: 'Next' })}
+            {t('pagination.next')}
           </button>
         </div>
       )}
