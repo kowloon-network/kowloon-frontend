@@ -43,6 +43,8 @@ export default function GroupPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError]     = useState(null)
   const [joined, setJoined]   = useState(false)
+  const [requested, setRequested] = useState(false)
+  const [joinError, setJoinError] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [showAllMembers, setShowAllMembers] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
@@ -120,16 +122,24 @@ export default function GroupPage() {
     client && group ? fetchPosts : null
   )
 
+  // A join to an approval-only group is a REQUEST: the server answers
+  // status "pending", and the button must say so rather than "Joined".
+  // Failures are shown, not swallowed (2026-11-29 audit).
   const handleJoinToggle = async () => {
-    if (!client) return
+    if (!client || requested) return
+    setJoinError(null)
     try {
       if (joined) {
         await client.activities.leaveGroup({ groupId: id })
+        setJoined(false)
       } else {
-        await client.activities.joinGroup({ groupId: id })
+        const res = await client.activities.joinGroup({ groupId: id })
+        if (res?.result?.status === 'pending') setRequested(true)
+        else setJoined(true)
       }
-      setJoined((j) => !j)
-    } catch {}
+    } catch (err) {
+      setJoinError(err?.message || t('group.joinFailed', { defaultValue: "That didn't work. Please try again." }))
+    }
   }
 
   const handleDelete = async () => {
@@ -295,11 +305,16 @@ export default function GroupPage() {
               >
                 {joined
                   ? <><UserCheck size={12} /> {t('group.joined', { defaultValue: 'Joined' })}</>
+                  : requested
+                    ? <><UserCheck size={12} /> {t('group.requested', { defaultValue: 'Requested' })}</>
                   : needsApproval
                     ? <><UserPlus size={12} /> {t('group.requestJoin', { defaultValue: 'Request to Join' })}</>
                     : <><UserPlus size={12} /> {t('group.join', { defaultValue: 'Join' })}</>
                 }
               </button>
+            )}
+            {joinError && (
+              <p role="alert" className="font-ui text-xs text-error">{joinError}</p>
             )}
             {isLoggedIn && !isOwner && !joined && !canJoin && (
               <span className="font-ui text-xs uppercase tracking-widest text-base-content/40">
