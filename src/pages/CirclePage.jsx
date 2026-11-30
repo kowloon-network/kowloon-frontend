@@ -571,7 +571,7 @@ export default function CirclePage() {
                 {isLoggedIn && (
                   <button
                     onClick={handleReact}
-                    disabled={reacting || reacted}
+                    disabled={reacting}
                     aria-pressed={reacted}
                     aria-label={reactCount > 0
                       ? t('circle.a11y.heartWithCount', { count: reactCount })
