@@ -3,12 +3,14 @@
 // type, not just the current one). "More Posts By {name}". Renders nothing if
 // there are none. Issue #32 — matches the mobile app.
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useClient } from '../../hooks/useClient'
 import PostCard from './PostCard'
 
 const COUNT = 2
 
 export default function MorePostsByAuthor({ post }) {
+  const { t } = useTranslation()
   const client = useClient()
   const [items, setItems] = useState([])
 
@@ -30,12 +32,12 @@ export default function MorePostsByAuthor({ post }) {
 
   if (items.length === 0) return null
 
-  const name = post.actor?.name || post.actor?.id || 'this author'
+  const name = post.actor?.name || post.actor?.id || t('post.thisAuthor')
 
   return (
     <section className="flex flex-col border-t-2 border-base-300 pt-6">
       <h2 className="font-display text-2xl tracking-wide mb-2">
-        More Posts By {name}
+        {t('post.moreBy', { name })}
       </h2>
       <div className="flex flex-col">
         {items.map((p) => (

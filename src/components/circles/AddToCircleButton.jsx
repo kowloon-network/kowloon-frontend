@@ -68,12 +68,12 @@ export default function AddToCircleButton({ user }) {
       await client.activities.addToCircle({ circleId: circle.id, memberId: user.id })
       setAddedIds((prev) => new Set([...prev, circle.id]))
       toast.success(
-        t('user.addedToCircle', { defaultValue: 'Added {{name}} to {{circle}}', name: displayName, circle: circle.name }),
-        { action: { label: t('user.viewCircle', { defaultValue: 'View' }), to: `/circles/${encodeURIComponent(circle.id)}` } }
+        t('profile.addedToCircle', { name: displayName, circle: circle.name }),
+        { action: { label: t('profile.view'), to: `/circles/${encodeURIComponent(circle.id)}` } }
       )
     } catch (err) {
       toast.error(
-        t('user.addToCircleFailed', { defaultValue: "Couldn't add to {{circle}}", circle: circle.name }),
+        t('profile.addToCircleFailed', { circle: circle.name }),
         { detail: err?.message }
       )
     } finally {
@@ -91,7 +91,7 @@ export default function AddToCircleButton({ user }) {
         onClick={() => setOpen(true)}
         className="flex-1 flex items-center justify-center py-2.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/90 transition-colors"
       >
-        {t('user.addToCircle', { defaultValue: 'Add to Circle' })}
+        {t('profile.addToCircle')}
       </button>
 
       {/* Focus trap: focus starts in search, Tab stays in the dialog, and
@@ -113,18 +113,18 @@ export default function AddToCircleButton({ user }) {
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            aria-label={t('user.addToCircle', { defaultValue: 'Add to Circle' })}
+            aria-label={t('profile.addToCircle')}
             className="fixed inset-x-2 top-6 bottom-6 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:top-16 sm:bottom-16 sm:w-full sm:max-w-md bg-base-100 border-2 border-secondary z-[90] flex flex-col"
           >
             {/* Header */}
             <div className="shrink-0 flex items-center gap-3 px-5 py-4 border-b-2 border-base-300">
               <p className="font-display text-lg leading-tight tracking-wide flex-1 min-w-0 truncate">
-                {t('user.addNameToCircle', { defaultValue: 'Add {{name}} to Circle', name: displayName })}
+                {t('profile.addToCircleTitle', { name: displayName })}
               </p>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label={t('common.close', { defaultValue: 'Close' })}
+                aria-label={t('common.close')}
                 className="p-1 text-base-content/60 hover:text-base-content transition-colors"
               >
                 <X size={18} />
@@ -138,7 +138,7 @@ export default function AddToCircleButton({ user }) {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={t('user.searchYourCircles', { defaultValue: 'Search your circles…' })}
+                placeholder={t('profile.searchCircles')}
                 className="w-full bg-base-200 px-3 py-2 font-ui text-sm text-base-content placeholder:text-base-content/35 outline-none"
               />
             </div>
@@ -147,13 +147,13 @@ export default function AddToCircleButton({ user }) {
             <div className="flex-1 min-h-0 overflow-y-auto">
               {status === 'loading' && myCircles.length === 0 ? (
                 <div className="px-6 py-10 text-center font-ui text-sm text-base-content/40">
-                  {t('common.loading', { defaultValue: 'Loading…' })}
+                  {t('common.loading')}
                 </div>
               ) : filtered.length === 0 ? (
                 <p className="px-6 py-10 text-center font-ui text-sm text-base-content/55">
                   {myCircles.length === 0
-                    ? t('circle.noCirclesCreateFirst', { defaultValue: 'No circles yet. Create one first.' })
-                    : t('feed.noMatchesCircles', { defaultValue: 'No circles match.' })}
+                    ? t('profile.noCirclesCreateFirst')
+                    : t('profile.noCirclesMatch')}
                 </p>
               ) : (
                 filtered.map((circle) => {
@@ -173,7 +173,7 @@ export default function AddToCircleButton({ user }) {
                         </span>
                         {typeof circle.memberCount === 'number' && (
                           <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40 mt-0.5">
-                            {circle.memberCount.toLocaleString()} {t('circle.membersLower', { defaultValue: 'members' })}
+                            {t('common.members', { count: circle.memberCount })}
                           </span>
                         )}
                       </span>

@@ -69,7 +69,8 @@ function FeedDefaultsMenu({ view, activeTypes, defaultView, defaultTypes, onSetD
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        title={t('feed.defaults', { defaultValue: 'Feed defaults' })}
+        title={t('feed.defaults')}
+        aria-label={t('feed.defaults')}
         className="p-1 text-base-content/55 hover:text-base-content transition-colors"
       >
         <MoreVertical size={20} strokeWidth={2} />
@@ -77,10 +78,10 @@ function FeedDefaultsMenu({ view, activeTypes, defaultView, defaultTypes, onSetD
       {open && (
         <div role="menu" className="absolute right-0 top-full mt-1 z-30 w-60 bg-base-100 border-2 border-base-300 shadow-lg">
           <div className="px-4 pt-3 pb-1 font-ui text-[10px] uppercase tracking-widest text-base-content/40">
-            {t('feed.setAsDefault', { defaultValue: 'Set as default' })}
+            {t('feed.setAsDefault')}
           </div>
-          <DefaultRow label={t('feed.currentView', { defaultValue: 'Current view' })} isDefault={viewIsDefault} onSet={onSetDefaultView} t={t} />
-          <DefaultRow label={t('feed.currentFilters', { defaultValue: 'Current filters' })} isDefault={typesAreDefault} onSet={onSetDefaultTypes} t={t} />
+          <DefaultRow label={t('feed.currentView')} isDefault={viewIsDefault} onSet={onSetDefaultView} t={t} />
+          <DefaultRow label={t('feed.currentFilters')} isDefault={typesAreDefault} onSet={onSetDefaultTypes} t={t} />
         </div>
       )}
     </div>
@@ -95,16 +96,17 @@ function DefaultRow({ label, isDefault, onSet, t }) {
       type="button"
       disabled={isDefault}
       onClick={onSet}
+      role="menuitem"
       className="w-full flex items-center justify-between gap-4 px-4 py-2.5 text-left hover:bg-base-200 disabled:hover:bg-transparent transition-colors"
     >
       <span className={`font-ui text-sm ${isDefault ? 'text-base-content/45' : 'text-base-content'}`}>{label}</span>
       {isDefault ? (
         <span className="flex items-center gap-1 text-base-content/40">
           <Check size={13} className="text-primary" />
-          <span className="font-ui text-[9px] uppercase tracking-widest">{t('feed.defaultLabel', { defaultValue: 'Default' })}</span>
+          <span className="font-ui text-[9px] uppercase tracking-widest">{t('feed.defaultLabel')}</span>
         </span>
       ) : (
-        <span className="font-ui text-[10px] uppercase tracking-widest text-primary">{t('feed.setDefault', { defaultValue: 'Set' })}</span>
+        <span className="font-ui text-[10px] uppercase tracking-widest text-primary">{t('feed.setDefault')}</span>
       )}
     </button>
   )
@@ -123,10 +125,10 @@ function FeedToolbarContent({
     <>
       <div className="flex items-center justify-between gap-3 mb-1">
         <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40">
-          {t('feed.currentFeedLabel', { defaultValue: 'Current feed' })}
+          {t('feed.currentFeedLabel')}
         </span>
         <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40">
-          {t('feed.postTypesLabel', { defaultValue: 'Post Types' })}
+          {t('feed.postTypesLabel')}
         </span>
       </div>
       <div className="flex items-center justify-between gap-3">
@@ -278,11 +280,11 @@ export default function HomePage() {
 
   const handleSetDefaultView = () => {
     dispatch(setDefaultView(view))
-    client?.activities?.updateProfile?.({ updates: { prefs: { defaultFeedView: view } } }).catch((e) => toast.error("Couldn't save that setting", { detail: e?.message }))
+    client?.activities?.updateProfile?.({ updates: { prefs: { defaultFeedView: view } } }).catch((e) => toast.error(t('feed.saveSettingFailed'), { detail: e?.message }))
   }
   const handleSetDefaultTypes = () => {
     dispatch(setDefaultTypes(activeTypes))
-    client?.activities?.updateProfile?.({ updates: { prefs: { defaultPostView: activeTypes } } }).catch((e) => toast.error("Couldn't save that setting", { detail: e?.message }))
+    client?.activities?.updateProfile?.({ updates: { prefs: { defaultPostView: activeTypes } } }).catch((e) => toast.error(t('feed.saveSettingFailed'), { detail: e?.message }))
   }
 
   // ── Logged-in view ────────────────────────────────────────────────────────
@@ -371,10 +373,10 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col">
-      <RssFeedLink href="/posts?rss" title="Public Posts" />
+      <RssFeedLink href="/posts?rss" title={t('feed.publicPostsRss')} />
       <div className="flex flex-col gap-1 items-end pb-2 mb-3">
         <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40 px-0.5">
-          {t('feed.postTypesLabel', { defaultValue: 'Post Types' })}
+          {t('feed.postTypesLabel')}
         </span>
         <TypeFilter />
       </div>

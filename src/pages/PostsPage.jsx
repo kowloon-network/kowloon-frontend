@@ -39,7 +39,7 @@ export default function PostsPage() {
 
       <div className="border-b-2 border-base-content pb-4 mb-4">
         <h1 className="font-display text-3xl tracking-wide">
-          {t('posts.title', { defaultValue: 'Posts' })}
+          {t('feed.postsTitle')}
         </h1>
       </div>
 
@@ -49,6 +49,7 @@ export default function PostsPage() {
           <button
             key={type}
             onClick={() => handleTypeClick(type)}
+            aria-pressed={activeType === type}
             className={`flex items-center gap-1.5 px-3 py-1.5 font-ui text-xs uppercase tracking-widest border transition-colors ${
               activeType === type
                 ? 'bg-base-content text-base-100 border-base-content'
@@ -56,7 +57,7 @@ export default function PostsPage() {
             }`}
           >
             <PostTypeIcon type={type} size="xs" />
-            {type}
+            {t(`postTypes.${type}`)}
           </button>
         ))}
       </div>

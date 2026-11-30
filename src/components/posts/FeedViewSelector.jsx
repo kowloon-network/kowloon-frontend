@@ -110,11 +110,11 @@ export default function FeedViewSelector({
   const subjectForValue = subject && subject.id === value ? subject : null
 
   const currentLabel =
-    (isMine && t('feed.myPosts', { defaultValue: 'My Posts' })) ||
+    (isMine && t('feed.myPosts')) ||
     activeCircle?.name ||
     activeGroup?.name ||
     subjectForValue?.name ||
-    t('feed.communityPosts', { defaultValue: 'Community Posts' })
+    t('feed.communityPosts')
 
   const currentIcon = isMine
     ? <HexIcon url={account?.profile?.icon ?? account?.icon} type="circle" size={22} />
@@ -182,7 +182,8 @@ export default function FeedViewSelector({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={t('feed.searchCirclesGroups', { defaultValue: 'Search circles & groups…' })}
+                placeholder={t('feed.searchCirclesGroups')}
+                aria-label={t('feed.searchCirclesGroups')}
                 className="flex-1 bg-transparent font-ui text-xs text-base-content placeholder:text-base-content/30 outline-none"
               />
             </div>
@@ -192,15 +193,15 @@ export default function FeedViewSelector({
             {/* Community + My Posts — fixed */}
             <Row
               icon={<ServerFeedIcon iconUrl={server?.icon} size={22} />}
-              label={t('feed.communityPosts', { defaultValue: 'Community Posts' })}
-              summary={t('feed.communityPostsSummary', { defaultValue: 'All public and community posts.' })}
+              label={t('feed.communityPosts')}
+              summary={t('feed.communityPostsSummary')}
               selected={!isMine && !isCircle && !isGroup}
               onClick={() => select('all')}
             />
             <Row
               icon={<HexIcon url={account?.profile?.icon ?? account?.icon} size={22} />}
-              label={t('feed.myPosts', { defaultValue: 'My Posts' })}
-              summary={t('feed.myPostsSummary', { defaultValue: "Everything you've posted." })}
+              label={t('feed.myPosts')}
+              summary={t('feed.myPostsSummary')}
               selected={isMine}
               onClick={() => select('mine')}
             />
@@ -208,7 +209,7 @@ export default function FeedViewSelector({
             {/* Circles */}
             {filteredCircles.length > 0 && (
               <div className="border-t border-base-200 px-4 pt-2 pb-1 font-ui text-[10px] uppercase tracking-widest text-base-content/40">
-                {t('feed.yourCircles', { defaultValue: 'Your circles' })}
+                {t('feed.yourCircles')}
               </div>
             )}
             {filteredCircles.map((c) => (
@@ -227,7 +228,7 @@ export default function FeedViewSelector({
             {/* Groups */}
             {filteredGroups.length > 0 && (
               <div className="border-t border-base-200 px-4 pt-2 pb-1 font-ui text-[10px] uppercase tracking-widest text-base-content/40">
-                {t('feed.yourGroups', { defaultValue: 'Your groups' })}
+                {t('feed.yourGroups')}
               </div>
             )}
             {filteredGroups.map((g) => (
@@ -244,7 +245,7 @@ export default function FeedViewSelector({
 
             {q && filteredCircles.length === 0 && filteredGroups.length === 0 && (
               <p className="font-ui text-xs text-base-content/40 px-4 py-3">
-                {t('feed.noMatches', { defaultValue: 'No circles or groups match.' })}
+                {t('feed.noMatches')}
               </p>
             )}
           </div>
@@ -265,9 +266,9 @@ export default function FeedViewSelector({
               onClick={() => { setOpen(false); navigate('/discover') }}
               className="w-full flex items-center gap-3 px-4 py-3 hover:bg-base-200 transition-colors"
             >
-              <Compass size={18} className="text-base-content/70" />
+              <Compass size={18} className="text-base-content/70" aria-hidden="true" />
               <span className="font-ui text-xs uppercase tracking-widest text-base-content">
-                {t('discover.title', { defaultValue: 'Discover…' })}
+                {t('feed.discover')}
               </span>
             </button>
           </div>
@@ -278,11 +279,13 @@ export default function FeedViewSelector({
 }
 
 function Row({ icon, label, summary, selected, onClick, pinned, onTogglePin }) {
+  const { t } = useTranslation()
   return (
     <div className={`w-full flex items-center transition-colors ${selected ? 'bg-secondary' : 'hover:bg-base-200'}`}>
       <button
         type="button"
         onClick={onClick}
+        aria-current={selected ? 'true' : undefined}
         className="flex items-center gap-3 min-w-0 flex-1 px-4 py-2.5 text-left"
       >
         {icon}
@@ -301,8 +304,8 @@ function Row({ icon, label, summary, selected, onClick, pinned, onTogglePin }) {
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onTogglePin() }}
-          aria-label={pinned ? 'Unpin' : 'Pin to top'}
-          title={pinned ? 'Unpin' : 'Pin to top'}
+          aria-label={pinned ? t('feed.unpin') : t('feed.pinToTop')}
+          title={pinned ? t('feed.unpin') : t('feed.pinToTop')}
           className={`shrink-0 p-2 mr-1 transition-colors ${
             pinned
               ? (selected ? 'text-secondary-content' : 'text-primary')

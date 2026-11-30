@@ -11,12 +11,14 @@ import Modal from './Modal'
 import { useClient } from '../../hooks/useClient'
 import { toast } from '../../app/toast'
 
-const FALLBACK = {
-  spam: { label: 'Spam' },
-  harassment: { label: 'Harassment or Bullying' },
-  misinformation: { label: 'Misinformation' },
-  other: { label: 'Other' },
-}
+// Used only when the server has no flagOptions; labels come from the
+// phrasebook (post.flagReasons.<key>.label), shared with the app.
+const FALLBACK_KEYS = ['spam', 'harassment', 'misinformation', 'other']
+
+// Heading and thank-you text per kind of target; anything else gets the
+// generic wording.
+const REPORT_NOUNS = ['post', 'reply', 'person', 'group']
+const nounKey = (noun) => (REPORT_NOUNS.includes(noun) ? noun : 'other')
 
 export default function ReportDialog({ open, onClose, targetId, noun = 'post' }) {
   const { t } = useTranslation()
@@ -24,7 +26,7 @@ export default function ReportDialog({ open, onClose, targetId, noun = 'post' })
   const configured = useSelector((s) => s.server?.settings?.flagOptions)
   const options = configured && typeof configured === 'object' && Object.keys(configured).length
     ? configured
-    : FALLBACK
+    : Object.fromEntries(FALLBACK_KEYS.map((k) => [k, { label: t(`post.flagReasons.${k}.label`) }]))
   const [reason, setReason] = useState(null)
   const [notes, setNotes] = useState('')
   const [busy, setBusy] = useState(false)
@@ -43,22 +45,22 @@ export default function ReportDialog({ open, onClose, targetId, noun = 'post' })
     setBusy(true)
     try {
       await client.activities.flag({ targetId, reason, notes: notes.trim() || undefined })
-      toast.success(t('report.done', { defaultValue: 'Reported. A moderator will review this {{noun}}.', noun }))
+      toast.success(t(`post.reportedToast.${nounKey(noun)}`))
       setBusy(false)
       setReason(null)
       setNotes('')
       onClose()
     } catch (err) {
-      toast.error(t('report.failed', { defaultValue: "Couldn't report" }), { detail: err?.message })
+      toast.error(t('post.reportFailed'), { detail: err?.message })
       setBusy(false)
     }
   }
 
   return createPortal(
-    <Modal open onClose={close} title={t('report.title', { defaultValue: 'Report this {{noun}}', noun })}>
+    <Modal open onClose={close} title={t(`post.reportTitle.${nounKey(noun)}`)}>
       <div className="flex flex-col gap-4">
         <p className="font-reading text-sm text-base-content/70">
-          {t('report.intro', { defaultValue: "Choose the reason that fits best. Only this server's moderators see your report." })}
+          {t('post.reportIntro')}
         </p>
         <div role="radiogroup" className="flex flex-col max-h-[45vh] overflow-y-auto border-y border-base-300">
           {Object.entries(options).map(([code, meta]) => {
@@ -86,7 +88,7 @@ export default function ReportDialog({ open, onClose, targetId, noun = 'post' })
         </div>
         <label className="flex flex-col gap-1">
           <span className="font-ui text-xs uppercase tracking-widest text-base-content/50">
-            {t('report.notes', { defaultValue: 'Anything the moderators should know (optional)' })}
+            {t('post.reportNotes')}
           </span>
           <textarea
             value={notes}
@@ -103,7 +105,7 @@ export default function ReportDialog({ open, onClose, targetId, noun = 'post' })
             disabled={busy}
             className="px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:text-base-content"
           >
-            {t('common.cancel', { defaultValue: 'Cancel' })}
+            {t('common.cancel')}
           </button>
           <button
             type="button"
@@ -111,7 +113,7 @@ export default function ReportDialog({ open, onClose, targetId, noun = 'post' })
             disabled={!reason || busy}
             className="px-6 py-2.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {busy ? t('report.sending', { defaultValue: 'Sending…' }) : t('report.send', { defaultValue: 'Report' })}
+            {busy ? t('post.sending') : t('common.report')}
           </button>
         </div>
       </div>

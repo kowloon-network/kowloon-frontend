@@ -121,7 +121,7 @@ export default function UserPostsPage() {
           <ArrowLeft size={13} /> {displayName}
         </Link>
         <h1 className="font-display text-4xl leading-none tracking-wide">
-          {t('user.posts', { defaultValue: 'Posts' })}
+          {t('profile.tabs.posts')}
         </h1>
       </div>
 

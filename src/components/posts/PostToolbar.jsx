@@ -101,8 +101,8 @@ export function ShareButton({ post, t, user }) {
       <button
         type="button"
         disabled
-        title={t('post.reshareRestricted', { defaultValue: "Shared with a specific circle \u2014 can't be reshared" })}
-        aria-label={t('post.reshareRestricted', { defaultValue: "Shared with a specific circle \u2014 can't be reshared" })}
+        title={t('post.reshareRestricted')}
+        aria-label={t('post.reshareRestricted')}
         className="text-base text-base-content/20 cursor-not-allowed"
       >
         <FontAwesomeIcon icon={faShareNodes} />
@@ -168,8 +168,8 @@ export function ReplyButton({ post, t, onClick, replyCount = 0 }) {
     <button
       type="button"
       onClick={onClick}
-      title={t('post.reply', { defaultValue: 'Reply' })}
-      aria-label={t('post.reply', { defaultValue: 'Reply' })}
+      title={t('post.reply')}
+      aria-label={replyCount > 0 ? t('post.a11y.replyWithCount', { count: replyCount }) : t('post.reply')}
       className="inline-flex items-center gap-1.5 text-base text-base-content/50 hover:text-base-content transition-colors"
     >
       <FontAwesomeIcon icon={faComment} />
@@ -265,7 +265,7 @@ function PostMoreMenu({ post, t, user, onDeleted }) {
     setOpen((v) => !v)
   }
 
-  const authorName = post?.actor?.name ?? authorId ?? t('post.thisUser', { defaultValue: 'this user' })
+  const authorName = post?.actor?.name ?? authorId ?? t('post.thisUser')
 
   const handleEdit = () => {
     setOpen(false)
@@ -274,7 +274,7 @@ function PostMoreMenu({ post, t, user, onDeleted }) {
 
   const handleDelete = async () => {
     setOpen(false)
-    if (!window.confirm(t('post.deleteConfirm', { defaultValue: 'Delete this post? This cannot be undone.' }))) return
+    if (!window.confirm(t('post.deleteConfirm'))) return
     setDeleting(true)
     try {
       await client.activities.deletePost({ postId: post.id })
@@ -282,7 +282,7 @@ function PostMoreMenu({ post, t, user, onDeleted }) {
       else navigate(-1)
     } catch (err) {
       setDeleting(false)
-      toast.error(t('post.deleteFailed', { defaultValue: 'Delete failed' }), { detail: err?.message })
+      toast.error(t('post.deleteFailed'), { detail: err?.message })
     }
   }
 
@@ -293,23 +293,23 @@ function PostMoreMenu({ post, t, user, onDeleted }) {
 
   const handleBlock = async () => {
     setOpen(false)
-    if (!window.confirm(t('user.blockConfirm', { defaultValue: `Block ${authorName}? They'll be removed from your circles and can't interact with you.` }))) return
+    if (!window.confirm(t('post.blockConfirm', { name: authorName }))) return
     try {
       await client.activities.block({ userId: authorId })
-      toast.success(t('user.blocked', { defaultValue: `${authorName} blocked` }))
+      toast.success(t('post.blockedToast', { name: authorName }))
     } catch (err) {
-      toast.error(t('user.blockFailed', { defaultValue: 'Block failed' }), { detail: err?.message })
+      toast.error(t('post.blockFailedToast'), { detail: err?.message })
     }
   }
 
   const handleMute = async () => {
     setOpen(false)
-    if (!window.confirm(t('user.muteConfirm', { defaultValue: `Mute ${authorName}? Their posts won't appear in your feeds.` }))) return
+    if (!window.confirm(t('post.muteConfirm', { name: authorName }))) return
     try {
       await client.activities.mute({ userId: authorId })
-      toast.success(t('user.muted', { defaultValue: `${authorName} muted` }))
+      toast.success(t('post.mutedToast', { name: authorName }))
     } catch (err) {
-      toast.error(t('user.muteFailed', { defaultValue: 'Mute failed' }), { detail: err?.message })
+      toast.error(t('post.muteFailedToast'), { detail: err?.message })
     }
   }
 
@@ -317,14 +317,14 @@ function PostMoreMenu({ post, t, user, onDeleted }) {
     setOpen(false)
     if (!localUrl) return
     const ok = await copyToClipboard(localUrl)
-    if (ok) toast.success(t('post.linkCopied', { defaultValue: 'Link copied' }))
+    if (ok) toast.success(t('common.linkCopied'))
   }
 
   const handleCopyText = async () => {
     setOpen(false)
     if (!postText) return
     const ok = await copyToClipboard(postText)
-    if (ok) toast.success(t('post.textCopied', { defaultValue: 'Text copied' }))
+    if (ok) toast.success(t('post.textCopied'))
   }
 
   const handleOpenBrowser = () => {
@@ -337,30 +337,30 @@ function PostMoreMenu({ post, t, user, onDeleted }) {
   const items = []
 
   if (isOwner) {
-    items.push({ key: 'edit', Icon: Pencil, label: t('common.edit', { defaultValue: 'Edit' }), onClick: handleEdit })
-    items.push({ key: 'delete', Icon: Trash2, label: t('common.delete', { defaultValue: 'Delete' }), danger: true, disabled: deleting, onClick: handleDelete })
+    items.push({ key: 'edit', Icon: Pencil, label: t('common.edit'), onClick: handleEdit })
+    items.push({ key: 'delete', Icon: Trash2, label: t('common.delete'), danger: true, disabled: deleting, onClick: handleDelete })
   }
 
   if (canReport) {
     if (items.length) items.push({ key: 'sep1', sep: true })
-    items.push({ key: 'flag', Icon: Flag, label: t('post.report', { defaultValue: 'Report' }), onClick: handleFlag })
+    items.push({ key: 'flag', Icon: Flag, label: t('common.report'), onClick: handleFlag })
     if (!isSelf && authorId) {
-      items.push({ key: 'block', Icon: Ban, label: t('user.blockAuthor', { defaultValue: 'Block author' }), onClick: handleBlock })
-      items.push({ key: 'mute', Icon: BellOff, label: t('user.muteAuthor', { defaultValue: 'Mute author' }), onClick: handleMute })
+      items.push({ key: 'block', Icon: Ban, label: t('post.blockAuthor'), onClick: handleBlock })
+      items.push({ key: 'mute', Icon: BellOff, label: t('post.muteAuthor'), onClick: handleMute })
     }
   }
 
   if (postText) {
     if (items.some((i) => !i.sep)) items.push({ key: 'septext', sep: true })
-    items.push({ key: 'copytext', Icon: Copy, label: t('post.copyText', { defaultValue: 'Copy text' }), onClick: handleCopyText })
+    items.push({ key: 'copytext', Icon: Copy, label: t('post.copyText'), onClick: handleCopyText })
   }
 
   if (localUrl) {
     if (items.some((i) => !i.sep)) items.push({ key: 'sep2', sep: true })
-    items.push({ key: 'copylink', Icon: LinkIcon, label: t('post.copyLink', { defaultValue: 'Copy link' }), onClick: handleCopyLink })
+    items.push({ key: 'copylink', Icon: LinkIcon, label: t('post.copyLink'), onClick: handleCopyLink })
   }
   if (openUrl) {
-    items.push({ key: 'browser', Icon: ExternalLink, label: t('post.openInBrowser', { defaultValue: 'Open in browser' }), onClick: handleOpenBrowser })
+    items.push({ key: 'browser', Icon: ExternalLink, label: t('post.openInBrowser'), onClick: handleOpenBrowser })
   }
 
   if (isAdmin && post?.id) {
@@ -368,7 +368,7 @@ function PostMoreMenu({ post, t, user, onDeleted }) {
     items.push({
       key: 'discover',
       Icon: Compass,
-      label: t('discovery.addTitle', { defaultValue: 'Add to Discovery' }),
+      label: t('post.addToDiscovery'),
       onClick: () => { setOpen(false); setDiscoveryOpen(true) },
     })
     // Moderators and admins can put a content warning on anyone's post.
@@ -376,7 +376,7 @@ function PostMoreMenu({ post, t, user, onDeleted }) {
       items.push({
         key: 'contentwarning',
         Icon: AlertTriangle,
-        label: t('post.contentWarningStaff', { defaultValue: 'Content warning...' }),
+        label: t('post.contentWarningStaff'),
         onClick: () => { setOpen(false); setCwOpen(true) },
       })
     }
@@ -393,8 +393,8 @@ function PostMoreMenu({ post, t, user, onDeleted }) {
         onClick={toggle}
         aria-haspopup="menu"
         aria-expanded={open}
-        title={t('post.moreActions', { defaultValue: 'More options' })}
-        aria-label={t('post.moreActions', { defaultValue: 'More options' })}
+        title={t('post.moreActions')}
+        aria-label={t('post.moreActions')}
         className="text-base text-base-content/50 hover:text-base-content transition-colors"
       >
         <MoreHorizontal size={18} />
@@ -447,8 +447,8 @@ function PostMoreMenu({ post, t, user, onDeleted }) {
           onSave={async ({ contentWarning, sensitive }) => {
             await client.admin.setContentWarning({ target: post.id, contentWarning, sensitive })
             toast.success(contentWarning || sensitive
-              ? t('post.contentWarningSaved', { defaultValue: 'Content warning saved. The author has been told.' })
-              : t('post.contentWarningRemoved', { defaultValue: 'Content warning removed' }))
+              ? t('post.contentWarningSaved')
+              : t('post.cw.removed'))
           }}
         />
       )}

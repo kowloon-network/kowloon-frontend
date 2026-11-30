@@ -4,6 +4,7 @@
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Link2, Play, Music, FileText, Maximize2, MapPin } from 'lucide-react'
 import { marked } from 'marked'
 import { resolveEmbed } from '@kowloon/client'
@@ -111,11 +112,12 @@ function isLightboxable(a) {
 }
 
 function ExpandButton({ onClick }) {
+  const { t } = useTranslation()
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label="Expand"
+      aria-label={t('post.a11y.expand')}
       className="absolute top-2 right-2 z-10 p-2 bg-black/60 hover:bg-black/80 text-white rounded transition-colors"
     >
       <Maximize2 size={16} />
@@ -208,6 +210,7 @@ function Attachments({ attachments = [] }) {
 // full post. Video and audio show as tiles here -- full playback lives on
 // the post page.
 function AttachmentGrid({ attachments = [], postUrl }) {
+  const { t } = useTranslation()
   if (!attachments.length) return null
   const shown = attachments.slice(0, 4)
   const extra = attachments.length - shown.length
@@ -242,7 +245,7 @@ function AttachmentGrid({ attachments = [], postUrl }) {
       renderOverlay={(i) =>
         extra > 0 && i === shown.length - 1 ? (
           <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-            <span className="font-ui text-sm uppercase tracking-widest text-white">+{extra} more</span>
+            <span className="font-ui text-sm uppercase tracking-widest text-white">{t('post.moreMedia', { count: extra })}</span>
           </div>
         ) : null
       }
@@ -251,6 +254,7 @@ function AttachmentGrid({ attachments = [], postUrl }) {
 }
 
 export default function PostBody({ post, showFull = false }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [heroLightbox, setHeroLightbox] = useState(false)
   // Photos and video marked sensitive stay blurred until tapped (one tap
@@ -393,7 +397,7 @@ export default function PostBody({ post, showFull = false }) {
             to={postUrl}
             className="font-reading italic text-base-content/50 hover:text-primary transition-colors"
           >
-            Continue Reading&hellip;
+            {t('post.continueReading')}
           </Link>
         </div>
       )}

@@ -131,7 +131,7 @@ export default function ReactButton({ post, t, onReacted }) {
     } catch (err) {
       setMyReact(prevReact)
       setCount(prevCount)
-      toast.error('Reaction failed', { detail: err?.message })
+      toast.error(t('reacts.failed'), { detail: err?.message })
     } finally {
       setPending(false)
     }
@@ -151,8 +151,10 @@ export default function ReactButton({ post, t, onReacted }) {
         type="button"
         onClick={handleButtonClick}
         disabled={pending}
-        title={myReact ? t('post.reactRemove', { defaultValue: 'Remove reaction' }) : t('post.react')}
-        aria-label={myReact ? t('post.reactRemove', { defaultValue: 'Remove reaction' }) : t('post.react')}
+        title={myReact ? t('post.reactRemove') : t('post.react')}
+        aria-label={myReact ? t('post.reactRemove') : t('post.react')}
+        aria-haspopup={myReact ? undefined : 'menu'}
+        aria-expanded={myReact ? undefined : open}
         className={`inline-flex items-center gap-1.5 text-base transition-colors disabled:opacity-30 ${
           myReact ? 'text-primary hover:text-primary/70' : 'text-base-content/50 hover:text-base-content'
         }`}
@@ -170,7 +172,7 @@ export default function ReactButton({ post, t, onReacted }) {
         <div
           ref={popupRef}
           role="menu"
-          aria-label={t('post.reactPickerLabel', { defaultValue: 'Choose a reaction' })}
+          aria-label={t('post.reactPickerLabel')}
           style={{ bottom: popupBottom }}
           className="fixed left-[5px] right-[5px] flex flex-wrap justify-center gap-0 bg-base-100 border-2 border-primary z-40"
         >

@@ -42,11 +42,11 @@ export default function ReplyModal({ post, open, onClose, onReplied }) {
       const res = await client.feeds.getReplies({ postId: post.id })
       setReplies(res?.orderedItems ?? [])
     } catch (err) {
-      setError(err.message || 'Failed to load replies.')
+      setError(err.message || t('post.loadRepliesFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client, post?.id])
+  }, [client, post?.id, t])
 
   useEffect(() => {
     if (!open) return
@@ -130,9 +130,9 @@ export default function ReplyModal({ post, open, onClose, onReplied }) {
 
   if (!open) return null
 
-  const plainTitle = post?.title || post?.name || post?.textPreview || t('post.untitled', { defaultValue: 'Post' })
+  const plainTitle = post?.title || post?.name || post?.textPreview || t('post.untitled')
   // Don't spell out a warned post's title or text in the header.
-  const title = cw.mode !== 'show' ? `Content warning: ${cw.label}` : plainTitle
+  const title = cw.mode !== 'show' ? t('post.cw.label', { label: cw.label }) : plainTitle
   const author = post?.actor ?? {}
   const postUrl = post?.id ? `/posts/${encodeURIComponent(post.id)}` : null
 
@@ -162,7 +162,7 @@ export default function ReplyModal({ post, open, onClose, onReplied }) {
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label={t('post.repliesModal', { defaultValue: 'Replies' })}
+        aria-label={t('post.repliesModal')}
         className="fixed inset-x-2 top-4 h-[calc(100svh-2rem)] sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:top-12 sm:bottom-12 sm:h-auto sm:max-h-[calc(100svh-6rem)] sm:w-full sm:max-w-2xl bg-base-100 border-2 border-secondary z-[90] flex flex-col"
       >
         {/* Header */}
@@ -180,8 +180,8 @@ export default function ReplyModal({ post, open, onClose, onReplied }) {
             <Link
               to={postUrl}
               onClick={onClose}
-              title={t('post.openFull', { defaultValue: 'Open full post' })}
-              aria-label={t('post.openFull', { defaultValue: 'Open full post' })}
+              title={t('post.openFull')}
+              aria-label={t('post.openFull')}
               className="p-1 text-secondary-content/60 hover:text-secondary-content transition-colors"
             >
               <ArrowUpRight size={18} />
@@ -191,7 +191,7 @@ export default function ReplyModal({ post, open, onClose, onReplied }) {
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label={t('common.close', { defaultValue: 'Close' })}
+            aria-label={t('common.close')}
             className="p-1 text-secondary-content/60 hover:text-secondary-content transition-colors"
           >
             <X size={18} />
@@ -206,7 +206,7 @@ export default function ReplyModal({ post, open, onClose, onReplied }) {
             <ErrorState message={error} onRetry={load} />
           ) : tree.length === 0 ? (
             <p className="font-ui text-xs uppercase tracking-widest text-base-content/40 py-8 text-center">
-              {t('post.noReplies', { defaultValue: 'No replies yet.' })}
+              {t('post.noReplies')}
             </p>
           ) : (
             tree.map(({ reply, children }) => {
@@ -243,8 +243,7 @@ export default function ReplyModal({ post, open, onClose, onReplied }) {
                           autoFocus
                           compact
                           placeholder={t('post.threadReplyPlaceholder', {
-                            name: reply.actor?.name ?? reply.actor?.id,
-                            defaultValue: `Reply to ${reply.actor?.name ?? 'this reply'}…`,
+                            name: reply.actor?.name ?? reply.actor?.id ?? t('post.thisReply'),
                           })}
                           onCancel={() => setOpenReplyId(null)}
                           onSubmitted={(payload) => {

@@ -16,23 +16,25 @@ import { HeaderImage } from './PostImages'
 
 const EVENT_COLOR = POST_TYPES['Event']?.color ?? '#cc272e'
 
-const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC']
-const DAYS   = ['SUN','MON','TUE','WED','THU','FRI','SAT']
-
 function formatStartTime(start) {
   if (!start) return null
   return new Date(start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })
 }
 
 function CalendarBlock({ date }) {
+  const { i18n } = useTranslation()
   if (!date) return null
   const d = new Date(date)
-  const month = MONTHS[d.getMonth()]
+  // Month and weekday names come from Intl in the app's language, so they
+  // translate themselves ("SEP", "MON" in English).
+  const lang  = i18n.language
+  const month = d.toLocaleDateString(lang, { month: 'short' }).toLocaleUpperCase(lang)
   const day   = d.getDate()
-  const dow   = DAYS[d.getDay()]
+  const dow   = d.toLocaleDateString(lang, { weekday: 'short' }).toLocaleUpperCase(lang)
+  const full  = d.toLocaleDateString(lang, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
 
   return (
-    <div className="flex flex-col shrink-0 w-14 border-2 border-base-300 overflow-hidden self-start">
+    <div role="img" aria-label={full} className="flex flex-col shrink-0 w-14 border-2 border-base-300 overflow-hidden self-start">
       {/* Month strip */}
       <div
         className="flex items-center justify-center py-0.5"
@@ -120,7 +122,7 @@ export default function EventCard({ post, showFull = false, onDeleted }) {
                 to={postUrl}
                 className="font-reading italic text-base-content/50 hover:text-primary transition-colors"
               >
-                Continue Reading&hellip;
+                {t('post.continueReading')}
               </Link>
             </div>
           )}

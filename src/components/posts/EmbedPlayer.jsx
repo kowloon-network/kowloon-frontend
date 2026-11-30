@@ -9,14 +9,16 @@
 
 import { useState } from 'react'
 import { Play } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 export default function EmbedPlayer({ embed, poster, title }) {
+  const { t } = useTranslation()
   const [playing, setPlaying] = useState(false)
   if (!embed?.embedUrl) return null
 
   const ratio = embed.aspectRatio || 16 / 9
   const thumb = embed.thumbnail || poster
-  const label = title || embed.title || 'Embedded media'
+  const label = title || embed.title || t('post.embeddedMedia')
   const src = playing
     ? embed.embedUrl + (embed.embedUrl.includes('?') ? '&' : '?') + 'autoplay=1'
     : null
@@ -38,7 +40,7 @@ export default function EmbedPlayer({ embed, poster, title }) {
         <button
           type="button"
           onClick={() => setPlaying(true)}
-          aria-label={`Play ${label}`}
+          aria-label={t('post.a11y.play', { title: label })}
           className="group absolute inset-0 w-full h-full flex items-center justify-center"
         >
           {thumb && (

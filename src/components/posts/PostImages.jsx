@@ -12,6 +12,7 @@
 
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   layoutImageRows,
   naturalRatio,
@@ -53,6 +54,7 @@ export function ImageRows({
   limits = FEED_IMAGE_LIMITS,
   className = '',
 }) {
+  const { t } = useTranslation()
   const [sizes, onMeasured] = useMeasured()
 
   const sized = useMemo(
@@ -108,12 +110,12 @@ export function ImageRows({
                 style={{ flex: `${ratio / rowSum} 1 0`, aspectRatio: ratio, minWidth: 0, maxWidth: loneMax }}
               >
                 {action?.to ? (
-                  <Link to={action.to} className="block w-full h-full" aria-label={it.alt || undefined}>{inner}</Link>
+                  <Link to={action.to} className="block w-full h-full" aria-label={it.alt || t('post.a11y.openPost')}>{inner}</Link>
                 ) : action?.onClick ? (
                   <button
                     type="button"
                     onClick={action.onClick}
-                    aria-label={it.alt || 'Open'}
+                    aria-label={it.alt || t('common.open')}
                     className={`block w-full h-full p-0 ${it.kind === 'image' ? 'cursor-zoom-in' : 'cursor-pointer'}`}
                   >
                     {inner}

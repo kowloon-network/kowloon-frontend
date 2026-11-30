@@ -51,11 +51,11 @@ export default function PostPage() {
       setPost(postRes)
       setReplies(repliesRes?.orderedItems ?? repliesRes?.items ?? [])
     } catch (err) {
-      setError(err.message || 'Failed to load post.')
+      setError(err.message || t('post.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client, id])
+  }, [client, id, t])
 
   useEffect(() => { load() }, [load])
 
@@ -134,7 +134,7 @@ export default function PostPage() {
         onClick={() => navigate(-1)}
         className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content/65 hover:text-primary transition-colors self-start"
       >
-        <ArrowLeft size={13} /> {t('common.back', { defaultValue: 'Back' })}
+        <ArrowLeft size={13} aria-hidden="true" /> {t('common.back')}
       </button>
 
       <PostCard post={post} onDeleted={() => navigate(-1)} showFull />
@@ -144,7 +144,7 @@ export default function PostPage() {
       <div className="flex flex-col gap-0" id="replies">
         <div className="flex items-center justify-between border-b-2 border-base-300 pb-4 mb-2">
           <h2 className="font-display text-2xl tracking-wide">
-            {t('post.replyCount', { count: replies.length, defaultValue: `${replies.length} replies` })}
+            {t('post.replyCount', { count: replies.length })}
           </h2>
         </div>
 
@@ -184,8 +184,7 @@ export default function PostPage() {
                           autoFocus
                           compact
                           placeholder={t('post.threadReplyPlaceholder', {
-                            name: reply.actor?.name ?? reply.actor?.id,
-                            defaultValue: `Reply to ${reply.actor?.name ?? 'this reply'}…`,
+                            name: reply.actor?.name ?? reply.actor?.id ?? t('post.thisReply'),
                           })}
                           onCancel={() => setOpenReplyId(null)}
                           onSubmitted={(payload) => {
@@ -202,7 +201,7 @@ export default function PostPage() {
           </div>
         ) : (
           <p className="font-ui text-sm text-base-content/40 py-6">
-            {t('post.noReplies', { defaultValue: 'No replies yet. Be the first.' })}
+            {t('post.noRepliesBeFirst')}
           </p>
         )}
 

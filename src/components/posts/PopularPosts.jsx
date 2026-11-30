@@ -78,8 +78,8 @@ export default function PopularPosts() {
         {posts.map((post) => {
           const typeColor = POST_TYPES[post.type]?.color
           // Content warning: name the warning instead of the post's words or picture.
-          const cw = getContentWarningDecision(post, { prefs: user?.prefs, viewerId: user?.id })
-          const cwText = cw.mode === 'hide' ? cw.hiddenLabel : cw.mode === 'warn' ? `Content warning: ${cw.label}` : null
+          const cw = getContentWarningDecision(post, { prefs: user?.prefs, viewerId: user?.id, t })
+          const cwText = cw.mode === 'hide' ? cw.hiddenLabel : cw.mode === 'warn' ? t('post.cw.label', { label: cw.label }) : null
           const showThumb = post.type === 'Media' && !cwText && !cw.blurMedia
           const author = post.actor
 

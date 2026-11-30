@@ -8,6 +8,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { Play, Pause } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 function formatTime(s) {
   if (!isFinite(s) || isNaN(s)) return '0:00'
@@ -17,6 +18,7 @@ function formatTime(s) {
 }
 
 export default function AudioPlayer({ src, image, className = 'w-full aspect-video' }) {
+  const { t } = useTranslation()
   const audioRef = useRef(null)
   const [playing, setPlaying]       = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
@@ -53,9 +55,9 @@ export default function AudioPlayer({ src, image, className = 'w-full aspect-vid
   const handleScrub = (e) => {
     const rect = e.currentTarget.getBoundingClientRect()
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
-    const t = ratio * duration
-    audioRef.current.currentTime = t
-    setCurrentTime(t)
+    const pos = ratio * duration
+    audioRef.current.currentTime = pos
+    setCurrentTime(pos)
   }
 
   const progress = duration ? (currentTime / duration) * 100 : 0
@@ -72,6 +74,7 @@ export default function AudioPlayer({ src, image, className = 'w-full aspect-vid
       <button
         type="button"
         onClick={toggle}
+        aria-label={playing ? t('post.a11y.pauseAudio') : t('post.a11y.playAudio')}
         className="relative z-10 flex items-center justify-center text-white hover:text-white/70 transition-colors"
       >
         {playing

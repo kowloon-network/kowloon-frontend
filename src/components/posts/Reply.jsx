@@ -65,7 +65,7 @@ export default function Reply({ reply, onUpdated, onDeleted, showReply = false, 
       })
       setEditing(false)
     } catch (err) {
-      setError(err.message || 'Failed to save reply.')
+      setError(err.message || t('post.saveReplyFailed'))
     } finally {
       setSaving(false)
     }
@@ -73,14 +73,14 @@ export default function Reply({ reply, onUpdated, onDeleted, showReply = false, 
 
   const handleDelete = async () => {
     if (deleting) return
-    if (!window.confirm(t('post.deleteReplyConfirm', { defaultValue: 'Delete this reply? This cannot be undone.' }))) return
+    if (!window.confirm(t('post.deleteReplyConfirm'))) return
     setDeleting(true)
     setError(null)
     try {
       await client.activities.deleteReply({ replyId: reply.id })
       onDeleted?.(reply.id)
     } catch (err) {
-      setError(err.message || 'Failed to delete reply.')
+      setError(err.message || t('post.deleteReplyFailed'))
       setDeleting(false)
     }
   }
@@ -116,6 +116,7 @@ export default function Reply({ reply, onUpdated, onDeleted, showReply = false, 
               onChange={(e) => setDraft(e.target.value)}
               rows={3}
               autoFocus
+              aria-label={t('post.editReplyPlaceholder')}
               className="w-full px-3 py-2 bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-reading text-sm text-base-content resize-none transition-colors"
               onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSave(e) }}
             />
@@ -128,7 +129,7 @@ export default function Reply({ reply, onUpdated, onDeleted, showReply = false, 
                 className="inline-flex items-center gap-1 px-3 py-1.5 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:text-base-content transition-colors"
               >
                 <X size={12} />
-                {t('common.cancel', { defaultValue: 'Cancel' })}
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
@@ -136,7 +137,7 @@ export default function Reply({ reply, onUpdated, onDeleted, showReply = false, 
                 className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
               >
                 <Send size={12} />
-                {saving ? t('common.saving', { defaultValue: 'Saving…' }) : t('common.save', { defaultValue: 'Save' })}
+                {saving ? t('common.saving') : t('common.save')}
               </button>
             </div>
           </form>
@@ -171,12 +172,12 @@ export default function Reply({ reply, onUpdated, onDeleted, showReply = false, 
                 className="inline-flex items-center gap-1 font-ui text-xs uppercase tracking-widest text-base-content/40 hover:text-primary transition-colors"
               >
                 <MessageSquare size={13} />
-                {t('post.reply', { defaultValue: 'Reply' })}
+                {t('post.reply')}
               </button>
             )}
             {showReply && replyCount > 0 && (
               <span className="font-ui text-xs uppercase tracking-widest text-base-content/40">
-                {t('post.threadReplyCount', { count: replyCount, defaultValue: `${replyCount} ${replyCount === 1 ? 'reply' : 'replies'}` })}
+                {t('post.threadReplyCount', { count: replyCount })}
               </span>
             )}
             {isAuthor && (
@@ -184,8 +185,8 @@ export default function Reply({ reply, onUpdated, onDeleted, showReply = false, 
                 <button
                   type="button"
                   onClick={() => setEditing(true)}
-                  title={t('common.edit', { defaultValue: 'Edit' })}
-                  aria-label={t('common.edit', { defaultValue: 'Edit' })}
+                  title={t('common.edit')}
+                  aria-label={t('common.edit')}
                   className="text-sm text-base-content/40 hover:text-base-content transition-colors"
                 >
                   <Pen size={13} />
@@ -194,8 +195,8 @@ export default function Reply({ reply, onUpdated, onDeleted, showReply = false, 
                   type="button"
                   onClick={handleDelete}
                   disabled={deleting}
-                  title={t('common.delete', { defaultValue: 'Delete' })}
-                  aria-label={t('common.delete', { defaultValue: 'Delete' })}
+                  title={t('common.delete')}
+                  aria-label={t('common.delete')}
                   className="text-sm text-base-content/40 hover:text-error transition-colors disabled:opacity-30"
                 >
                   <Trash size={13} />
@@ -206,8 +207,8 @@ export default function Reply({ reply, onUpdated, onDeleted, showReply = false, 
               <button
                 type="button"
                 onClick={() => setReportOpen(true)}
-                title={t('post.reportReply', { defaultValue: 'Report this reply' })}
-                aria-label={t('post.reportReply', { defaultValue: 'Report this reply' })}
+                title={t('post.reportReply')}
+                aria-label={t('post.reportReply')}
                 className="text-sm text-base-content/40 hover:text-base-content transition-colors"
               >
                 <Flag size={13} />

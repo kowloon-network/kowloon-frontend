@@ -16,6 +16,7 @@ import { useContentWarning } from '../../hooks/useContentWarning'
 // ── Media grid ────────────────────────────────────────────────────────────────
 
 function MediaThumb({ post }) {
+  const { t } = useTranslation()
   const att = post.attachments?.[0]
   const mt  = att?.mediaType ?? ''
   // Behind a warning (or marked sensitive): a plain tile naming the warning,
@@ -29,7 +30,7 @@ function MediaThumb({ post }) {
     thumb = (
       <div className="absolute inset-0 flex items-center justify-center bg-base-200">
         <p className="font-ui text-xs uppercase tracking-widest text-base-content/60 px-3 text-center line-clamp-4">
-          {cw.mode === 'hide' ? cw.hiddenLabel : cw.hasWarning ? `Content warning: ${cw.label}` : 'Sensitive media'}
+          {cw.mode === 'hide' ? cw.hiddenLabel : cw.hasWarning ? t('post.cw.label', { label: cw.label }) : t('post.cw.sensitiveMedia')}
         </p>
       </div>
     )
@@ -41,7 +42,7 @@ function MediaThumb({ post }) {
         <video src={att.url} className="absolute inset-0 w-full h-full object-cover" muted preload="metadata" />
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="w-10 h-10 bg-black/50 flex items-center justify-center">
-            <span className="text-white text-xl leading-none ml-0.5">&#9654;</span>
+            <span aria-hidden="true" className="text-white text-xl leading-none ml-0.5">&#9654;</span>
           </div>
         </div>
       </>
@@ -107,11 +108,12 @@ function MediaGrid({ posts, hasMore, loadingMore, onLoadMore }) {
 // ── Older posts divider ───────────────────────────────────────────────────────
 
 function OlderPostsDivider() {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center gap-4 py-8">
       <div className="flex-1 h-px bg-base-300" />
       <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/35 shrink-0">
-        Older Posts
+        {t('feed.olderPosts')}
       </span>
       <div className="flex-1 h-px bg-base-300" />
     </div>

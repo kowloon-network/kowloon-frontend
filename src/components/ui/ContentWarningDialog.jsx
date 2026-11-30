@@ -3,6 +3,7 @@
 // from a report in the admin panel. The caller does the saving via onSave.
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import Modal from './Modal'
 import { ContentWarningPicker } from '../posts/ContentWarning'
 import { toast } from '../../app/toast'
@@ -27,9 +28,12 @@ function ContentWarningDialogBody({
   initial,
   onSave,
   allowRemove = false,
-  intro = 'Readers will see the warning first and can choose to show the post. The author is told.',
-  saveLabel = 'Save warning',
+  intro,
+  saveLabel,
 }) {
+  const { t } = useTranslation()
+  intro = intro ?? t('post.cw.dialogIntro')
+  saveLabel = saveLabel ?? t('post.cw.saveWarning')
   const [cw, setCw] = useState(() =>
     initial?.contentWarning
       ? { categories: initial.contentWarning.categories ?? [], note: initial.contentWarning.note ?? '' }
@@ -49,13 +53,13 @@ function ContentWarningDialogBody({
       setBusy(false)
       onClose()
     } catch (err) {
-      toast.error("Couldn't save the warning", { detail: err?.message })
+      toast.error(t('post.cw.saveFailed'), { detail: err?.message })
       setBusy(false)
     }
   }
 
   return createPortal(
-    <Modal open onClose={() => !busy && onClose()} title="Content warning">
+    <Modal open onClose={() => !busy && onClose()} title={t('post.cw.title')}>
       <div className="flex flex-col gap-4">
         <p className="font-reading text-sm text-base-content/70">{intro}</p>
         <ContentWarningPicker
@@ -74,7 +78,7 @@ function ContentWarningDialogBody({
               onClick={() => run({ contentWarning: null, sensitive: false })}
               className="mr-auto px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-error hover:opacity-80 disabled:opacity-40"
             >
-              Remove warning
+              {t('post.cw.removeWarning')}
             </button>
           )}
           <button
@@ -83,7 +87,7 @@ function ContentWarningDialogBody({
             disabled={busy}
             className="px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:text-base-content"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="button"
@@ -91,7 +95,7 @@ function ContentWarningDialogBody({
             disabled={!canSave || busy}
             className="px-6 py-2.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {busy ? 'Saving...' : saveLabel}
+            {busy ? t('common.saving') : saveLabel}
           </button>
         </div>
       </div>

@@ -16,8 +16,8 @@ export default function LoadMoreButton({ onClick, loading = false, hasMore = fal
         className="px-8 py-3 font-ui text-xs uppercase tracking-widest border-2 border-base-300 text-base-content/60 hover:border-base-content hover:text-base-content disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
       >
         {loading
-          ? t('feed.loadingMore', { defaultValue: 'Loading\u2026' })
-          : t('feed.loadMore', { defaultValue: 'Load more' })
+          ? t('common.loading')
+          : t('common.loadMore')
         }
       </button>
     </div>

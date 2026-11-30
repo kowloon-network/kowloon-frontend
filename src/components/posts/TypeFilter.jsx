@@ -50,6 +50,7 @@ export default function TypeFilter({ className = '' }) {
             onClick={() => handlePress(type)}
             aria-pressed={!isAll && activeTypes.includes(type)}
             title={t(`postTypes.${type}`, { defaultValue: type })}
+            aria-label={t(`postTypes.${type}`, { defaultValue: type })}
             className="shrink-0 transition-opacity"
           >
             <span className={active ? '' : 'opacity-25'}>

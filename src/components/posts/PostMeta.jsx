@@ -3,6 +3,7 @@
 // Props: post object
 
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import UserAvatar from '../ui/UserAvatar'
 import Timestamp from '../ui/Timestamp'
 import { POST_TYPES } from '../../lib/postTypes'
@@ -10,6 +11,7 @@ import { POST_TYPES } from '../../lib/postTypes'
 const TIMESTAMP_LINK_TYPES = ['Note', 'Article', 'Media', 'Link', 'Event']
 
 export default function PostMeta({ post }) {
+  const { t } = useTranslation()
   const author = post?.actor
   const userUrl = author?.id ? `/users/${encodeURIComponent(author.id)}` : null
   const timestampTo = TIMESTAMP_LINK_TYPES.includes(post?.type) && post?.id
@@ -48,7 +50,7 @@ export default function PostMeta({ post }) {
             className="font-ui text-[10px] uppercase tracking-[0.16em] leading-none"
             style={{ color: typeMeta.color }}
           >
-            {typeMeta.label}
+            {t(`postTypes.${post.type}`, { defaultValue: typeMeta.label })}
           </span>
         )}
         <Timestamp

@@ -7,24 +7,26 @@
 
 import { useState } from 'react'
 import { AlertTriangle, EyeOff, Lock } from 'lucide-react'
-import { CW_CATEGORIES, CW_NOTE_MAX } from '@kowloon/client'
+import { useTranslation } from 'react-i18next'
+import { CW_CATEGORIES, CW_NOTE_MAX, contentWarningCategoryLabel } from '@kowloon/client'
 import { useContentWarning } from '../../hooks/useContentWarning'
 
-function warningText(decision) {
-  if (decision.byModerator) return `Content warning added by a moderator: ${decision.label}`
-  return `Content warning: ${decision.label}`
+function warningText(decision, t) {
+  if (decision.byModerator) return t('post.cw.byModeratorLabel', { label: decision.label })
+  return t('post.cw.label', { label: decision.label })
 }
 
 // Small chip shown above a post that has a warning but is shown anyway (the
 // reader chose "Show", or it's their own post).
 export function ContentWarningChip({ post, decision: given }) {
+  const { t } = useTranslation()
   const own = useContentWarning(post)
   const decision = given ?? own
   if (!decision.hasWarning) return null
   return (
     <p className="inline-flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-base-content bg-warning/25 px-2 py-1 self-start">
       <AlertTriangle size={12} className="shrink-0" />
-      <span>{warningText(decision)}</span>
+      <span>{warningText(decision, t)}</span>
     </p>
   )
 }
@@ -42,6 +44,7 @@ export function ContentWarningChip({ post, decision: given }) {
  *             (PostCard, Reply) -- treat a reopened card as 'warn'
  */
 export function ContentWarningGate({ post, compact = false, hideHandled = false, header = null, children }) {
+  const { t } = useTranslation()
   const decision = useContentWarning(post)
   const [revealed, setRevealed] = useState(false)
   const [unhidden, setUnhidden] = useState(false)
@@ -71,14 +74,14 @@ export function ContentWarningGate({ post, compact = false, hideHandled = false,
     >
       <p className={`flex items-start gap-2 font-ui text-base-content ${compact ? 'text-xs' : 'text-sm'}`}>
         <AlertTriangle size={compact ? 13 : 16} className="shrink-0 mt-0.5 text-warning" />
-        <span>{warningText(decision)}</span>
+        <span>{warningText(decision, t)}</span>
       </p>
       <button
         type="button"
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); setRevealed(true) }}
         className="self-start font-ui text-xs uppercase tracking-widest px-3 py-1.5 border border-base-content/30 hover:bg-base-200 transition-colors"
       >
-        Show post
+        {t('post.cw.showPost')}
       </button>
     </div>
   )
@@ -86,6 +89,7 @@ export function ContentWarningGate({ post, compact = false, hideHandled = false,
 }
 
 export function HiddenLine({ label, onShow, compact = false }) {
+  const { t } = useTranslation()
   return (
     <div className={`flex items-center gap-3 text-base-content/60 ${compact ? 'py-1' : 'py-2'}`}>
       <EyeOff size={14} className="shrink-0" />
@@ -95,7 +99,7 @@ export function HiddenLine({ label, onShow, compact = false }) {
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); onShow() }}
         className="ml-auto font-ui text-xs uppercase tracking-widest text-primary hover:opacity-80"
       >
-        Show
+        {t('post.cw.show')}
       </button>
     </div>
   )
@@ -103,6 +107,7 @@ export function HiddenLine({ label, onShow, compact = false }) {
 
 // Blurs whatever it wraps until the reader taps it.
 export function SensitiveMedia({ blur, onReveal, children, className = '' }) {
+  const { t } = useTranslation()
   if (!blur) return children
   return (
     <div className={`relative overflow-hidden ${className}`}>
@@ -114,7 +119,7 @@ export function SensitiveMedia({ blur, onReveal, children, className = '' }) {
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); onReveal?.() }}
         className="absolute inset-0 flex items-center justify-center bg-black/40 text-white font-ui text-xs uppercase tracking-widest"
       >
-        Sensitive -- tap to show
+        {t('post.cw.sensitiveTap')}
       </button>
     </div>
   )
@@ -137,6 +142,7 @@ export function ContentWarningPicker({
   locked = false,
   defaultOpen,
 }) {
+  const { t } = useTranslation()
   const hasValue = !!(value && ((value.categories?.length ?? 0) > 0 || value.note))
   // Open while it has a value (even one that arrived after mount, e.g. an
   // edit page loading the post); "Remove" clears it and closes.
@@ -155,13 +161,13 @@ export function ContentWarningPicker({
   }
 
   if (locked) {
-    const labels = CW_CATEGORIES.filter((c) => cats.includes(c.key)).map((c) => c.label)
+    const labels = CW_CATEGORIES.filter((c) => cats.includes(c.key)).map((c) => contentWarningCategoryLabel(c.key, t))
     return (
       <div className="flex items-start gap-2 border-l-4 border-warning bg-warning/15 px-3 py-2 font-ui text-sm">
         <Lock size={14} className="shrink-0 mt-0.5" />
         <span>
-          Content warning: {[...labels, note].filter(Boolean).join(', ')}
-          <span className="block text-xs text-base-content/60">Added by a moderator. Only a moderator can change it.</span>
+          {t('post.cw.label', { label: [...labels, note].filter(Boolean).join(', ') })}
+          <span className="block text-xs text-base-content/60">{t('post.cw.lockedShort')}</span>
         </span>
       </div>
     )
@@ -175,7 +181,7 @@ export function ContentWarningPicker({
         className="self-start inline-flex items-center gap-2 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:text-base-content transition-colors"
       >
         <AlertTriangle size={14} />
-        Content warning
+        {t('post.cw.title')}
       </button>
     )
   }
@@ -184,14 +190,14 @@ export function ContentWarningPicker({
     <fieldset className="flex flex-col gap-3 border border-base-300 px-3 py-3">
       <div className="flex items-center gap-2">
         <legend className="font-ui text-xs uppercase tracking-widest text-base-content/70 flex items-center gap-2">
-          <AlertTriangle size={14} /> Content warning
+          <AlertTriangle size={14} /> {t('post.cw.title')}
         </legend>
         <button
           type="button"
           onClick={() => { onChange?.(null); onSensitiveChange?.(false); setOpen(false) }}
           className="ml-auto font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content"
         >
-          Remove
+          {t('common.remove')}
         </button>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -209,7 +215,7 @@ export function ContentWarningPicker({
                   : 'bg-base-100 text-base-content/60 border-base-300 hover:bg-base-200'
               }`}
             >
-              {c.label}
+              {contentWarningCategoryLabel(c.key, t)}
             </button>
           )
         })}
@@ -219,7 +225,8 @@ export function ContentWarningPicker({
         value={note}
         maxLength={CW_NOTE_MAX}
         onChange={(e) => set({ note: e.target.value })}
-        placeholder="Add a note (optional), e.g. spoilers for Severance S2"
+        placeholder={t('post.cw.addNotePlaceholder')}
+        aria-label={t('post.cw.noteLabel')}
         className="input input-bordered input-sm w-full font-ui"
       />
       {hasMedia && onSensitiveChange && (
@@ -230,7 +237,7 @@ export function ContentWarningPicker({
             checked={!!sensitive}
             onChange={(e) => onSensitiveChange(e.target.checked)}
           />
-          Blur photos and video until tapped
+          {t('post.cw.blurUntilTapped')}
         </label>
       )}
     </fieldset>

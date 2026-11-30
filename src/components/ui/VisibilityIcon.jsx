@@ -33,19 +33,13 @@ export default function VisibilityIcon({ visibility, size = 'sm' }) {
   const scope = normalize(visibility)
   const Icon  = ICONS[scope]
 
-  const label   = t(`visibility.${scope}.label`,   { defaultValue: scope.charAt(0).toUpperCase() + scope.slice(1) })
-  const tooltip = t(`visibility.${scope}.tooltip`, {
-    defaultValue:
-      scope === 'public'   ? 'Public — anyone, on any server, can see this post.' :
-      scope === 'server'   ? 'Server — only members of this server can see this post.' :
-                             'Circle — only people in the addressed circle can see this post.'
-  })
+  const tooltip = t(`visibility.${scope}.tooltip`)
 
   return (
     <span
       className={`${SIZES[size]} shrink-0 flex items-center justify-center text-base-content/40 hover:text-base-content/80 transition-colors`}
       role="img"
-      aria-label={`${label}: ${tooltip}`}
+      aria-label={tooltip}
       title={tooltip}
     >
       <Icon className={SIZES[size]} />

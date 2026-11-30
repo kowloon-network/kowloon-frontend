@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import FocusTrap from 'focus-trap-react'
+import { useTranslation } from 'react-i18next'
 import { Play, Music, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import AudioPlayer from './AudioPlayer'
 
@@ -31,6 +32,7 @@ function ImageCaption({ item }) {
 }
 
 export default function MediaLightbox({ items, index, onClose, onNavigate, edgePeek = false }) {
+  const { t } = useTranslation()
   const item = items[index]
   const mt = item?.mediaType ?? ''
   const touchStart = useRef(null)
@@ -190,6 +192,7 @@ export default function MediaLightbox({ items, index, onClose, onNavigate, edgeP
       tabIndex={-1}
       role="dialog"
       aria-modal="true"
+      aria-label={t('post.a11y.mediaViewer')}
       onClick={onClose}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
@@ -201,7 +204,7 @@ export default function MediaLightbox({ items, index, onClose, onNavigate, edgeP
         ref={closeRef}
         type="button"
         onClick={(e) => { e.stopPropagation(); onClose() }}
-        aria-label="Close"
+        aria-label={t('common.close')}
         className="absolute top-4 right-4 z-10 text-white/80 hover:text-white p-2"
       >
         <X size={28} />
@@ -212,7 +215,7 @@ export default function MediaLightbox({ items, index, onClose, onNavigate, edgeP
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onNavigate(-1) }}
-            aria-label="Previous"
+            aria-label={t('pagination.prev')}
             className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 p-2 text-white bg-black/50 hover:bg-black/80 transition-colors hidden pointer-fine:block"
           >
             <ChevronLeft size={36} />
@@ -220,7 +223,7 @@ export default function MediaLightbox({ items, index, onClose, onNavigate, edgeP
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onNavigate(1) }}
-            aria-label="Next"
+            aria-label={t('pagination.next')}
             className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 p-2 text-white bg-black/50 hover:bg-black/80 transition-colors hidden pointer-fine:block"
           >
             <ChevronRight size={36} />

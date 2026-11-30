@@ -50,7 +50,7 @@ export default function ComposeFab({ onSelectType }) {
       {open && (
         <button
           type="button"
-          aria-label={t('composer.close')}
+          aria-label={t('a11y.closeMenu')}
           onClick={() => setOpen(false)}
           className="pointer-events-auto fixed inset-0 bg-black/30 cursor-default"
         />

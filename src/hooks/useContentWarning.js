@@ -4,13 +4,15 @@
 
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 import { getContentWarningDecision } from '@kowloon/client'
 
 // What the signed-in reader sees for this post: { mode, label, hiddenLabel,
 // blurMedia, byModerator, hasWarning }.
 export function useContentWarning(post) {
+  const { t } = useTranslation()
   const user = useSelector((state) => state.auth.user)
-  return getContentWarningDecision(post, { prefs: user?.prefs, viewerId: user?.id })
+  return getContentWarningDecision(post, { prefs: user?.prefs, viewerId: user?.id, t })
 }
 
 // For cards that collapse entirely when the reader hides a category:
@@ -29,10 +31,11 @@ export function useHiddenCard(post) {
 // a warning bar: whether to drop the picture, and the text to show instead
 // of the post's. Discover items carry the author as item.actor.
 export function useCompactWarning(item) {
+  const { t } = useTranslation()
   const d = useContentWarning(item ? { ...item, actorId: item.actorId ?? item.actor?.id } : item)
   const covered = d.mode !== 'show'
   return {
     hideImage: covered || d.blurMedia,
-    text: covered ? (d.mode === 'hide' ? d.hiddenLabel : `Content warning: ${d.label}`) : null,
+    text: covered ? (d.mode === 'hide' ? d.hiddenLabel : t('post.cw.label', { label: d.label })) : null,
   }
 }
