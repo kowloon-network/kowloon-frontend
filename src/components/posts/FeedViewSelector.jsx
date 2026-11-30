@@ -1,6 +1,7 @@
 // FeedViewSelector — pick what you're reading on the home feed.
 //
 // Mirrors the mobile FeedViewSelector. Choices:
+//   'discover'     — Discover (a shuffled mix)                → getDiscoverFeed
 //   'all'          — Community Posts (merged public + server)  → getServerPosts
 //   'mine'         — My Posts (everything you've posted)       → getUserPosts
 //   'circle:<id>…' — one of your circles                       → getCirclePosts
@@ -27,6 +28,19 @@ const hexMask = {
   maskSize: 'contain',
   maskRepeat: 'no-repeat',
   maskPosition: 'center',
+}
+
+// Discover's icon: a compass on the Klein-blue header square (as in the app).
+function DiscoverIcon({ size = 22 }) {
+  return (
+    <span
+      className="flex items-center justify-center shrink-0"
+      style={{ width: size, height: size, background: 'var(--color-header, #002fa7)', color: 'var(--color-header-content, #fff)' }}
+      aria-hidden="true"
+    >
+      <Compass size={Math.round(size * 0.68)} strokeWidth={1.9} />
+    </span>
+  )
 }
 
 function HexIcon({ url, type = 'circle', size = 20 }) {
@@ -102,6 +116,7 @@ export default function FeedViewSelector({
   const effectiveGroups = freshGroups ?? groups
 
   const isMine = value === 'mine'
+  const isDiscover = value === 'discover'
   const isCircle = typeof value === 'string' && value.startsWith('circle:')
   const isGroup = typeof value === 'string' && value.startsWith('group:')
   const activeCircle = circles.find((c) => c.id === value)
@@ -110,13 +125,16 @@ export default function FeedViewSelector({
   const subjectForValue = subject && subject.id === value ? subject : null
 
   const currentLabel =
+    (isDiscover && t('discoverFeed.title')) ||
     (isMine && t('feed.myPosts')) ||
     activeCircle?.name ||
     activeGroup?.name ||
     subjectForValue?.name ||
     t('feed.communityPosts')
 
-  const currentIcon = isMine
+  const currentIcon = isDiscover
+    ? <DiscoverIcon size={22} />
+    : isMine
     ? <HexIcon url={account?.profile?.icon ?? account?.icon} type="circle" size={22} />
     : activeCircle
       ? <HexIcon url={activeCircle.icon} type="circle" size={22} />
@@ -190,12 +208,19 @@ export default function FeedViewSelector({
           )}
 
           <div className="overflow-y-auto">
-            {/* Community + My Posts — fixed */}
+            {/* Discover, Community + My Posts — fixed */}
+            <Row
+              icon={<DiscoverIcon size={22} />}
+              label={t('discoverFeed.title')}
+              summary={t('discoverFeed.summary')}
+              selected={isDiscover}
+              onClick={() => select('discover')}
+            />
             <Row
               icon={<ServerFeedIcon iconUrl={server?.icon} size={22} />}
               label={t('feed.communityPosts')}
               summary={t('feed.communityPostsSummary')}
-              selected={!isMine && !isCircle && !isGroup}
+              selected={!isMine && !isCircle && !isGroup && !isDiscover}
               onClick={() => select('all')}
             />
             <Row
@@ -250,7 +275,7 @@ export default function FeedViewSelector({
             )}
           </div>
 
-          {/* Footer — create circle + Discover */}
+          {/* Footer — create circle */}
           <div className="border-t border-base-200 shrink-0">
             {allowCreate && (
               <button
@@ -261,16 +286,6 @@ export default function FeedViewSelector({
                 {t('circle.new', { defaultValue: 'New circle…' })}
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => { setOpen(false); navigate('/discover') }}
-              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-base-200 transition-colors"
-            >
-              <Compass size={18} className="text-base-content/70" aria-hidden="true" />
-              <span className="font-ui text-xs uppercase tracking-widest text-base-content">
-                {t('feed.discover')}
-              </span>
-            </button>
           </div>
         </div>
       )}

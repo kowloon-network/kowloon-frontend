@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 import Layout from '../components/layout/Layout'
 import PublicLayout from '../components/layout/PublicLayout'
 
@@ -20,7 +20,6 @@ import CirclePostsPage from '../pages/CirclePostsPage'
 import PagesListPage from '../pages/PagesListPage'
 import PageDetailPage from '../pages/PageDetailPage'
 import SearchPage from '../pages/SearchPage'
-import DiscoverPage from '../pages/DiscoverPage'
 import ServersPage from '../pages/ServersPage'
 import NotFoundPage from '../pages/NotFoundPage'
 
@@ -76,7 +75,8 @@ const router = createBrowserRouter([
       { path: '/pages', element: <PagesListPage /> },
       { path: '/pages/:id', element: <PageDetailPage /> },
       { path: '/search', element: <SearchPage /> },
-      { path: '/discover', element: <DiscoverPage /> },
+      // Discover is a view of the home feed now; old links land there.
+      { path: '/discover', element: <Navigate to="/?view=discover" replace /> },
       { path: '/servers', element: <ServersPage /> },
       { path: '/server/:domain', element: <ServerPage /> },
       // Anything unmatched. React Router ranks routes by specificity, so

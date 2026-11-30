@@ -1,7 +1,7 @@
 // BottomTabBar — app-style primary navigation for phone-width viewports.
 // Mirrors the mobile app's bottom bar (see mobile/src/components/nav/BottomTabBar.jsx):
-// five destinations — Feed · Circles · Groups · Discover · Notify — with the unread
-// badge on Notify. Hidden at lg+ where the desktop 3-column layout + top nav take over.
+// four destinations — Feed · Circles · Groups · Notify — with the unread
+// badge on Notify. (Discover is a feed view since 2026-11-30, not a tab.) Hidden at lg+ where the desktop 3-column layout + top nav take over.
 //
 // Rendered as a non-fixed flex child at the bottom of the layout's flex column, so it
 // sits below the internally-scrolling <main> without needing fixed positioning or
@@ -10,14 +10,13 @@
 import { NavLink } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import { Home, Hexagon, Users, Compass, Bell } from 'lucide-react'
+import { Home, Hexagon, Users, Bell } from 'lucide-react'
 import { useNotificationPoll } from '../../hooks/useNotificationPoll'
 
 const TABS = [
   { to: '/',          key: 'feed',      Icon: Home,    end: true  },
   { to: '/circles',   key: 'circles',   Icon: Hexagon, end: false },
   { to: '/groups',    key: 'groups',    Icon: Users,   end: false },
-  { to: '/discover',  key: 'discover',  Icon: Compass, end: false },
   { to: '/notifications', key: 'notifications', Icon: Bell, end: false, badge: true },
 ]
 

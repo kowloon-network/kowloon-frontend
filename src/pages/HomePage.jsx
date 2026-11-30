@@ -1,24 +1,30 @@
 // Home — public face of the server for anon users; personal feed for logged-in users.
 // Anon: shows public posts with the shared type filter.
-// Auth: a view selector (Community Posts / My Posts / circles / groups) drives the
-// feed, matching the mobile app's FeedHeader. Compose is a floating hexagon FAB
-// (no inline top-of-feed composer). Default view is Community Posts.
+// Auth: a view selector (Discover / Community Posts / My Posts / circles /
+// groups) drives the feed, matching the mobile app's FeedHeader. Compose is a
+// floating FAB (no inline top-of-feed composer). Default view is Community
+// Posts -- or Discover for a brand-new user (nobody in Following but
+// themselves) with no saved default view. Anon visitors can switch between
+// Discover (public only) and the public posts.
+// /?view=<key> opens a given view (old /discover links redirect here).
 
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import { MoreVertical, Check } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { MoreVertical, Check, Shuffle } from 'lucide-react'
+import { isNewcomer } from '@kowloon/client'
 import { useClient } from '../hooks/useClient'
 import { useFeed } from '../hooks/useFeed'
 import { useJoinedGroups } from '../hooks/useJoinedGroups'
-import { setView, setDefaultView, setDefaultTypes } from '../app/feedSlice'
+import { setView, setDefaultView, setDefaultTypes, hasSavedView } from '../app/feedSlice'
 import { fetchMyCircles } from '../features/circles/myCirclesSlice'
 import PostComposer from '../components/posts/PostComposer'
 import PostList from '../components/posts/PostList'
 import TypeFilter from '../components/posts/TypeFilter'
 import ComposeFab from '../components/posts/ComposeFab'
 import FeedViewSelector from '../components/posts/FeedViewSelector'
-import FeedDiscoverRow from '../components/discover/FeedDiscoverRow'
+import DiscoverFeed from '../components/discover/DiscoverFeed'
 import CopyCircleMenu from '../components/circles/CopyCircleMenu'
 import NewCircleModal from '../components/circles/NewCircleModal'
 import RssFeedLink from '../components/ui/RssFeedLink'
@@ -120,16 +126,20 @@ function FeedToolbarContent({
   t, view, handleSelectView, myCircles, joinedGroups, user, subject,
   allowCreate, onCreateCircle, showCopy,
   activeTypes, defaultView, defaultTypes, handleSetDefaultView, handleSetDefaultTypes,
+  onShuffle,
 }) {
+  const isDiscover = view === 'discover'
   return (
     <>
       <div className="flex items-center justify-between gap-3 mb-1">
         <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40">
           {t('feed.currentFeedLabel')}
         </span>
-        <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40">
-          {t('feed.postTypesLabel')}
-        </span>
+        {!isDiscover && (
+          <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40">
+            {t('feed.postTypesLabel')}
+          </span>
+        )}
       </div>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
@@ -146,7 +156,7 @@ function FeedToolbarContent({
           {showCopy && <CopyCircleMenu circle={subject} />}
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <TypeFilter />
+          {isDiscover ? <ShuffleButton t={t} onClick={onShuffle} /> : <TypeFilter />}
           <FeedDefaultsMenu
             view={view}
             activeTypes={activeTypes}
@@ -161,6 +171,40 @@ function FeedToolbarContent({
   )
 }
 
+// Discover has no post types to filter; Shuffle (a fresh mix) takes the type
+// filter's place, like the app's pull-to-refresh.
+function ShuffleButton({ t, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={t('discoverFeed.a11y.shuffle')}
+      className="flex items-center gap-1.5 px-2 py-1 font-ui text-xs uppercase tracking-widest text-base-content/70 hover:text-base-content transition-colors"
+    >
+      <Shuffle size={15} strokeWidth={1.9} aria-hidden="true" />
+      <span>{t('discoverFeed.shuffle')}</span>
+    </button>
+  )
+}
+
+// Signed-out view switch: Discover (public only) or the public posts.
+function AnonViewSwitch({ t, isDiscover, onSelect }) {
+  const tab = (selected) =>
+    `font-ui text-xs uppercase tracking-widest pb-1 border-b-2 transition-colors ${
+      selected ? 'border-primary text-base-content' : 'border-transparent text-base-content/50 hover:text-base-content'
+    }`
+  return (
+    <div className="flex items-center gap-5">
+      <button type="button" aria-pressed={isDiscover} onClick={() => onSelect('discover')} className={tab(isDiscover)}>
+        {t('discoverFeed.title')}
+      </button>
+      <button type="button" aria-pressed={!isDiscover} onClick={() => onSelect('all')} className={tab(!isDiscover)}>
+        {t('feed.communityPosts')}
+      </button>
+    </div>
+  )
+}
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function HomePage() {
@@ -171,6 +215,7 @@ export default function HomePage() {
   const joinedGroups = useJoinedGroups()
   const client = useClient()
   const { t } = useTranslation()
+  const [searchParams, setSearchParams] = useSearchParams()
 
   const [refreshKey, setRefreshKey] = useState(0)
   const [showCreateCircle, setShowCreateCircle] = useState(false)
@@ -180,10 +225,41 @@ export default function HomePage() {
   // the selector's label/icon fallback and the contextual Copy action.
   const [subject, setSubject] = useState(null)
 
+  const isDiscoverView = view === 'discover'
   const isCircleView = typeof view === 'string' && view.startsWith('circle:')
   const isGroupView = typeof view === 'string' && view.startsWith('group:')
   const ownedCircle = myCircles.find((c) => c.id === view)
   const joinedGroup = joinedGroups.find((g) => g.id === view)
+
+  // /?view=<key> -- open that view once, then drop the param from the URL.
+  const requestedView = searchParams.get('view')
+  useEffect(() => {
+    if (!requestedView) return
+    dispatch(setView(requestedView))
+    const next = new URLSearchParams(searchParams)
+    next.delete('view')
+    setSearchParams(next, { replace: true })
+  }, [requestedView]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // New-user default: a signed-in viewer with no saved default view and no
+  // view picked on this device, whose Following circle holds nobody but
+  // themselves, opens on Discover. The feed waits for this check so it
+  // doesn't flash Community Posts first.
+  const [defaultChecked, setDefaultChecked] = useState(false)
+  useEffect(() => {
+    if (!user?.id || !client) return
+    if (requestedView || user.prefs?.defaultFeedView || hasSavedView()) {
+      setDefaultChecked(true)
+      return
+    }
+    let cancelled = false
+    isNewcomer(client, user).then((yes) => {
+      if (cancelled) return
+      if (yes) dispatch(setView('discover'))
+      setDefaultChecked(true)
+    })
+    return () => { cancelled = true }
+  }, [user?.id, client]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load circles once when logged in (for the view selector).
   useEffect(() => {
@@ -283,16 +359,26 @@ export default function HomePage() {
     return pageResult(res, page, { mapPublished: true })
   }, [client, view, isGroupView, isCircleView, activeTypes, user?.id, refreshKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Discover -- a shuffled mix; the cursor is the response's `next`
+  // ({ seed, anchor, page }). refreshKey (Shuffle) starts a new mix.
+  const fetchDiscover = useCallback(async (cursor) => {
+    const res = await client.feeds.getDiscoverFeed(cursor ?? {})
+    const items = Array.isArray(res?.items) ? res.items : []
+    return { items, nextCursor: res?.next ?? null, hasMore: !!res?.next }
+  }, [client, refreshKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // Group view: don't fetch until membership is confirmed (see groupCheck).
   const fetchFn = !sessionChecked ? null
-    : user ? (isGroupView && !groupConfirmed ? null : fetchAuthed)
+    : isDiscoverView ? fetchDiscover
+    : user ? (!defaultChecked || (isGroupView && !groupConfirmed) ? null : fetchAuthed)
     : fetchPublic
 
   const { items, hasMore, loading, loadingMore, error, loadMore, removeItem } = useFeed(fetchFn)
 
   // Persist the topmost-visible post id per view, and restore it on mount.
-  const anchorKey = user ? view : 'public'
-  const itemIds = items.map((p) => p.id)
+  // Not on Discover: every visit is a new mix.
+  const anchorKey = isDiscoverView ? null : user ? view : 'public'
+  const itemIds = isDiscoverView ? [] : items.map((p) => p.id)
   useRestoreScrollAnchor(anchorKey, itemIds)
   useTrackScrollAnchor(anchorKey, itemIds)
 
@@ -302,6 +388,22 @@ export default function HomePage() {
     dispatch(setView(v))
     setRefreshKey((k) => k + 1)
   }
+  const handleShuffle = () => {
+    setRefreshKey((k) => k + 1)
+    document.querySelector('main')?.scrollTo?.({ top: 0 })
+    window.scrollTo?.({ top: 0 })
+  }
+
+  const feedList = isDiscoverView ? (
+    <DiscoverFeed
+      items={items}
+      loading={loading || (user && !defaultChecked)}
+      error={error}
+      hasMore={hasMore}
+      loadingMore={loadingMore}
+      onLoadMore={loadMore}
+    />
+  ) : null
 
   const handleSetDefaultView = () => {
     dispatch(setDefaultView(view))
@@ -340,6 +442,7 @@ export default function HomePage() {
             allowCreate onCreateCircle={() => setShowCreateCircle(true)} showCopy={showCopy}
             activeTypes={activeTypes} defaultView={defaultView} defaultTypes={defaultTypes}
             handleSetDefaultView={handleSetDefaultView} handleSetDefaultTypes={handleSetDefaultTypes}
+            onShuffle={handleShuffle}
           />
         </div>
         <div className="fixed top-16 inset-x-0 z-40 lg:px-4 pointer-events-none">
@@ -351,6 +454,7 @@ export default function HomePage() {
                 allowCreate onCreateCircle={() => setShowCreateCircle(true)} showCopy={showCopy}
                 activeTypes={activeTypes} defaultView={defaultView} defaultTypes={defaultTypes}
                 handleSetDefaultView={handleSetDefaultView} handleSetDefaultTypes={handleSetDefaultTypes}
+                onShuffle={handleShuffle}
               />
             </div>
           </div>
@@ -366,19 +470,18 @@ export default function HomePage() {
           />
         )}
 
-        {/* Discover row — only on the Community Posts view with no type filter. */}
-        {view === 'all' && activeTypes.length === 0 && <FeedDiscoverRow refreshKey={refreshKey} />}
-
-        <PostList onDeleted={removeItem}
-          posts={items}
-          loading={loading}
-          error={error}
-          hasMore={hasMore}
-          loadingMore={loadingMore}
-          onLoadMore={loadMore}
-          emptyMessage={isCircleView ? t('post.emptyCircle') : undefined}
-          lastSeenAt={lastSeenAt}
-        />
+        {feedList || (
+          <PostList onDeleted={removeItem}
+            posts={items}
+            loading={loading || !defaultChecked}
+            error={error}
+            hasMore={hasMore}
+            loadingMore={loadingMore}
+            onLoadMore={loadMore}
+            emptyMessage={isCircleView ? t('post.emptyCircle') : undefined}
+            lastSeenAt={lastSeenAt}
+          />
+        )}
 
         {/* Compose — controlled by the floating FAB's type picker (no inline trigger). */}
         <PostComposer
@@ -399,20 +502,29 @@ export default function HomePage() {
   return (
     <div className="flex flex-col">
       <RssFeedLink href="/posts?rss" title={t('feed.publicPostsRss')} />
-      <div className="flex flex-col gap-1 items-end pb-2 mb-3">
-        <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40 px-0.5">
-          {t('feed.postTypesLabel')}
-        </span>
-        <TypeFilter />
+      <div className="flex items-end justify-between gap-3 pb-2 mb-3">
+        <AnonViewSwitch t={t} isDiscover={isDiscoverView} onSelect={handleSelectView} />
+        {isDiscoverView ? (
+          <ShuffleButton t={t} onClick={handleShuffle} />
+        ) : (
+          <div className="flex flex-col gap-1 items-end">
+            <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40 px-0.5">
+              {t('feed.postTypesLabel')}
+            </span>
+            <TypeFilter />
+          </div>
+        )}
       </div>
-      <PostList onDeleted={removeItem}
-        posts={items}
-        loading={loading}
-        error={error}
-        hasMore={hasMore}
-        loadingMore={loadingMore}
-        onLoadMore={loadMore}
-      />
+      {feedList || (
+        <PostList onDeleted={removeItem}
+          posts={items}
+          loading={loading}
+          error={error}
+          hasMore={hasMore}
+          loadingMore={loadingMore}
+          onLoadMore={loadMore}
+        />
+      )}
     </div>
   )
 }

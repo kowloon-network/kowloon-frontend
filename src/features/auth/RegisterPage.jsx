@@ -58,7 +58,7 @@ export default function RegisterPage() {
     if (sessionChecked && user) {
       if (status === 'succeeded') {
         localStorage.setItem('kowloon_discover_welcomed', '1')
-        navigate('/discover', { replace: true })
+        navigate('/?view=discover', { replace: true })
       } else {
         navigate('/', { replace: true })
       }

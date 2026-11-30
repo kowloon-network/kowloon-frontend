@@ -13,7 +13,9 @@ import { sortByPins } from '@kowloon/client'
 import { useClient } from '../../hooks/useClient'
 import { toast } from '../../app/toast'
 
-export default function AddToCircleButton({ user }) {
+// `compact`: a small inline button (Discover feed person cards) instead of
+// the full-width profile one.
+export default function AddToCircleButton({ user, compact = false }) {
   const client = useClient()
   const { t } = useTranslation()
   const { items: myCircles, status } = useSelector((state) => state.myCircles)
@@ -91,7 +93,8 @@ export default function AddToCircleButton({ user }) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="flex-1 flex items-center justify-center py-2.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/90 transition-colors"
+        aria-label={compact ? t('discoverFeed.a11y.addPerson', { name: displayName }) : undefined}
+        className={`${compact ? 'px-4 py-2' : 'flex-1 py-2.5'} flex items-center justify-center bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/90 transition-colors`}
       >
         {t('profile.addToCircle')}
       </button>

@@ -60,7 +60,6 @@ export function Header() {
     { to: '/',          label: t('nav.feed')     },
     { to: '/circles',   label: t('nav.circles')  },
     { to: '/groups',    label: t('nav.groups')   },
-    { to: '/discover',  label: t('nav.discover') },
     { to: '/servers',   label: t('nav.servers') },
     { to: '/search',    label: t('nav.search')   },
   ]

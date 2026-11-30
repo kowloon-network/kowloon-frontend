@@ -63,6 +63,7 @@ function writePersistedCircleId(id) {
 }
 
 // The home feed "view" — matches the mobile app's viewKey:
+//   'discover'     — the Discover mix (getDiscoverFeed)
 //   'all'          — merged public + server (getServerPosts)
 //   'mine'         — everything you've posted (getUserPosts, self)
 //   'circle:<id>…' — a circle feed (getCirclePosts)
@@ -70,6 +71,12 @@ function writePersistedCircleId(id) {
 function readPersistedView() {
   if (typeof localStorage === 'undefined') return null
   try { return localStorage.getItem(STORAGE_KEY_VIEW) || null } catch { return null }
+}
+
+// Has the viewer picked a view on this device (or does it come from their
+// saved default)? HomePage only applies the new-user Discover default when not.
+export function hasSavedView() {
+  return !!readPersistedView()
 }
 
 function writePersistedView(v) {
@@ -151,10 +158,12 @@ const feedSlice = createSlice({
       writePersistedCircleId(action.payload)
     },
 
-    // Set the home feed view ('all' | 'mine' | circleId | groupId).
+    // Set the home feed view ('discover' | 'all' | 'mine' | circleId | groupId).
+    // Persisted as chosen -- 'all' too, so a deliberate pick of Community
+    // Posts isn't mistaken for "never chosen" by the new-user Discover default.
     setView(state, action) {
       state.view = action.payload || 'all'
-      writePersistedView(state.view === 'all' ? null : state.view)
+      writePersistedView(state.view)
     },
 
     toggleType(state, action) {

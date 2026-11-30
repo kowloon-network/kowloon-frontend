@@ -659,7 +659,7 @@ export default function CirclePage() {
                       className="text-primary font-semibold hover:underline"
                     />
                   ),
-                  discover: <Link to="/discover" className="text-primary font-semibold hover:underline" />,
+                  discover: <Link to="/?view=discover" className="text-primary font-semibold hover:underline" />,
                 }}
               />
             </p>
