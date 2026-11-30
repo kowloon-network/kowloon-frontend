@@ -7,7 +7,14 @@
 import { createElement, useMemo } from 'react'
 import { sanitizeHtml } from '../../lib/sanitize'
 
-export default function SafeHtml({ html, as = 'div', ...rest }) {
+export default function SafeHtml({ html, as = 'div', className = '', ...rest }) {
   const clean = useMemo(() => sanitizeHtml(html), [html])
-  return createElement(as, { ...rest, dangerouslySetInnerHTML: { __html: clean } })
+  // dir="auto" + user-content: text in right-to-left scripts lines up and
+  // punctuates correctly (see index.css).
+  return createElement(as, {
+    dir: 'auto',
+    ...rest,
+    className: `user-content ${className}`.trim(),
+    dangerouslySetInnerHTML: { __html: clean },
+  })
 }

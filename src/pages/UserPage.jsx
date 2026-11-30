@@ -61,7 +61,7 @@ function CircleChip({ circle }) {
         ? <img loading="lazy" src={sizedUrl(circle.icon, 200)} alt={circle.name} className="w-6 h-6 object-cover" style={hexMask} />
         : <CircleIcon type="circle" size="sm" />
       }
-      <span className="font-ui text-xs uppercase tracking-widest text-base-content/80">{circle.name}</span>
+      <span dir="auto" className="font-ui text-xs uppercase tracking-widest text-base-content/80">{circle.name}</span>
       <span className="font-ui text-xs uppercase tracking-widest text-base-content/45">{circle.memberCount}</span>
     </Link>
   )
@@ -280,7 +280,7 @@ export default function UserPage() {
         <div className="flex items-start gap-4">
           <img src={sizedUrl(isOwnProfile ? (authUser.profile?.icon ?? user.profile?.icon) : user.profile?.icon, 400)} alt={user.name} className="w-20 h-20 rounded-full object-cover shrink-0" onError={(e) => { e.currentTarget.style.display = 'none' }} />
           <div className="flex flex-col gap-2 min-w-0 pt-1 flex-1">
-            <h1 className="font-display text-4xl leading-none tracking-wide">{user.name}</h1>
+            <h1 dir="auto" className="font-display text-4xl leading-none tracking-wide">{user.name}</h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="font-ui text-xs uppercase tracking-widest text-base-content/65">{user.handle ?? user.id}</span>
               {user.profile?.pronouns && <span className="font-ui text-xs uppercase tracking-widest text-base-content/45">{user.profile.pronouns}</span>}
@@ -293,7 +293,7 @@ export default function UserPage() {
           </div>
         </div>
 
-        {user.profile?.description && <p className="font-reading text-base text-base-content/80 leading-relaxed">{user.profile.description}</p>}
+        {user.profile?.description && <p dir="auto" className="font-reading text-base text-base-content/80 leading-relaxed">{user.profile.description}</p>}
 
         {user.profile?.urls?.length > 0 && (
           <div className="flex flex-wrap gap-3">
@@ -354,7 +354,7 @@ export default function UserPage() {
                       {b.title}
                     </a>
                   ) : (
-                    <span className="font-ui text-sm flex-1 min-w-0 truncate">{b.title}</span>
+                    <span dir="auto" className="font-ui text-sm flex-1 min-w-0 truncate">{b.title}</span>
                   )}
                   {b.tags?.slice(0, 3).map((tag) => (
                     <span key={tag} className="font-ui text-xs uppercase tracking-widest text-base-content/45 bg-base-300 px-1.5 py-0.5 shrink-0">

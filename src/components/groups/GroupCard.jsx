@@ -19,7 +19,7 @@ export default function GroupCard({ group }) {
         <VisibilityTag visibility={group?.visibility} />
       </div>
       {group?.summary && (
-        <p className="font-ui text-sm text-base-content/70">{group.summary}</p>
+        <p dir="auto" className="font-ui text-sm text-base-content/70">{group.summary}</p>
       )}
       {group?.memberCount != null && (
         <span className="font-ui text-xs uppercase tracking-widest text-base-content/50">

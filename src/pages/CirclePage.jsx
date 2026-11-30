@@ -52,7 +52,7 @@ function MemberRow({ member, isOwner, onRemove, removing }) {
             </div>
         }
         <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="font-ui text-sm font-bold text-base-content truncate">{member.name ?? member.id}</span>
+          <span dir="auto" className="font-ui text-sm font-bold text-base-content truncate">{member.name ?? member.id}</span>
           <span className="font-ui text-xs uppercase tracking-widest text-base-content/55 truncate">{member.id}</span>
         </div>
       </Link>
@@ -161,7 +161,7 @@ function AddMemberRow({ circleId, onAdded }) {
                 : <div className="w-8 h-8 rounded-full bg-base-300 shrink-0" />
               }
               <div className="flex flex-col gap-0 flex-1 min-w-0">
-                <span className="font-ui text-sm font-bold">{user.name}</span>
+                <span dir="auto" className="font-ui text-sm font-bold">{user.name}</span>
                 <span className="font-ui text-xs tracking-widest text-base-content/55">{user.id}</span>
               </div>
               <button
@@ -469,7 +469,7 @@ export default function CirclePage() {
                 className="font-display text-4xl leading-none tracking-wide bg-transparent border-b-2 border-primary focus:outline-none w-full"
               />
             ) : (
-              <h1 className="font-display text-4xl leading-none tracking-wide">{circle.name}</h1>
+              <h1 dir="auto" className="font-display text-4xl leading-none tracking-wide">{circle.name}</h1>
             )}
 
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-ui text-xs uppercase tracking-widest text-base-content/60">
@@ -495,7 +495,7 @@ export default function CirclePage() {
                 className="font-reading text-base bg-base-200 border border-base-300 px-3 py-2 focus:outline-none focus:border-primary resize-none w-full"
               />
             ) : circle.summary ? (
-              <p className="font-reading text-base text-base-content/80 leading-relaxed">{circle.summary}</p>
+              <p dir="auto" className="font-reading text-base text-base-content/80 leading-relaxed">{circle.summary}</p>
             ) : null}
 
             {editing ? (

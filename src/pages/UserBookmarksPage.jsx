@@ -40,7 +40,7 @@ function BookmarkRow({ bookmark, isOwner, allFolders, onMutated }) {
             <span className="sr-only">{t('bookmark.a11y.opensInNewTab')}</span>
           </a>
         ) : (
-          <span className="font-ui text-sm text-base-content leading-snug">{bookmark.title}</span>
+          <span dir="auto" className="font-ui text-sm text-base-content leading-snug">{bookmark.title}</span>
         )}
         {bookmark.tags?.length > 0 && (
           <div className="flex flex-wrap gap-1 mt-1">
@@ -106,7 +106,7 @@ function SubfolderNode({ subfolder, isOwner, userId, client, bookmarks, allFolde
         >
           {open ? <ChevronDown size={12} className="shrink-0" /> : <ChevronRight size={12} className="shrink-0" />}
           <Folder size={12} className="shrink-0 text-base-content/50" />
-          <span className="font-ui text-xs uppercase tracking-widest flex-1 truncate">{subfolder.title}</span>
+          <span dir="auto" className="font-ui text-xs uppercase tracking-widest flex-1 truncate">{subfolder.title}</span>
           {count !== null && (
             <>
               <span className="font-ui text-xs text-base-content/40" aria-hidden="true">{count}</span>
@@ -187,7 +187,7 @@ function FolderNode({ folder, isOwner, userId, client, bookmarks, subfolders, al
         >
           {open ? <ChevronDown size={14} className="shrink-0" /> : <ChevronRight size={14} className="shrink-0" />}
           <Folder size={14} className="shrink-0 text-base-content/60" />
-          <span className="font-ui text-sm uppercase tracking-widest font-medium flex-1 truncate">{folder.title}</span>
+          <span dir="auto" className="font-ui text-sm uppercase tracking-widest font-medium flex-1 truncate">{folder.title}</span>
           {childCount !== null && (
             <>
               <span className="font-ui text-xs text-base-content/45" aria-hidden="true">{childCount}</span>

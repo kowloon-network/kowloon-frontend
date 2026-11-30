@@ -171,7 +171,7 @@ export default function ReplyModal({ post, open, onClose, onReplied }) {
             <UserAvatar user={author} size="sm" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-display text-lg leading-tight tracking-wide line-clamp-2">{title}</p>
+            <p dir="auto" className="font-display text-lg leading-tight tracking-wide line-clamp-2">{title}</p>
             <p className="font-ui text-xs uppercase tracking-widest text-secondary-content/60 mt-0.5 truncate">
               {author.name ?? author.displayName ?? author.id ?? ''}
             </p>

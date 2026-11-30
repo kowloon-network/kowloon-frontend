@@ -32,7 +32,7 @@ function LinkTitle({ post }) {
   const inner = (
     <span className="inline-flex items-center gap-2">
       <Link2 size={28} className="shrink-0 opacity-50" />
-      {post.name}
+      <bdi>{post.name}</bdi>
     </span>
   )
 
@@ -54,7 +54,7 @@ function LinkTitle({ post }) {
           className="inline-flex items-center gap-2 mb-3 hover:opacity-80 transition-opacity"
         >
           <UserAvatar user={targetActor} size="sm" />
-          <span className="font-ui text-base font-medium text-base-content">{targetActor.name ?? targetActor.id}</span>
+          <span dir="auto" className="font-ui text-base font-medium text-base-content">{targetActor.name ?? targetActor.id}</span>
           {/* No (domain) here — it's redundant, already inside the handle. */}
           <span className="font-ui text-xs text-base-content/55 dark:text-base-content/70">{targetActor.id}</span>
         </Link>
@@ -74,7 +74,7 @@ function LocationLine({ location }) {
   return (
     <div className="flex items-center gap-1.5 mb-4">
       <MapPin size={13} className="shrink-0 text-base-content/55" />
-      <span className="font-ui text-xs uppercase tracking-widest text-base-content/55 truncate">
+      <span dir="auto" className="font-ui text-xs uppercase tracking-widest text-base-content/55 truncate">
         {name}
       </span>
     </div>
@@ -315,7 +315,7 @@ export default function PostBody({ post, showFull = false }) {
       {title && (
         isLink
           ? <LinkTitle post={{ ...post, name: title }} />
-          : <h1 className="font-display text-2xl lg:text-5xl mt-4 mb-8">
+          : <h1 dir="auto" className="font-display text-2xl lg:text-5xl mt-4 mb-8">
               {titleLinksToPost && postUrl
                 ? <Link to={postUrl} className="hover:text-primary transition-colors">{title}</Link>
                 : title

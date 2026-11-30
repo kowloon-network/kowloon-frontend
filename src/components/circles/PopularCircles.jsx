@@ -63,11 +63,11 @@ export default function PopularCircles() {
                 </div>
                 <div className="flex flex-col gap-0.5 min-w-0 flex-1">
                   <div className="flex items-center" style={{ minHeight: '36px' }}>
-                    <span className="font-display text-xl leading-none tracking-wide">{circle.name}</span>
+                    <span dir="auto" className="font-display text-xl leading-none tracking-wide">{circle.name}</span>
                   </div>
                   {(circle.actor || circle.actorId) && (
                     <div className="flex items-center gap-1 font-ui text-xs uppercase tracking-widest text-base-content/75">
-                      <span className="font-bold">{circle.actor?.name ?? circle.actorId}</span>
+                      <span dir="auto" className="font-bold">{circle.actor?.name ?? circle.actorId}</span>
                       {circle.memberCount > 0 && (
                         <><span aria-hidden="true">|</span><span>{t('common.members', { count: circle.memberCount })}</span></>
                       )}

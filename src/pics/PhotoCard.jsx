@@ -76,9 +76,9 @@ export default function PhotoCard({ post, attachment, photoCount = 1, onOpen }) 
         <div className="min-w-0 flex items-center gap-2">
           <UserAvatar user={author} size="sm" />
           <div className="min-w-0 flex flex-col leading-tight">
-            <span className="font-ui text-[11px] font-medium text-white truncate">{authorName}</span>
+            <span dir="auto" className="font-ui text-[11px] font-medium text-white truncate">{authorName}</span>
             <span className="font-ui text-[10px] text-white/75 truncate">{authorHandle}</span>
-            {title && !cw.text && <span className="font-ui text-[10px] text-white/75 truncate">{title}</span>}
+            {title && !cw.text && <span dir="auto" className="font-ui text-[10px] text-white/75 truncate">{title}</span>}
           </div>
         </div>
         {/* Hidden on phone — too cramped alongside the avatar/name/id/title

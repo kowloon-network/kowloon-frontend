@@ -33,7 +33,7 @@ function FolderPicker({ id, folders, value, onChange }) {
       <option value="">— {t('bookmark.noFolder')} —</option>
       {folders.map((f) => (
         <optgroup key={f.id} label={f.title}>
-          <option value={f.id}>{f.title}</option>
+          <option dir="auto" value={f.id}>{f.title}</option>
           {f.children?.map((sf) => (
             <option key={sf.id} value={sf.id}>&nbsp;&nbsp;{sf.title}</option>
           ))}

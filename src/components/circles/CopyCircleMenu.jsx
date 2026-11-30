@@ -185,7 +185,7 @@ export default function CopyCircleMenu({ circle, className = '', onCopied, onAdd
                     onClick={() => handleAddTo(c)}
                     className="w-full px-4 py-2 text-left font-reading text-sm text-base-content hover:bg-base-200 transition-colors flex items-center justify-between gap-3"
                   >
-                    <span className="truncate">{c.name}</span>
+                    <span dir="auto" className="truncate">{c.name}</span>
                     <span aria-hidden="true" className="font-ui text-[10px] uppercase tracking-widest text-base-content/40 shrink-0">
                       {c.memberCount ?? 0}
                     </span>

@@ -157,7 +157,7 @@ function AddMemberRow({ onAdd, existingIds }) {
                     : <div className="w-8 h-8 rounded-full bg-base-300 shrink-0" />
                   }
                   <div className="flex flex-col gap-0 flex-1 min-w-0">
-                    <span className="font-ui text-sm font-bold truncate">{user.name}</span>
+                    <span dir="auto" className="font-ui text-sm font-bold truncate">{user.name}</span>
                     <span className="font-ui text-xs tracking-widest text-base-content/50 truncate">{user.id}</span>
                   </div>
                 </button>

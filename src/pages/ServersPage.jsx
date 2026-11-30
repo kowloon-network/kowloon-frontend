@@ -40,7 +40,7 @@ function ServerRow({ server }) {
             <Globe size={20} className="text-secondary-content opacity-70" aria-hidden="true" />
           </div>}
       <div className="flex flex-col gap-1 min-w-0 flex-1">
-        <span className="font-display text-2xl tracking-wide leading-none">{server.name || server.domain}</span>
+        <span dir="auto" className="font-display text-2xl tracking-wide leading-none">{server.name || server.domain}</span>
         <span className="font-ui text-xs uppercase tracking-widest text-base-content/55">
           {server.domain}
           {typeof server.userCount === 'number' ? ` · ${t('server.userCount', { count: server.userCount })}` : ''}

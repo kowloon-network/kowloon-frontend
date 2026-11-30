@@ -34,7 +34,7 @@ export default function CircleCard({ circle }) {
         <VisibilityTag visibility={circleVisibilityLabel(t, circle?.to)} />
       </div>
       {circle?.summary && (
-        <p className="font-ui text-sm text-base-content/70">{circle.summary}</p>
+        <p dir="auto" className="font-ui text-sm text-base-content/70">{circle.summary}</p>
       )}
       {circle?.memberCount != null && (
         <span className="font-ui text-xs uppercase tracking-widest text-base-content/50">

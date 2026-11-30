@@ -58,7 +58,7 @@ function PostImageCard({ item, img }) {
           {author.icon
             ? <img src={sizedUrl(author.icon, 100)} alt="" className="w-4 h-4 rounded-full object-cover" />
             : <div className="w-4 h-4 rounded-full bg-white/30" />}
-          <span className="font-ui text-[10px] text-white/90 truncate">{author.name || author.id}</span>
+          <span dir="auto" className="font-ui text-[10px] text-white/90 truncate">{author.name || author.id}</span>
         </div>
       </div>
     </Link>
@@ -81,7 +81,7 @@ function PostTextCard({ item, warning }) {
         {author.icon
           ? <img src={sizedUrl(author.icon, 100)} alt="" className="w-4 h-4 rounded-full object-cover" />
           : <div className="w-4 h-4 rounded-full bg-base-300" />}
-        <span className="font-ui text-[10px] text-base-content/60 truncate">{author.name || author.id}</span>
+        <span dir="auto" className="font-ui text-[10px] text-base-content/60 truncate">{author.name || author.id}</span>
       </div>
     </Link>
   )
@@ -93,7 +93,7 @@ function EntityCard({ item, to, type }) {
   return (
     <Link to={to} className={`${squareCls} flex flex-col p-3`} style={sq}>
       <HexAvatar url={item.icon} type={type} size={40} />
-      <span className="font-ui text-sm font-bold truncate mt-2 text-base-content">{item.name}</span>
+      <span dir="auto" className="font-ui text-sm font-bold truncate mt-2 text-base-content">{item.name}</span>
       {typeof item.memberCount === 'number' && item.memberCount > 0 && (
         <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/45 mt-0.5">
           {t('common.members', { count: item.memberCount })}
@@ -112,8 +112,8 @@ function LinkySquare({ item, to, href, Icon }) {
         <Icon size={11} className="text-base-content/40" aria-hidden="true" />
         <span className="font-ui uppercase tracking-widest text-[9px] text-base-content/45">{t(`discovery.refTypes.${item.refType}`, item.refType)}</span>
       </div>
-      <p className="font-ui text-sm font-bold leading-snug line-clamp-2 text-base-content">{item.title || item.name}</p>
-      {item.summary && <p className="font-ui text-[11px] leading-snug text-base-content/70 line-clamp-3 mt-1">{item.summary}</p>}
+      <p dir="auto" className="font-ui text-sm font-bold leading-snug line-clamp-2 text-base-content">{item.title || item.name}</p>
+      {item.summary && <p dir="auto" className="font-ui text-[11px] leading-snug text-base-content/70 line-clamp-3 mt-1">{item.summary}</p>}
     </>
   )
   const cls = `${squareCls} flex flex-col p-3`

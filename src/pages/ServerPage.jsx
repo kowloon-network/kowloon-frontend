@@ -101,7 +101,7 @@ function AddServerToCircleModal({ domain, authUser, client, onClose }) {
               {adding === circle.id
                 ? <Loader size={14} className="animate-spin shrink-0 text-base-content/40" aria-hidden="true" />
                 : <CircleIcon type="circle" size="sm" className="shrink-0 opacity-50" />}
-              <span className="font-ui text-sm">{circle.name}</span>
+              <span dir="auto" className="font-ui text-sm">{circle.name}</span>
             </button>
           ))}
         </div>
@@ -123,7 +123,7 @@ function EntityRow({ item, to, type }) {
             <CircleIcon type={type} size="md" className="opacity-70 text-secondary-content" />
           </div>}
       <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-        <span className="font-ui text-sm font-bold text-base-content truncate">{item.name}</span>
+        <span dir="auto" className="font-ui text-sm font-bold text-base-content truncate">{item.name}</span>
         {typeof item.memberCount === 'number' && item.memberCount > 0 && (
           <span className="font-ui text-xs uppercase tracking-widest text-base-content/50">
             {t('common.members', { count: item.memberCount })}
@@ -372,7 +372,7 @@ export default function ServerPage() {
                 <Globe size={24} className="text-secondary-content opacity-70" />
               </div>}
           <div className="flex flex-col gap-1 min-w-0 flex-1">
-            <h1 className="font-display text-4xl leading-none tracking-wide">{name}</h1>
+            <h1 dir="auto" className="font-display text-4xl leading-none tracking-wide">{name}</h1>
             <span className="font-ui text-xs uppercase tracking-widest text-base-content/50">{domain}</span>
           </div>
         </div>
@@ -500,7 +500,7 @@ export default function ServerPage() {
                   className="flex items-center gap-2 py-3 border-b border-base-300 hover:bg-base-200 px-2 -mx-2 transition-colors"
                 >
                   <ExternalLink size={12} className="text-base-content/40 shrink-0" aria-hidden="true" />
-                  <span className="font-ui text-sm text-base-content truncate flex-1">{p.title || p.name}</span>
+                  <span dir="auto" className="font-ui text-sm text-base-content truncate flex-1">{p.title || p.name}</span>
                   <ChevronRight size={14} className="text-base-content/40 shrink-0" aria-hidden="true" />
                 </a>
               ))}

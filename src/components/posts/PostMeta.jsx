@@ -27,10 +27,10 @@ export default function PostMeta({ post }) {
       }
       <div className="flex flex-col min-w-0 flex-1 leading-[1.05]">
         {userUrl
-          ? <Link to={userUrl} className="font-ui text-base font-medium text-base-content truncate !leading-[1.05] hover:text-primary transition-colors">
+          ? <Link dir="auto" to={userUrl} className="font-ui text-base font-medium text-base-content truncate !leading-[1.05] hover:text-primary transition-colors">
               {author?.name ?? author?.id}
             </Link>
-          : <span className="font-ui text-base font-medium text-base-content truncate !leading-[1.05]">
+          : <span dir="auto" className="font-ui text-base font-medium text-base-content truncate !leading-[1.05]">
               {author?.name ?? author?.id}
             </span>
         }

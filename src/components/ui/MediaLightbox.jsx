@@ -26,7 +26,7 @@ function ImageCaption({ item }) {
       className="absolute inset-x-0 bottom-0 px-4 py-2.5 pointer-events-none"
       style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0) 100%)' }}
     >
-      <span className="font-ui text-sm text-white/90 drop-shadow-sm">{item.name}</span>
+      <span dir="auto" className="font-ui text-sm text-white/90 drop-shadow-sm">{item.name}</span>
     </div>
   )
 }
@@ -158,7 +158,7 @@ export default function MediaLightbox({ items, index, onClose, onNavigate, edgeP
       return (
         <div className="flex flex-col items-center gap-3 text-white/60 select-none">
           <Play size={64} />
-          {it.name && <span className="font-ui text-xs uppercase tracking-widest">{it.name}</span>}
+          {it.name && <span dir="auto" className="font-ui text-xs uppercase tracking-widest">{it.name}</span>}
         </div>
       )
     }
@@ -166,7 +166,7 @@ export default function MediaLightbox({ items, index, onClose, onNavigate, edgeP
       return (
         <div className="flex flex-col items-center gap-3 text-white/60 select-none">
           <Music size={64} />
-          {it.name && <span className="font-ui text-xs uppercase tracking-widest">{it.name}</span>}
+          {it.name && <span dir="auto" className="font-ui text-xs uppercase tracking-widest">{it.name}</span>}
         </div>
       )
     }

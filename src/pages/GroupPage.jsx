@@ -218,7 +218,7 @@ export default function GroupPage() {
 
           {/* Name + meta */}
           <div className="flex flex-col gap-2 min-w-0 pt-1 flex-1">
-            <h1 className="font-display text-4xl leading-none tracking-wide">{group.name}</h1>
+            <h1 dir="auto" className="font-display text-4xl leading-none tracking-wide">{group.name}</h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-ui text-xs uppercase tracking-widest text-base-content/60">
               <Link
                 to={`/users/${encodeURIComponent(group.actor?.id)}`}
@@ -395,7 +395,7 @@ export default function GroupPage() {
                   }
                 </div>
                 <div className="flex flex-col gap-0 min-w-0">
-                  <span className="font-ui text-sm font-bold text-base-content leading-tight">{member.name ?? member.displayName}</span>
+                  <span dir="auto" className="font-ui text-sm font-bold text-base-content leading-tight">{member.name ?? member.displayName}</span>
                   <span className="font-ui text-xs uppercase tracking-widest text-base-content/50 truncate">{member.id}</span>
                 </div>
                 {member.id === group.actor?.id && (

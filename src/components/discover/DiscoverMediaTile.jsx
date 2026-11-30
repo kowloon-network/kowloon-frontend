@@ -65,7 +65,7 @@ function AuthorOverlay({ author, baseUrl }) {
         {icon
           ? <img src={sizedUrl(icon, 100)} alt="" className="w-4 h-4 rounded-full object-cover shrink-0" />
           : <div className="w-4 h-4 rounded-full bg-white/30 shrink-0" />}
-        <span className="font-ui text-[10px] text-white truncate">{author?.name || author?.id}</span>
+        <span dir="auto" className="font-ui text-[10px] text-white truncate">{author?.name || author?.id}</span>
       </div>
     </>
   )

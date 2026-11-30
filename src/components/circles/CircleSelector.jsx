@@ -268,7 +268,7 @@ export default function CircleSelector({
                   >
                     <CircleAvatar circle={circle} size="w-5 h-5" />
                     <span className="flex flex-col min-w-0">
-                      <span className="font-ui text-xs uppercase tracking-widest truncate">{circle.name}</span>
+                      <span dir="auto" className="font-ui text-xs uppercase tracking-widest truncate">{circle.name}</span>
                       {circle.summary && (
                         <span className={`font-reading text-xs truncate ${value === circle.id ? 'text-secondary-content/70' : 'text-base-content/40'}`}>
                           {circle.summary}
@@ -307,7 +307,7 @@ export default function CircleSelector({
                     }`}
                   >
                     <GroupAvatar group={grp} size="w-5 h-5" />
-                    <span className="font-ui text-xs uppercase tracking-widest truncate">{grp.name}</span>
+                    <span dir="auto" className="font-ui text-xs uppercase tracking-widest truncate">{grp.name}</span>
                   </button>
                 </li>
               )

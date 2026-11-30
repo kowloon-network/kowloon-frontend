@@ -102,6 +102,7 @@ export default function Reply({ reply, onUpdated, onDeleted, showReply = false, 
         <div className="flex items-center gap-2">
           <Link
             to={`/users/${encodeURIComponent(actor.id ?? '')}`}
+            dir="auto"
             className="font-ui text-sm font-bold text-base-content hover:text-primary transition-colors"
           >
             {actor.name ?? actor.displayName ?? actor.id}

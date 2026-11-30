@@ -64,7 +64,7 @@ function MediaThumb({ post }) {
     // No attachment — solid color placeholder
     thumb = (
       <div className="absolute inset-0 flex items-center justify-center bg-base-200">
-        <p className="font-display text-lg tracking-wide text-base-content/40 px-3 text-center line-clamp-3">{post.name}</p>
+        <p dir="auto" className="font-display text-lg tracking-wide text-base-content/40 px-3 text-center line-clamp-3">{post.name}</p>
       </div>
     )
   }
@@ -78,7 +78,7 @@ function MediaThumb({ post }) {
       {/* Always-visible title/author bar */}
       <div className="absolute bottom-0 left-0 right-0 px-2.5 pt-6 pb-2 bg-gradient-to-t from-black/75 to-transparent">
         {post.name && !(covered && cw.hasWarning) && (
-          <p className="font-display text-white text-base leading-tight tracking-wide line-clamp-2">{post.name}</p>
+          <p dir="auto" className="font-display text-white text-base leading-tight tracking-wide line-clamp-2">{post.name}</p>
         )}
         {post.actor && (
           <p className="font-ui text-xs uppercase tracking-widest text-white/70 mt-0.5 truncate">

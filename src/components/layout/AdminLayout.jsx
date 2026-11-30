@@ -122,7 +122,7 @@ function SidebarContent() {
             </div>
           )}
           <div className="min-w-0">
-            <p className="font-ui text-sm text-secondary-content truncate">{displayName}</p>
+            <p dir="auto" className="font-ui text-sm text-secondary-content truncate">{displayName}</p>
             <p className="font-ui text-[10px] text-secondary-content/50 truncate">{user?.id}</p>
           </div>
         </div>

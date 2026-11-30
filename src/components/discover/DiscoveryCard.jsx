@@ -30,7 +30,7 @@ function NoteBlock({ note }) {
   return (
     <div className="bg-black px-3 py-2.5 flex items-center" style={{ minHeight: NOTE_BLOCK_HEIGHT }}>
       {note && (
-        <p className="font-ui text-xs text-white/80 leading-relaxed line-clamp-3">{note}</p>
+        <p dir="auto" className="font-ui text-xs text-white/80 leading-relaxed line-clamp-3">{note}</p>
       )}
     </div>
   )
@@ -94,7 +94,7 @@ function PostCard({ item, baseUrl, onDark }) {
               {authorIcon
                 ? <img src={sizedUrl(authorIcon, 100)} alt="" className="w-5 h-5 rounded-full object-cover" />
                 : <div className="w-5 h-5 rounded-full bg-white/30" />}
-              <span className="font-ui text-[11px] text-white/90 truncate">{author.name || author.id}</span>
+              <span dir="auto" className="font-ui text-[11px] text-white/90 truncate">{author.name || author.id}</span>
             </div>
           </div>
         </div>
@@ -115,7 +115,7 @@ function PostCard({ item, baseUrl, onDark }) {
           {authorIcon
             ? <img src={sizedUrl(authorIcon, 100)} alt="" className="w-5 h-5 rounded-full object-cover" />
             : <div className={`w-5 h-5 rounded-full ${onDark ? 'bg-white/20' : 'bg-base-300'}`} />}
-          <span className={`font-ui text-[11px] truncate ${tk.blurb}`}>{author.name || author.id}</span>
+          <span dir="auto" className={`font-ui text-[11px] truncate ${tk.blurb}`}>{author.name || author.id}</span>
         </div>
       </div>
       <NoteBlock note={item.note} />
@@ -133,7 +133,7 @@ function CircleCard({ item, baseUrl, onDark }) {
       <div className="flex items-center gap-3">
         <HexAvatar url={resolveUrl(item.icon, baseUrl)} type="circle" size={40} />
         <div className="flex flex-col min-w-0 flex-1">
-          <span className={`font-ui text-sm font-bold truncate ${tk.title}`}>{item.name}</span>
+          <span dir="auto" className={`font-ui text-sm font-bold truncate ${tk.title}`}>{item.name}</span>
           {typeof item.memberCount === 'number' && item.memberCount > 0 && (
             <span className={`font-ui text-[10px] uppercase tracking-widest mt-0.5 ${tk.meta}`}>
               {t('common.members', { count: item.memberCount })}
@@ -163,7 +163,7 @@ function GroupCard({ item, baseUrl, onDark }) {
       <div className="flex items-center gap-3">
         <HexAvatar url={resolveUrl(item.icon, baseUrl)} type="group" size={40} />
         <div className="flex flex-col min-w-0 flex-1">
-          <span className={`font-ui text-sm font-bold truncate ${tk.title}`}>{item.name}</span>
+          <span dir="auto" className={`font-ui text-sm font-bold truncate ${tk.title}`}>{item.name}</span>
           {typeof item.memberCount === 'number' && item.memberCount > 0 && (
             <span className={`font-ui text-[10px] uppercase tracking-widest mt-0.5 ${tk.meta}`}>
               {t('common.members', { count: item.memberCount })}
@@ -196,8 +196,8 @@ function LinkCard({ item, baseUrl, to, href, icon, onDark }) {
           {icon}
           <span className={`font-ui uppercase tracking-widest text-[9px] ${tk.meta}`}>{t(`discovery.refTypes.${item.refType}`, item.refType)}</span>
         </div>
-        <p className={`font-ui text-sm font-bold leading-snug line-clamp-2 ${tk.title}`}>{item.title || item.name}</p>
-        {item.summary && <p className={`font-ui text-xs leading-relaxed mt-1 line-clamp-2 ${tk.blurb}`}>{item.summary}</p>}
+        <p dir="auto" className={`font-ui text-sm font-bold leading-snug line-clamp-2 ${tk.title}`}>{item.title || item.name}</p>
+        {item.summary && <p dir="auto" className={`font-ui text-xs leading-relaxed mt-1 line-clamp-2 ${tk.blurb}`}>{item.summary}</p>}
       </div>
     </>
   )
@@ -220,14 +220,14 @@ function ServerCard({ item, baseUrl, onDark }) {
               <Globe size={20} className="text-secondary-content opacity-75" aria-hidden="true" />
             </div>}
         <div className="flex flex-col min-w-0 flex-1">
-          <span className={`font-ui text-sm font-bold truncate ${tk.title}`}>{item.name || item.domain}</span>
+          <span dir="auto" className={`font-ui text-sm font-bold truncate ${tk.title}`}>{item.name || item.domain}</span>
           <span className={`font-ui text-[10px] uppercase tracking-widest mt-0.5 truncate ${tk.meta}`}>
             {item.domain}
             {typeof item.userCount === 'number' ? `  ·  ${t('server.userCount', { count: item.userCount })}` : ''}
           </span>
         </div>
       </div>
-      {item.description && <p className={`font-ui text-xs leading-relaxed mt-2 line-clamp-2 ${tk.blurb}`}>{item.description}</p>}
+      {item.description && <p dir="auto" className={`font-ui text-xs leading-relaxed mt-2 line-clamp-2 ${tk.blurb}`}>{item.description}</p>}
       <div className="flex gap-2 mt-3">
         <Link to={`/server/${encodeURIComponent(item.domain)}`} className={`flex-1 flex items-center justify-center gap-1 px-2 py-2 font-ui uppercase tracking-widest text-[10px] transition-colors ${tk.btn}`}>
           <Globe size={11} aria-hidden="true" /> {t('discovery.visit')}

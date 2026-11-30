@@ -280,3 +280,20 @@ textarea:focus-visible {
 @media (display-mode: standalone) {
   .pb-safe-standalone { padding-bottom: env(safe-area-inset-bottom); }
 }
+
+/* Right-to-left writing (Arabic, Hebrew, Persian, Urdu...). Anything people
+   write takes its direction from its own first letter, paragraph by
+   paragraph, so an Arabic post lines up on the right with its punctuation in
+   the right place even though the interface around it is English.
+   .user-content wraps rendered posts, replies, bios and descriptions
+   (SafeHtml adds it); text boxes and the editor do the same while typing.
+   Interface text is left alone -- mirroring the whole layout is separate. */
+.user-content :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, dd, dt, figcaption, pre),
+.ProseMirror :is(p, li, h1, h2, h3, h4, h5, h6, blockquote) {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+textarea {
+  unicode-bidi: plaintext;
+}

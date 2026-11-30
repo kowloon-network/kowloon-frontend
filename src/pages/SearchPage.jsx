@@ -111,7 +111,7 @@ function AddToCircleModal({ user, authUser, client, onClose }) {
                 ? <Loader size={14} className="animate-spin shrink-0 text-base-content/40" aria-hidden="true" />
                 : <CircleIcon type="circle" size="sm" className="shrink-0 opacity-50" />
               }
-              <span className="font-ui text-sm">{circle.name}</span>
+              <span dir="auto" className="font-ui text-sm">{circle.name}</span>
             </button>
           ))}
         </div>
@@ -154,7 +154,7 @@ function UserResult({ user, authUser, client }) {
       <div className="flex items-start gap-3">
         <UserAvatar user={user} size="md" />
         <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="font-ui text-sm font-bold text-base-content">{user.displayName}</span>
+          <span dir="auto" className="font-ui text-sm font-bold text-base-content">{user.displayName}</span>
           <span className="font-ui text-xs uppercase tracking-widest text-base-content/50">{user.id}</span>
           {user.profile?.description && (
             <p className="font-reading text-sm text-base-content/70 leading-snug mt-0.5 line-clamp-2">
@@ -221,10 +221,10 @@ function GroupResult({ group }) {
           </div>
       }
       <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="font-display text-xl tracking-wide leading-none">{group.name}</span>
+        <span dir="auto" className="font-display text-xl tracking-wide leading-none">{group.name}</span>
         <span className="font-ui text-xs uppercase tracking-widest text-base-content/55">{t('common.members', { count: group.memberCount ?? 0 })}</span>
         {group.summary && (
-          <p className="font-reading text-sm text-base-content/70 leading-snug mt-0.5 line-clamp-2">{group.summary}</p>
+          <p dir="auto" className="font-reading text-sm text-base-content/70 leading-snug mt-0.5 line-clamp-2">{group.summary}</p>
         )}
       </div>
     </Link>
@@ -235,9 +235,9 @@ function BookmarkResult({ bookmark }) {
   const href = bookmark.href ?? bookmark.target
   const inner = (
     <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-      <span className="font-ui text-sm font-semibold text-primary truncate">{bookmark.title}</span>
+      <span dir="auto" className="font-ui text-sm font-semibold text-primary truncate">{bookmark.title}</span>
       {bookmark.summary && (
-        <p className="font-reading text-sm text-base-content/70 leading-snug line-clamp-2">{bookmark.summary}</p>
+        <p dir="auto" className="font-reading text-sm text-base-content/70 leading-snug line-clamp-2">{bookmark.summary}</p>
       )}
       {bookmark.tags?.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-1">
@@ -265,9 +265,9 @@ function PageResult({ page }) {
       className="flex items-start gap-3 py-4 border-b border-base-300 hover:bg-base-200 px-2 -mx-2 transition-colors"
     >
       <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="font-display text-xl tracking-wide leading-none">{page.name}</span>
+        <span dir="auto" className="font-display text-xl tracking-wide leading-none">{page.name}</span>
         {page.summary && (
-          <p className="font-reading text-sm text-base-content/70 leading-snug mt-0.5 line-clamp-2">{page.summary}</p>
+          <p dir="auto" className="font-reading text-sm text-base-content/70 leading-snug mt-0.5 line-clamp-2">{page.summary}</p>
         )}
       </div>
     </Link>
@@ -295,7 +295,7 @@ function ServerResultCard({ server, domain }) {
           </div>
       }
       <div className="flex flex-col min-w-0 flex-1">
-        <span className="font-display text-xl tracking-wide leading-none">{name}</span>
+        <span dir="auto" className="font-display text-xl tracking-wide leading-none">{name}</span>
         <span className="font-ui text-xs uppercase tracking-widest text-base-content/55 mt-0.5">
           {domain}{typeof server?.userCount === 'number' ? ` · ${t('server.userCount', { count: server.userCount })}` : ''}
         </span>

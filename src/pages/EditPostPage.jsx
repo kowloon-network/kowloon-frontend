@@ -645,7 +645,7 @@ export default function EditPostPage() {
                             {(att.mediaType || '').split('/')[0] || t('composer.file')}
                           </div>}
                       <div className="flex flex-col min-w-0 flex-1">
-                        <span className="font-ui text-xs uppercase tracking-widest text-base-content truncate">{att.name || att.mediaType || '—'}</span>
+                        <span dir="auto" className="font-ui text-xs uppercase tracking-widest text-base-content truncate">{att.name || att.mediaType || '—'}</span>
                         {uploadErrors[att.previewUrl] && (
                           <span className="font-ui text-xs uppercase tracking-widest text-error">{uploadErrors[att.previewUrl]}</span>
                         )}
