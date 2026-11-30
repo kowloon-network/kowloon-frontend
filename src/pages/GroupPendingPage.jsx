@@ -1,7 +1,8 @@
 // GroupPendingPage — /groups/:id/pending
 // Group admins approve or reject pending join requests. Mirrors the mobile
 // app/group/[id]/pending.js screen. The list comes from the admins-only
-// GET /groups/:id/pending endpoint; approve fires an Add, reject a Reject.
+// GET /groups/:id/pending endpoint (owner, admins, moderators); approve
+// fires an Add, reject a Remove.
 
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState, useCallback } from 'react'

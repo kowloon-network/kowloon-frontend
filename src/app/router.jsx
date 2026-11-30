@@ -30,6 +30,7 @@ import EditPostPage from '../pages/EditPostPage'
 import NewGroupPage from '../pages/NewGroupPage'
 import EditGroupPage from '../pages/EditGroupPage'
 import GroupPendingPage from '../pages/GroupPendingPage'
+import GroupBlockedPage from '../pages/GroupBlockedPage'
 import ServerPage from '../pages/ServerPage'
 import NewCirclePage from '../pages/NewCirclePage'
 import EditCirclePage from '../pages/EditCirclePage'
@@ -93,6 +94,7 @@ const router = createBrowserRouter([
       { path: '/groups/new', element: <NewGroupPage /> },
       { path: '/groups/:id/edit', element: <EditGroupPage /> },
       { path: '/groups/:id/pending', element: <GroupPendingPage /> },
+      { path: '/groups/:id/blocked', element: <GroupBlockedPage /> },
       { path: '/circles/new', element: <NewCirclePage /> },
       { path: '/circles/:id/edit', element: <EditCirclePage /> },
       { path: '/notifications', element: <NotificationsPage /> },

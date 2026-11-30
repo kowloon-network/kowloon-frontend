@@ -5,7 +5,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MapPin, ExternalLink, Users, UserPlus, UserCheck, Pencil, Trash2, ChevronDown, ChevronUp, Inbox, Share2, Copy, Check, Compass, Flag } from 'lucide-react'
+import { MapPin, ExternalLink, Users, UserPlus, UserCheck, Pencil, Trash2, ChevronDown, ChevronUp, Inbox, Share2, Copy, Check, Compass, Flag, Ban } from 'lucide-react'
 import { useClient } from '../hooks/useClient'
 import { joinNeedsApproval, canJoinGroup, RSVP_POLICIES } from '../lib/groups'
 import { useFeed } from '../hooks/useFeed'
@@ -14,6 +14,7 @@ import PostComposer from '../components/posts/PostComposer'
 import TypeFilter from '../components/posts/TypeFilter'
 import ComposeFab from '../components/posts/ComposeFab'
 import CircleIcon from '../components/ui/CircleIcon'
+import GroupMemberList from '../components/groups/GroupMemberList'
 import Spinner from '../components/ui/Spinner'
 import ErrorState from '../components/ui/ErrorState'
 import AddToDiscoveryModal from '../components/discover/AddToDiscoveryModal'
@@ -40,6 +41,7 @@ export default function GroupPage() {
 
   const [group, setGroup]     = useState(null)
   const [members, setMembers] = useState([])
+  const [viewerCanReview, setViewerCanReview] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError]     = useState(null)
   const [joined, setJoined]   = useState(false)
@@ -75,6 +77,7 @@ export default function GroupPage() {
       // list empty and every member looking like an outsider (2026-11-29).
       const memberList = membersRes?.members ?? membersRes?.orderedItems ?? membersRes?.items ?? []
       setMembers(memberList)
+      setViewerCanReview(!!membersRes?.viewerCanReview)
       if (authUser) {
         setJoined(memberList.some((m) => m.id === authUser.id))
       }
@@ -86,6 +89,19 @@ export default function GroupPage() {
   }, [client, id, authUser, t])
 
   useEffect(() => { loadGroup() }, [loadGroup])
+
+  // After a moderation action: refresh just the roster, without the
+  // full-page spinner (keeps the reader's place and keyboard focus).
+  const reloadMembers = useCallback(async () => {
+    if (!client) return
+    try {
+      const res = await client.feeds.getGroupMembers({ groupId: id })
+      const list = res?.members ?? res?.orderedItems ?? res?.items ?? []
+      setMembers(list)
+      setViewerCanReview(!!res?.viewerCanReview)
+      if (authUser) setJoined(list.some((m) => m.id === authUser.id))
+    } catch {}
+  }, [client, id, authUser])
 
   // Scroll-driven header shadow
   useEffect(() => {
@@ -345,7 +361,8 @@ export default function GroupPage() {
                 <Compass size={12} /> {t('discovery.addTitle')}
               </button>
             )}
-            {isOwner && (
+            {/* Owner, admins and moderators review requests and blocks. */}
+            {viewerCanReview && (
               <>
                 <Link
                   to={`/groups/${encodeURIComponent(group.id)}/pending`}
@@ -353,6 +370,16 @@ export default function GroupPage() {
                 >
                   <Inbox size={12} /> {t('group.pending')}
                 </Link>
+                <Link
+                  to={`/groups/${encodeURIComponent(group.id)}/blocked`}
+                  className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
+                >
+                  <Ban size={12} /> {t('group.mod.blocked')}
+                </Link>
+              </>
+            )}
+            {isOwner && (
+              <>
                 <Link
                   to={`/groups/${encodeURIComponent(group.id)}/edit`}
                   className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
@@ -381,31 +408,12 @@ export default function GroupPage() {
       {members.length > 0 && (
         <div className="flex flex-col gap-3">
           <h2 className="font-display text-2xl tracking-wide">{t('group.members')}</h2>
-          <div className="flex flex-col gap-0 border-t border-base-300">
-            {visibleMembers.map((member) => (
-              <Link
-                key={member.id}
-                to={`/users/${encodeURIComponent(member.id)}`}
-                className="flex items-center gap-3 py-3 border-b border-base-300 hover:bg-base-200 px-2 -mx-2 transition-colors"
-              >
-                <div className="w-8 h-8 shrink-0 rounded-full overflow-hidden bg-primary">
-                  {member.profile?.icon
-                    ? <img loading="lazy" src={sizedUrl(member.profile.icon, 200)} alt="" className="w-full h-full object-cover" />
-                    : null
-                  }
-                </div>
-                <div className="flex flex-col gap-0 min-w-0">
-                  <span dir="auto" className="font-ui text-sm font-bold text-base-content leading-tight">{member.name ?? member.displayName}</span>
-                  <span dir="auto" className="font-ui text-xs uppercase tracking-widest text-base-content/50 truncate">{member.id}</span>
-                </div>
-                {member.id === group.actor?.id && (
-                  <span className="ms-auto font-ui text-xs uppercase tracking-widest text-base-content/40 shrink-0">
-                    {t('group.owner')}
-                  </span>
-                )}
-              </Link>
-            ))}
-          </div>
+          <GroupMemberList
+            members={visibleMembers}
+            groupId={group.id}
+            viewerId={authUser?.id}
+            onChanged={reloadMembers}
+          />
 
           {members.length > MEMBER_PREVIEW && (
             <button
