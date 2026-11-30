@@ -1,3 +1,4 @@
+import { useState } from 'react'
 // PostCard — full post preview card.
 // Composes PostMeta, PostTypeTag, PostBody, and PostToolbar.
 // Props: post object
@@ -12,8 +13,15 @@ import { ContentWarningGate, HiddenLine } from './ContentWarning'
 import { useHiddenCard } from '../../hooks/useContentWarning'
 
 export default function PostCard({ post, onDeleted, showFull = false }) {
-  if (post?.type === 'Event') return <EventCard post={post} showFull={showFull} />
-  return <StandardPostCard post={post} onDeleted={onDeleted} showFull={showFull} />
+  // With no handler from the list, a deleted post simply disappears here.
+  // (The toolbar used to fall back to "go back a page", which on search
+  // results or "More by" threw you off the page and left the post listed --
+  // 2026-11-29 audit.)
+  const [removed, setRemoved] = useState(false)
+  if (removed) return null
+  const handleDeleted = onDeleted ?? (() => setRemoved(true))
+  if (post?.type === 'Event') return <EventCard post={post} showFull={showFull} onDeleted={handleDeleted} />
+  return <StandardPostCard post={post} onDeleted={handleDeleted} showFull={showFull} />
 }
 
 function StandardPostCard({ post, onDeleted, showFull }) {

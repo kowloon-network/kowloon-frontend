@@ -49,7 +49,7 @@ function CalendarBlock({ date }) {
   )
 }
 
-export default function EventCard({ post, showFull = false }) {
+export default function EventCard({ post, showFull = false, onDeleted }) {
   const { t } = useTranslation()
   const startTime    = formatStartTime(post?.startTime)
   const locationName = post?.location?.name ?? null
@@ -132,7 +132,7 @@ export default function EventCard({ post, showFull = false }) {
           colored type label above; same fix as PostCard.jsx. */}
       <div className="flex items-center gap-3 pt-2">
         <VisibilityIcon visibility={post?.visibility} />
-        <PostToolbar post={post} />
+        <PostToolbar post={post} onDeleted={onDeleted} />
       </div>
 
     </article>
