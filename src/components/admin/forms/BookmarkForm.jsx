@@ -1,6 +1,7 @@
 // BookmarkForm -- create or edit a server Bookmark (or Folder). Used by
 // AdminBookmarkEditPage for both /admin/bookmarks/new and /admin/bookmarks/:id/edit.
 
+import { useTranslation } from 'react-i18next'
 import { useState, useEffect, useRef } from 'react'
 import { useClient } from '../../../hooks/useClient'
 
@@ -22,13 +23,14 @@ function serverActorId(client) {
 function visibilityOptions(client) {
   const domain = serverActorId(client)
   return [
-    { value: '@public', label: 'Public' },
-    { value: domain || '@server', label: 'Server only' },
+    { value: '@public', labelKey: 'visibility.Public' },
+    { value: domain || '@server', labelKey: 'adminContent.serverOnly' },
   ]
 }
 
 export default function BookmarkForm({ initial, folders = [], onSave, onCancel }) {
   const client = useClient()
+  const { t } = useTranslation()
   const [title, setTitle] = useState(initial?.title ?? '')
   const [summary, setSummary] = useState(initial?.summary ?? '')
   const [type, setType] = useState(initial?.type ?? 'Bookmark')
@@ -94,8 +96,8 @@ export default function BookmarkForm({ initial, folders = [], onSave, onCancel }
     } catch (err) {
       setError(
         err?.status === 403 || err?.statusCode === 403
-          ? 'Only bookmarks this server created can be edited here.'
-          : err?.message || 'Failed to save bookmark'
+          ? t('adminContent.bookmarks.onlyServer')
+          : err?.message || t('adminContent.bookmarks.saveFailed')
       )
     } finally {
       setSaving(false)
@@ -111,50 +113,50 @@ export default function BookmarkForm({ initial, folders = [], onSave, onCancel }
         {type === 'Bookmark' && (
           <div className="flex flex-col gap-1 sm:col-span-2">
             <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">
-              URL * {fetchingPreview && <span className="normal-case tracking-normal text-base-content/40">fetching preview...</span>}
+              {t('adminContent.field.urlRequired')} {fetchingPreview && <span className="normal-case tracking-normal text-base-content/40">{t('adminContent.field.fetchingPreview')}</span>}
             </label>
             <input value={href} onChange={(e) => setHref(e.target.value)} required
-              placeholder="https://..."
+              placeholder={t('adminContent.placeholder.urlDots')} aria-label={t('adminContent.field.url')}
               className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none" />
           </div>
         )}
 
         <div className="flex flex-col gap-1">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Type</label>
-          <select value={type} onChange={(e) => setType(e.target.value)} disabled={!!initial?.id}
+          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.field.type')}</label>
+          <select value={type} onChange={(e) => setType(e.target.value)} disabled={!!initial?.id} aria-label={t('adminContent.field.type')}
             className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none disabled:opacity-50">
-            <option value="Bookmark">Bookmark (link)</option>
-            <option value="Folder">Folder</option>
+            <option value="Bookmark">{t('adminContent.bookmarks.typeBookmarkLink')}</option>
+            <option value="Folder">{t('adminContent.folder')}</option>
           </select>
         </div>
         <div className="flex flex-col gap-1">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Visibility</label>
-          <select value={to} onChange={(e) => setTo(e.target.value)}
+          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.field.visibility')}</label>
+          <select value={to} onChange={(e) => setTo(e.target.value)} aria-label={t('adminContent.field.visibility')}
             className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none">
             {VISIBILITY_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
+              <option key={o.value} value={o.value}>{t(o.labelKey)}</option>
             ))}
           </select>
         </div>
 
         <div className="flex flex-col gap-1 sm:col-span-2">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Title *</label>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} required
+          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.field.titleRequired')}</label>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} required aria-label={t('adminContent.field.title')}
             className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none" />
         </div>
 
         {type === 'Bookmark' && (
           <>
             <div className="flex flex-col gap-1 sm:col-span-2">
-              <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Summary</label>
-              <textarea value={summary} onChange={(e) => setSummary(e.target.value)} rows={2}
+              <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.field.summary')}</label>
+              <textarea value={summary} onChange={(e) => setSummary(e.target.value)} rows={2} aria-label={t('adminContent.field.summary')}
                 className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none resize-y" />
             </div>
             <div className="flex flex-col gap-1 sm:col-span-2">
-              <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Folder</label>
-              <select value={parentFolder} onChange={(e) => setParentFolder(e.target.value)}
+              <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.folder')}</label>
+              <select value={parentFolder} onChange={(e) => setParentFolder(e.target.value)} aria-label={t('adminContent.folder')}
                 className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none">
-                <option value="">-- None (top level) --</option>
+                <option value="">{t('adminContent.noneTopLevelSelect')}</option>
                 {folders.map((f) => (
                   <option key={f.id} value={f.id}>{f.title}</option>
                 ))}
@@ -167,11 +169,11 @@ export default function BookmarkForm({ initial, folders = [], onSave, onCancel }
       <div className="flex gap-3">
         <button type="submit" disabled={saving || !title.trim() || (type === 'Bookmark' && !href.trim())}
           className="px-5 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest disabled:opacity-50">
-          {saving ? 'Saving...' : initial?.id ? 'Save changes' : type === 'Folder' ? 'Create folder' : 'Create bookmark'}
+          {saving ? t('adminContent.savingDots') : initial?.id ? t('common.saveChanges') : type === 'Folder' ? t('adminContent.bookmarks.createFolder') : t('adminContent.bookmarks.create')}
         </button>
         <button type="button" onClick={onCancel}
           className="px-5 py-2 border border-base-300 font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors">
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>

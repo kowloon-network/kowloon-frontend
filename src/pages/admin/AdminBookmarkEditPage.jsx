@@ -1,6 +1,7 @@
 // AdminBookmarkEditPage -- /admin/bookmarks/new and /admin/bookmarks/:id/edit.
 
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useClient } from '../../hooks/useClient'
 import Spinner from '../../components/ui/Spinner'
@@ -11,6 +12,7 @@ export default function AdminBookmarkEditPage() {
   const { id } = useParams()
   const isEdit = !!id
   const client = useClient()
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [bookmark, setBookmark] = useState(null)
   const [folders, setFolders] = useState([])
@@ -28,16 +30,16 @@ export default function AdminBookmarkEditPage() {
         ? client.admin.getBookmark({ bookmarkId: id }).then((res) => setBookmark(res?.bookmark ?? null))
         : null,
     ])
-      .catch((err) => setError(err?.message || "Couldn't load this bookmark."))
+      .catch((err) => setError(err?.message || t('adminContent.bookmarks.couldNotLoadOne')))
       .finally(() => setLoading(false))
-  }, [client, id, isEdit])
+  }, [client, id, isEdit, t])
 
   const done = () => navigate('/admin/bookmarks')
 
   return (
-    <AdminFormShell backTo="/admin/bookmarks" backLabel="Bookmarks" title={isEdit ? 'Edit Bookmark' : 'New Bookmark'}>
+    <AdminFormShell backTo="/admin/bookmarks" backLabel={t('adminContent.bookmarks.title')} title={isEdit ? t('adminContent.bookmarks.editBookmark') : t('adminContent.bookmarks.newBookmark')}>
       {loading ? <Spinner centered /> : error || (isEdit && !bookmark) ? (
-        <p className="font-ui text-sm text-error">{error || 'Bookmark not found.'}</p>
+        <p className="font-ui text-sm text-error">{error || t('adminContent.bookmarks.notFound')}</p>
       ) : (
         <BookmarkForm initial={bookmark ?? undefined}
           folders={folders.filter((f) => f.id !== bookmark?.id)}

@@ -1,17 +1,19 @@
 // CircleForm -- create or edit a server-owned Circle. Used by
 // AdminCircleEditPage for both /admin/circles/new and /admin/circles/:id/edit.
 
+import { useTranslation } from 'react-i18next'
 import { useState, useRef } from 'react'
 import { X, ImagePlus } from 'lucide-react'
 import { useClient } from '../../../hooks/useClient'
 
 const VISIBILITY_OPTIONS = [
-  { value: '@public', label: 'Public' },
-  { value: '@server', label: 'Server only' },
+  { value: '@public', labelKey: 'visibility.Public' },
+  { value: '@server', labelKey: 'adminContent.serverOnly' },
 ]
 
 export default function CircleForm({ initial, onSave, onCancel }) {
   const client = useClient()
+  const { t } = useTranslation()
   const [name, setName] = useState(initial?.name ?? '')
   const [summary, setSummary] = useState(initial?.summary ?? '')
   const [to, setTo] = useState(initial?.to || '@public')
@@ -65,8 +67,8 @@ export default function CircleForm({ initial, onSave, onCancel }) {
     } catch (err) {
       setError(
         err?.status === 403 || err?.statusCode === 403
-          ? "Only circles this server created can be edited here."
-          : err?.message || 'Failed to save circle'
+          ? t('adminContent.circles.onlyServer')
+          : err?.message || t('adminContent.circles.saveFailed')
       )
     } finally {
       setSaving(false)
@@ -80,41 +82,41 @@ export default function CircleForm({ initial, onSave, onCancel }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex flex-col gap-1 sm:col-span-2">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Name *</label>
-          <input value={name} onChange={(e) => setName(e.target.value)} required
+          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.field.nameRequired')}</label>
+          <input value={name} onChange={(e) => setName(e.target.value)} required aria-label={t('adminContent.field.name')}
             className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none" />
         </div>
         <div className="flex flex-col gap-1 sm:col-span-2">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Summary</label>
-          <textarea value={summary} onChange={(e) => setSummary(e.target.value)} rows={3}
+          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.field.summary')}</label>
+          <textarea value={summary} onChange={(e) => setSummary(e.target.value)} rows={3} aria-label={t('adminContent.field.summary')}
             className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none resize-y" />
         </div>
 
         <div className="flex flex-col gap-2 sm:col-span-2">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Icon</label>
+          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.field.icon')}</label>
           {iconPreview ? (
             <div className="relative w-24">
-              <img src={iconPreview} alt="Icon" className="w-24 h-24 object-cover" />
+              <img src={iconPreview} alt={t('adminContent.iconAlt')} className="w-24 h-24 object-cover" />
               <button type="button" onClick={() => { setIconFile(null); setIconPreview(null) }}
-                className="absolute top-1 right-1 p-1 bg-base-100/90 text-base-content hover:text-error transition-colors" title="Remove icon">
+                className="absolute top-1 right-1 p-1 bg-base-100/90 text-base-content hover:text-error transition-colors" title={t('adminContent.removeIcon')} aria-label={t('adminContent.removeIcon')}>
                 <X size={12} />
               </button>
             </div>
           ) : (
             <button type="button" onClick={() => iconInputRef.current?.click()}
               className="flex items-center gap-2 px-4 py-3 border-2 border-dashed border-base-300 hover:border-primary text-base-content/40 hover:text-primary transition-colors font-ui text-xs uppercase tracking-widest self-start">
-              <ImagePlus size={14} /> Upload icon
+              <ImagePlus size={14} aria-hidden="true" /> {t('adminContent.uploadIcon')}
             </button>
           )}
-          <input ref={iconInputRef} type="file" accept="image/*" onChange={handleIconChange} className="hidden" />
+          <input ref={iconInputRef} type="file" accept="image/*" aria-hidden="true" tabIndex={-1} onChange={handleIconChange} className="hidden" />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Visibility</label>
-          <select value={to} onChange={(e) => setTo(e.target.value)}
+          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.field.visibility')}</label>
+          <select value={to} onChange={(e) => setTo(e.target.value)} aria-label={t('adminContent.field.visibility')}
             className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none">
             {VISIBILITY_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
+              <option key={o.value} value={o.value}>{t(o.labelKey)}</option>
             ))}
           </select>
         </div>
@@ -123,11 +125,11 @@ export default function CircleForm({ initial, onSave, onCancel }) {
       <div className="flex gap-3">
         <button type="submit" disabled={saving || !name.trim()}
           className="px-5 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest disabled:opacity-50">
-          {saving ? 'Saving...' : initial?.id ? 'Save changes' : 'Create circle'}
+          {saving ? t('adminContent.savingDots') : initial?.id ? t('common.saveChanges') : t('adminContent.circles.create')}
         </button>
         <button type="button" onClick={onCancel}
           className="px-5 py-2 border border-base-300 font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors">
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>

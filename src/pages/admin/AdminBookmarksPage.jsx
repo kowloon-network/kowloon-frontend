@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Trash2, RotateCcw, ExternalLink } from 'lucide-react'
 import { useClient } from '../../hooks/useClient'
@@ -31,6 +32,7 @@ const PAGE_SIZE = 100
 
 export default function AdminBookmarksPage() {
   const client = useClient()
+  const { t } = useTranslation()
   const isMod = useStaffRole() === 'mod' // moderators add and edit, but don't delete
   const [bookmarks, setBookmarks] = useState([])
   const [loading, setLoading] = useState(true)
@@ -71,7 +73,7 @@ export default function AdminBookmarksPage() {
     try {
       await client.admin.reorderBookmarks({ ids })
     } catch (err) {
-      setOrderError(err?.message || "Couldn't save the new order.")
+      setOrderError(err?.message || t('adminContent.orderFailedMessage'))
       load()
     }
   }
@@ -83,7 +85,7 @@ export default function AdminBookmarksPage() {
       await load()
     } catch (e) {
       // Say so (2026-11-29 audit: admin actions failed with no message).
-      toast.error("That didn't work", { detail: e?.message })
+      toast.error(t('adminContent.actionFailed'), { detail: e?.message })
     }
     setPending(false)
   }
@@ -95,13 +97,13 @@ export default function AdminBookmarksPage() {
       await load()
     } catch (e) {
       // Say so (2026-11-29 audit: admin actions failed with no message).
-      toast.error("That didn't work", { detail: e?.message })
+      toast.error(t('adminContent.actionFailed'), { detail: e?.message })
     }
     setPending(false)
   }
 
   const handleBatchSoftDelete = async () => {
-    if (!confirm(`Soft-delete ${count} bookmark(s)?`)) return
+    if (!confirm(t('adminContent.bookmarks.softDelete', { count }))) return
     setPending(true)
     await Promise.allSettled([...selected].map((id) => client.admin.deleteBookmark({ bookmarkId: id })))
     clear()
@@ -110,7 +112,7 @@ export default function AdminBookmarksPage() {
   }
 
   const handleBatchHardDelete = async () => {
-    if (!confirm(`Permanently delete ${count} bookmark(s)? This cannot be undone.`)) return
+    if (!confirm(t('adminContent.bookmarks.hardDelete', { count }))) return
     setPending(true)
     await Promise.allSettled([...selected].map((id) => client.admin.deleteBookmark({ bookmarkId: id, fullDelete: true })))
     clear()
@@ -127,22 +129,22 @@ export default function AdminBookmarksPage() {
   }
 
   if (denied) return (
-    <div className="py-16 text-center"><p className="font-display text-3xl tracking-wide">Access Denied</p></div>
+    <div className="py-16 text-center"><p className="font-display text-3xl tracking-wide">{t('adminContent.accessDenied')}</p></div>
   )
 
-  const FILTERS = [['active', 'Active'], ['deleted', 'Deleted']]
+  const FILTERS = [['active', t('adminContent.active')], ['deleted', t('adminContent.deleted')]]
   const pages = Math.ceil(total / PAGE_SIZE)
   // Reordering needs the whole list on screen.
   const canReorder = filter === 'active' && pages <= 1
 
   return (
     <div>
-      <AdminListHeader title="Bookmarks" newTo="/admin/bookmarks/new" newLabel="New Bookmark"
-        aside={<span className="font-ui text-xs uppercase tracking-widest text-base-content/40">{total} total</span>} />
+      <AdminListHeader title={t('adminContent.bookmarks.title')} newTo="/admin/bookmarks/new" newLabel={t('adminContent.bookmarks.newBookmark')}
+        aside={<span className="font-ui text-xs uppercase tracking-widest text-base-content/40">{t('adminContent.total', { count: total })}</span>} />
 
       <div className="flex gap-0 mb-4">
         {FILTERS.map(([val, label]) => (
-          <button key={val} onClick={() => { setFilter(val); setPage(1) }}
+          <button key={val} aria-pressed={filter === val} onClick={() => { setFilter(val); setPage(1) }}
             className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors ${
               filter === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
             }`}>
@@ -159,7 +161,7 @@ export default function AdminBookmarksPage() {
         <>
           {orderError && <p className="font-ui text-sm text-error mb-3">{orderError}</p>}
           {canReorder && bookmarks.length > 1 && (
-            <p className="font-ui text-xs text-base-content/50 mb-3">Drag the handle to change the order bookmarks appear in.</p>
+            <p className="font-ui text-xs text-base-content/50 mb-3">{t('adminContent.bookmarks.dragHint')}</p>
           )}
           <div className="overflow-x-auto">
           <table className="w-full">
@@ -168,10 +170,11 @@ export default function AdminBookmarksPage() {
                 <th className="pb-2 pr-2 w-6" />
                 <th className="pb-2 pr-3 w-6">
                   <input type="checkbox" checked={allSelected} ref={(el) => { if (el) el.indeterminate = someSelected }}
+                    aria-label={t('adminContent.a11y.selectAll')}
                     onChange={() => allSelected ? clear() : selectAll()} className="cursor-pointer" />
                 </th>
-                {['Title', 'Type', 'Created', 'Status', ''].map((h) => (
-                  <th key={h} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h}</th>
+                {['title', 'type', 'created', 'status', ''].map((h) => (
+                  <th key={h || 'actions'} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h ? t(`adminContent.col.${h}`) : <span className="sr-only">{t('adminContent.col.actions')}</span>}</th>
                 ))}
               </tr>
             </thead>
@@ -181,16 +184,16 @@ export default function AdminBookmarksPage() {
               enabled={canReorder}
               onReorder={handleReorder}
               rowClassName={(b) => `border-b border-base-300 hover:bg-base-200 ${b.deletedAt ? 'opacity-50' : ''} ${isSelected(b.id) ? 'bg-secondary/10' : ''}`}
-              empty={<tr><td colSpan={7} className="py-8 text-center font-ui text-xs uppercase tracking-widest text-base-content/40">No bookmarks found</td></tr>}
+              empty={<tr><td colSpan={7} className="py-8 text-center font-ui text-xs uppercase tracking-widest text-base-content/40">{t('adminContent.bookmarks.emptyTable')}</td></tr>}
               renderCells={(b, { handle, depth }) => (
                 <>
                   <td className="py-3 pr-2">{handle}</td>
                   <td className="py-3 pr-3">
-                    <input type="checkbox" checked={isSelected(b.id)} onChange={() => toggle(b.id)} className="cursor-pointer" />
+                    <input type="checkbox" checked={isSelected(b.id)} aria-label={t('adminContent.a11y.selectItem', { name: b.title ?? b.id })} onChange={() => toggle(b.id)} className="cursor-pointer" />
                   </td>
                   <td className={`py-3 pr-4 font-ui text-sm ${depth ? 'pl-6' : ''}`}>
                     <span className="flex items-center gap-1.5 min-w-0">
-                      {depth > 0 && <span className="text-base-content/30 shrink-0">&#8627;</span>}
+                      {depth > 0 && <span className="text-base-content/30 shrink-0" aria-hidden="true">&#8627;</span>}
                       {/* Only server-owned bookmarks are editable (server 403s otherwise). */}
                       {!b.deletedAt && ownActorId && b.actorId === ownActorId ? (
                         <Link to={`/admin/bookmarks/${encodeURIComponent(b.id)}/edit`}
@@ -204,24 +207,24 @@ export default function AdminBookmarksPage() {
                   <td className="py-3 pr-4 font-ui text-xs text-base-content/50 whitespace-nowrap">{fmtDate(b.createdAt)}</td>
                   <td className="py-3 pr-4">
                     <span className={`font-ui text-xs uppercase tracking-widest px-2 py-0.5 ${b.deletedAt ? 'bg-error/15 text-error' : 'bg-success/15 text-success'}`}>
-                      {b.deletedAt ? 'Deleted' : 'Active'}
+                      {b.deletedAt ? t('adminContent.deleted') : t('adminContent.active')}
                     </span>
                   </td>
                   <td className="py-3 text-right whitespace-nowrap">
                     {b.type === 'Bookmark' && b.href && (
                       <a href={b.href} target="_blank" rel="noopener noreferrer"
-                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title="Open link">
+                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title={t('adminContent.openLink')} aria-label={t('adminContent.openLink')}>
                         <ExternalLink size={13} />
                       </a>
                     )}
                     {b.deletedAt ? (
                       <button onClick={() => handleRestore(b.id)} disabled={pending}
-                        className="p-1 text-base-content/40 hover:text-success transition-colors disabled:opacity-30" title="Restore">
+                        className="p-1 text-base-content/40 hover:text-success transition-colors disabled:opacity-30" title={t('adminContent.restore')} aria-label={t('adminContent.a11y.restoreItem', { name: b.title ?? b.id })}>
                         <RotateCcw size={14} />
                       </button>
                     ) : !isMod ? (
                       <button onClick={() => handleDelete(b.id)} disabled={pending}
-                        className="p-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title="Delete">
+                        className="p-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title={t('common.delete')} aria-label={t('adminContent.a11y.deleteItem', { name: b.title ?? b.id })}>
                         <Trash2 size={14} />
                       </button>
                     ) : null}
@@ -236,12 +239,12 @@ export default function AdminBookmarksPage() {
             <div className="flex items-center gap-3 mt-6">
               <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
                 className="font-ui text-xs uppercase tracking-widest px-3 py-1.5 border border-base-300 disabled:opacity-30 hover:bg-base-200 transition-colors">
-                Prev
+                {t('pagination.prevShort')}
               </button>
-              <span className="font-ui text-xs text-base-content/50">{page} / {pages}</span>
+              <span className="font-ui text-xs text-base-content/50">{t('pagination.pageSlash', { page, total: pages })}</span>
               <button onClick={() => setPage((p) => Math.min(pages, p + 1))} disabled={page === pages}
                 className="font-ui text-xs uppercase tracking-widest px-3 py-1.5 border border-base-300 disabled:opacity-30 hover:bg-base-200 transition-colors">
-                Next
+                {t('pagination.next')}
               </button>
             </div>
           )}

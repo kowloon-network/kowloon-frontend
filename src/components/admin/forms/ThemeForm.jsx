@@ -2,75 +2,35 @@
 // both /admin/themes/new and /admin/themes/:id/edit.
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { HexColorPicker, HexColorInput } from 'react-colorful'
 import Modal from '../../ui/Modal'
 
 // DaisyUI v5 color tokens, grouped and plain-language labeled for admins who
 // don't know CSS. The raw token name is still shown as a small hint underneath
 // each field for anyone who does want to cross-reference it against the CSS.
+// Labels and hints live in the phrasebook (adminContent.themes.*), shared
+// with the app's theme editor.
 const TOKEN_GROUPS = [
+  { id: 'base', tokens: ['base-100', 'base-200', 'base-300', 'base-content'] },
+  { id: 'primary', tokens: ['primary', 'primary-content'] },
+  { id: 'secondary', tokens: ['secondary', 'secondary-content'] },
+  { id: 'accent', tokens: ['accent', 'accent-content'] },
+  { id: 'neutral', tokens: ['neutral', 'neutral-content'] },
   {
-    title: 'Backgrounds & Text',
+    id: 'status',
     tokens: [
-      { key: 'base-100', label: 'Page Background', hint: 'The main background behind all content' },
-      { key: 'base-200', label: 'Card Background', hint: 'Cards, panels, and hover states' },
-      { key: 'base-300', label: 'Borders & Dividers', hint: 'Lines between sections and around boxes' },
-      { key: 'base-content', label: 'Body Text', hint: 'The default text color' },
-    ],
-  },
-  {
-    title: 'Primary Color',
-    tokens: [
-      { key: 'primary', label: 'Primary Color', hint: 'Buttons, links, and highlights' },
-      { key: 'primary-content', label: 'Text on Primary', hint: 'Text and icons shown on the primary color' },
-    ],
-  },
-  {
-    title: 'Secondary Color',
-    tokens: [
-      { key: 'secondary', label: 'Secondary Color', hint: 'Sidebar and secondary buttons' },
-      { key: 'secondary-content', label: 'Text on Secondary', hint: 'Text and icons shown on the secondary color' },
-    ],
-  },
-  {
-    title: 'Accent Color',
-    tokens: [
-      { key: 'accent', label: 'Accent Color', hint: 'Extra highlights and decorative touches' },
-      { key: 'accent-content', label: 'Text on Accent', hint: 'Text and icons shown on the accent color' },
-    ],
-  },
-  {
-    title: 'Dark Surface',
-    tokens: [
-      { key: 'neutral', label: 'Dark Surface', hint: 'Dark menus and panels' },
-      { key: 'neutral-content', label: 'Text on Dark Surface', hint: 'Text and icons on dark panels' },
-    ],
-  },
-  {
-    title: 'Status Colors',
-    tokens: [
-      { key: 'info', label: 'Info Color', hint: 'Informational messages' },
-      { key: 'info-content', label: 'Text on Info', hint: '' },
-      { key: 'success', label: 'Success Color', hint: 'Confirmations and successful actions' },
-      { key: 'success-content', label: 'Text on Success', hint: '' },
-      { key: 'warning', label: 'Warning Color', hint: 'Warnings and caution messages' },
-      { key: 'warning-content', label: 'Text on Warning', hint: '' },
-      { key: 'error', label: 'Error Color', hint: 'Errors and destructive actions' },
-      { key: 'error-content', label: 'Text on Error', hint: '' },
+      'info', 'info-content', 'success', 'success-content',
+      'warning', 'warning-content', 'error', 'error-content',
     ],
   },
 ]
+// 'base-content' -> 'baseContent', 'base-100' -> 'base100'
+const tokenKey = (token) => token.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())
 
-const COLOR_TOKENS = TOKEN_GROUPS.flatMap((g) => g.tokens.map((t) => t.key))
+const COLOR_TOKENS = TOKEN_GROUPS.flatMap((g) => g.tokens)
 
-const POST_COLOR_FIELDS = [
-  { key: 'note', label: 'Note Posts' },
-  { key: 'article', label: 'Article Posts' },
-  { key: 'media', label: 'Media Posts' },
-  { key: 'link', label: 'Link Posts' },
-  { key: 'event', label: 'Event Posts' },
-]
-const POST_COLOR_KEYS = POST_COLOR_FIELDS.map((f) => f.key)
+const POST_COLOR_KEYS = ['note', 'article', 'media', 'link', 'event']
 
 const BLANK_COLORS = Object.fromEntries(COLOR_TOKENS.map((t) => [t, '']))
 const BLANK_POST_COLORS = Object.fromEntries(POST_COLOR_KEYS.map((k) => [k, '#888888']))
@@ -91,7 +51,8 @@ const swatchValue = (v) => (HEX_RE.test(v) ? v : '#888888')
 // ColorPickerModal below) -- that makes `useState(() => swatchValue(value))`
 // the right tool for seeding `draft` from the current value: a fresh mount
 // on every open naturally re-seeds it, no effect/setState-in-effect needed.
-function ColorPickerModalBody({ value, onClose, onPick }) {
+function ColorPickerModalBody({ value, label, onClose, onPick }) {
+  const { t } = useTranslation()
   const [draft, setDraft] = useState(() => swatchValue(value))
 
   return (
@@ -110,6 +71,7 @@ function ColorPickerModalBody({ value, onClose, onPick }) {
           color={draft}
           onChange={setDraft}
           prefixed
+          aria-label={t('adminContent.a11y.colorValue', { name: label })}
           className="flex-1 min-w-0 border border-base-300 focus:border-primary bg-base-100 px-2 py-1.5 font-mono text-sm outline-none"
         />
       </div>
@@ -119,14 +81,14 @@ function ColorPickerModalBody({ value, onClose, onPick }) {
           onClick={onClose}
           className="flex-1 px-4 py-2 border border-base-300 font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
         <button
           type="button"
           onClick={() => { onPick(draft); onClose() }}
           className="flex-1 px-4 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest"
         >
-          Use Color
+          {t('adminContent.themes.useColor')}
         </button>
       </div>
     </div>
@@ -143,7 +105,7 @@ function ColorPickerModalBody({ value, onClose, onPick }) {
 function ColorPickerModal({ open, label, value, onClose, onPick }) {
   return (
     <Modal open={open} onClose={onClose} title={label}>
-      {open && <ColorPickerModalBody value={value} onClose={onClose} onPick={onPick} />}
+      {open && <ColorPickerModalBody value={value} label={label} onClose={onClose} onPick={onPick} />}
     </Modal>
   )
 }
@@ -153,6 +115,7 @@ function ColorPickerModal({ open, label, value, onClose, onPick }) {
 // a ColorPickerModal, plus a text field for exact values. The plain-language
 // label leads; the raw CSS token name is a small mono hint underneath.
 function ColorInput({ label, hint, token, value, onChange }) {
+  const { t } = useTranslation()
   const [pickerOpen, setPickerOpen] = useState(false)
   return (
     <div className="flex flex-col gap-1">
@@ -165,13 +128,15 @@ function ColorInput({ label, hint, token, value, onChange }) {
           type="button"
           onClick={() => setPickerOpen(true)}
           style={{ background: value || '#888888' }}
-          title="Pick a color"
+          title={t('adminContent.a11y.pickColor')}
+          aria-label={t('adminContent.a11y.pickColorFor', { name: label })}
           className="w-9 h-9 shrink-0 border border-base-300 cursor-pointer"
         />
         <input
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="#hex or oklch(...)"
+          placeholder={t('adminContent.placeholder.colorDots')}
+          aria-label={t('adminContent.a11y.colorValue', { name: label })}
           className="flex-1 min-w-0 border border-base-300 focus:border-primary bg-base-100 px-2 py-1.5 font-mono text-[11px] outline-none"
         />
       </div>
@@ -190,6 +155,7 @@ function ColorInput({ label, hint, token, value, onChange }) {
 
 // Create/Edit form. `initial` set = edit; absent = new (seeded from Light).
 export default function ThemeForm({ initial, presets, onSave, onCancel }) {
+  const { t } = useTranslation()
   const isEdit = !!initial?.id
   const lightPreset = presets?.light
   const darkPreset = presets?.dark
@@ -240,7 +206,7 @@ export default function ThemeForm({ initial, presets, onSave, onCancel }) {
       const postColors = Object.fromEntries(Object.entries(form.postColors).filter(([, v]) => v.trim()))
       await onSave({ ...form, colors, postColors })
     } catch (err) {
-      setError(err?.message || 'Save failed')
+      setError(err?.message || t('adminContent.themes.saveFailed'))
       setSaving(false)
     }
   }
@@ -253,7 +219,7 @@ export default function ThemeForm({ initial, presets, onSave, onCancel }) {
       {/* Start from a preset -- fills every field below in one click */}
       {(lightPreset || darkPreset) && (
         <div className="flex flex-col gap-1.5">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Start From</label>
+          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.field.startFrom')}</label>
           <div className="flex gap-2">
             {lightPreset && (
               <button
@@ -261,7 +227,7 @@ export default function ThemeForm({ initial, presets, onSave, onCancel }) {
                 onClick={() => applyPreset(lightPreset, 'light')}
                 className="px-4 py-2 border-2 border-base-300 hover:border-primary font-ui text-xs uppercase tracking-widest transition-colors"
               >
-                Light Theme
+                {t('adminContent.themes.lightTheme')}
               </button>
             )}
             {darkPreset && (
@@ -270,12 +236,12 @@ export default function ThemeForm({ initial, presets, onSave, onCancel }) {
                 onClick={() => applyPreset(darkPreset, 'dark')}
                 className="px-4 py-2 border-2 border-base-300 hover:border-primary font-ui text-xs uppercase tracking-widest transition-colors"
               >
-                Dark Theme
+                {t('adminContent.themes.darkTheme')}
               </button>
             )}
           </div>
           <p className="font-reading text-xs text-base-content/40 italic">
-            Fills in every color below as a starting point -- change any of them afterward.
+            {t('adminContent.themes.presetHintWeb')}
           </p>
         </div>
       )}
@@ -284,31 +250,31 @@ export default function ThemeForm({ initial, presets, onSave, onCancel }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {!isEdit && (
           <div className="flex flex-col gap-1">
-            <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">ID *</label>
+            <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.field.idRequired')}</label>
             <input required value={form.id} onChange={(e) => setForm((f) => ({ ...f, id: e.target.value.toLowerCase().replace(/\s+/g, '-') }))}
-              placeholder="my-theme"
+              placeholder={t('adminContent.placeholder.themeId')} aria-label={t('adminContent.field.id')}
               className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-mono text-sm outline-none" />
           </div>
         )}
         <div className="flex flex-col gap-1">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Name *</label>
-          <input required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.field.nameRequired')}</label>
+          <input required value={form.name} aria-label={t('adminContent.field.name')} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
             className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none" />
         </div>
         <div className="flex flex-col gap-1 sm:col-span-2">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Description</label>
-          <input value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.field.description')}</label>
+          <input value={form.description} aria-label={t('adminContent.field.description')} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
             className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 font-ui text-sm outline-none" />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">Color Scheme</label>
-          <div className="flex gap-0">
+          <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t('adminContent.field.colorScheme')}</label>
+          <div className="flex gap-0" role="group" aria-label={t('adminContent.field.colorScheme')}>
             {['light', 'dark', 'system'].map((s) => (
-              <button key={s} type="button" onClick={() => setForm((f) => ({ ...f, colorScheme: s }))}
+              <button key={s} type="button" onClick={() => setForm((f) => ({ ...f, colorScheme: s }))} aria-pressed={form.colorScheme === s}
                 className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors ${
                   form.colorScheme === s ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
                 }`}>
-                {s}
+                {t(`adminContent.themes.scheme.${s}`)}
               </button>
             ))}
           </div>
@@ -319,19 +285,19 @@ export default function ThemeForm({ initial, presets, onSave, onCancel }) {
       {form.colorScheme !== 'system' && (
         <>
           <div className="flex flex-col gap-6">
-            <h3 className="font-display text-lg tracking-wide border-b border-base-300 pb-1">UI Colors</h3>
+            <h3 className="font-display text-lg tracking-wide border-b border-base-300 pb-1">{t('adminContent.themes.uiColors')}</h3>
             {TOKEN_GROUPS.map((group) => (
-              <div key={group.title} className="flex flex-col gap-3">
-                <h4 className="font-ui text-xs uppercase tracking-widest text-base-content/50">{group.title}</h4>
+              <div key={group.id} className="flex flex-col gap-3">
+                <h4 className="font-ui text-xs uppercase tracking-widest text-base-content/50">{t(`adminContent.themes.group.${group.id}`)}</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {group.tokens.map((t) => (
+                  {group.tokens.map((token) => (
                     <ColorInput
-                      key={t.key}
-                      token={t.key}
-                      label={t.label}
-                      hint={t.hint}
-                      value={form.colors[t.key] ?? ''}
-                      onChange={(v) => setColor(t.key, v)}
+                      key={token}
+                      token={token}
+                      label={t(`adminContent.themes.token.${tokenKey(token)}.label`)}
+                      hint={t(`adminContent.themes.token.${tokenKey(token)}.hint`)}
+                      value={form.colors[token] ?? ''}
+                      onChange={(v) => setColor(token, v)}
                     />
                   ))}
                 </div>
@@ -340,16 +306,16 @@ export default function ThemeForm({ initial, presets, onSave, onCancel }) {
           </div>
 
           <div>
-            <h3 className="font-display text-lg tracking-wide border-b border-base-300 pb-1 mb-1">Post Type Colors</h3>
+            <h3 className="font-display text-lg tracking-wide border-b border-base-300 pb-1 mb-1">{t('adminContent.themes.postTypeColors')}</h3>
             <p className="font-reading text-xs text-base-content/40 italic mb-3">
-              The accent color shown next to each kind of post in the feed.
+              {t('adminContent.themes.postTypeColorsHint')}
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-              {POST_COLOR_FIELDS.map(({ key, label }) => (
+              {POST_COLOR_KEYS.map((key) => (
                 <ColorInput
                   key={key}
                   token={key}
-                  label={label}
+                  label={t(`adminContent.themes.postColor.${key}`)}
                   value={form.postColors[key] ?? ''}
                   onChange={(v) => setPostColor(key, v)}
                 />
@@ -362,11 +328,11 @@ export default function ThemeForm({ initial, presets, onSave, onCancel }) {
       <div className="flex gap-3">
         <button type="submit" disabled={saving}
           className="px-5 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest disabled:opacity-50">
-          {saving ? 'Saving...' : (isEdit ? 'Save changes' : 'Create theme')}
+          {saving ? t('adminContent.savingDots') : (isEdit ? t('common.saveChanges') : t('adminContent.themes.create'))}
         </button>
         <button type="button" onClick={onCancel}
           className="px-5 py-2 border border-base-300 font-ui text-xs uppercase tracking-widest hover:bg-base-200 transition-colors">
-          Cancel
+          {t('common.cancel')}
         </button>
       </div>
     </form>

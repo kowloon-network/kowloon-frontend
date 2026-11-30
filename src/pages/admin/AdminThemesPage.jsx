@@ -2,6 +2,7 @@
 // edit live on AdminThemeEditPage.
 
 import { useState, useEffect, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Trash2, Pencil, Star } from 'lucide-react'
 import { useClient } from '../../hooks/useClient'
@@ -13,10 +14,11 @@ import { AdminListHeader } from '../../components/admin/AdminPageHeader'
 
 // Small row of color swatches -- visual fingerprint for a theme
 function ThemeSwatches({ theme }) {
-  if (!theme.colors) return <span className="font-ui text-xs text-base-content/40">system</span>
+  const { t } = useTranslation()
+  if (!theme.colors) return <span className="font-ui text-xs text-base-content/40">{t('adminContent.themes.system')}</span>
   const keys = ['base-100', 'primary', 'secondary', 'accent', 'base-content']
   return (
-    <div className="flex gap-0.5">
+    <div className="flex gap-0.5" aria-hidden="true">
       {keys.map((k) => (
         <span
           key={k}
@@ -30,6 +32,7 @@ function ThemeSwatches({ theme }) {
 
 export default function AdminThemesPage() {
   const client = useClient()
+  const { t } = useTranslation()
   const dispatch = useDispatch()
   const [themes, setThemes] = useState([])
   const [defaultId, setDefaultId] = useState(null)
@@ -61,26 +64,26 @@ export default function AdminThemesPage() {
       dispatch(fetchThemesAsync()) // refresh global theme list
     } catch (e) {
       // Say so (2026-11-29 audit: admin actions failed with no message).
-      toast.error("That didn't work", { detail: e?.message })
+      toast.error(t('adminContent.actionFailed'), { detail: e?.message })
     }
     setPending(null)
   }
 
   const handleDelete = async (id) => {
-    if (!confirm('Delete this theme?')) return
+    if (!confirm(t('adminContent.themes.confirmDeleteThis'))) return
     setPending(id)
     try {
       await client.themes.delete(id)
-      setThemes((prev) => prev.filter((t) => t.id !== id))
+      setThemes((prev) => prev.filter((th) => th.id !== id))
     } catch (e) {
       // Say so (2026-11-29 audit: admin actions failed with no message).
-      toast.error("That didn't work", { detail: e?.message })
+      toast.error(t('adminContent.actionFailed'), { detail: e?.message })
     }
     setPending(null)
   }
 
   if (denied) return (
-    <div className="py-16 text-center"><p className="font-display text-3xl tracking-wide">Access Denied</p></div>
+    <div className="py-16 text-center"><p className="font-display text-3xl tracking-wide">{t('adminContent.accessDenied')}</p></div>
   )
 
   const SCHEME_BADGE = {
@@ -91,14 +94,14 @@ export default function AdminThemesPage() {
 
   return (
     <div>
-      <AdminListHeader title="Themes" newTo="/admin/themes/new" newLabel="New Theme" />
+      <AdminListHeader title={t('adminContent.themes.title')} newTo="/admin/themes/new" newLabel={t('adminContent.themes.newTheme')} />
 
       {loading ? <Spinner centered /> : (
         <table className="w-full">
           <thead>
             <tr className="border-b-2 border-base-300">
-              {['Preview', 'Name', 'Scheme', 'Status', ''].map((h) => (
-                <th key={h} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h}</th>
+              {['preview', 'name', 'scheme', 'status', ''].map((h) => (
+                <th key={h || 'actions'} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h ? t(`adminContent.col.${h}`) : <span className="sr-only">{t('adminContent.col.actions')}</span>}</th>
               ))}
             </tr>
           </thead>
@@ -119,7 +122,7 @@ export default function AdminThemesPage() {
                       </Link>
                     )}
                     {theme.isBuiltIn && (
-                      <span className="font-ui text-[10px] uppercase tracking-widest px-1.5 py-0.5 bg-base-300 text-base-content/50">Built-in</span>
+                      <span className="font-ui text-[10px] uppercase tracking-widest px-1.5 py-0.5 bg-base-300 text-base-content/50">{t('adminContent.themes.builtIn')}</span>
                     )}
                   </div>
                   <span className="font-mono text-xs text-base-content/40">{theme.id}</span>
@@ -135,15 +138,16 @@ export default function AdminThemesPage() {
                 <td className="py-3 pr-4">
                   {defaultId === theme.id ? (
                     <span className="flex items-center gap-1 font-ui text-xs uppercase tracking-widest text-primary">
-                      <Star size={11} className="fill-current" /> Default
+                      <Star size={11} className="fill-current" aria-hidden="true" /> {t('adminContent.themes.default')}
                     </span>
                   ) : (
                     <button
                       onClick={() => handleSetDefault(theme.id)}
                       disabled={pending === theme.id}
+                      aria-label={t('adminContent.a11y.setDefaultFor', { name: theme.name })}
                       className="font-ui text-xs uppercase tracking-widest text-base-content/40 hover:text-primary transition-colors disabled:opacity-30 flex items-center gap-1"
                     >
-                      <Star size={11} /> Set Default
+                      <Star size={11} aria-hidden="true" /> {t('adminContent.themes.setDefault')}
                     </button>
                   )}
                 </td>
@@ -153,7 +157,8 @@ export default function AdminThemesPage() {
                       <Link
                         to={`/admin/themes/${encodeURIComponent(theme.id)}/edit`}
                         className="p-1 text-base-content/40 hover:text-base-content transition-colors"
-                        title="Edit"
+                        title={t('common.edit')}
+                        aria-label={t('adminContent.a11y.editItem', { name: theme.name })}
                       >
                         <Pencil size={13} />
                       </Link>
@@ -161,7 +166,8 @@ export default function AdminThemesPage() {
                         onClick={() => handleDelete(theme.id)}
                         disabled={pending === theme.id}
                         className="p-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30"
-                        title="Delete"
+                        title={t('common.delete')}
+                        aria-label={t('adminContent.a11y.deleteItem', { name: theme.name })}
                       >
                         <Trash2 size={14} />
                       </button>
@@ -171,7 +177,7 @@ export default function AdminThemesPage() {
               </tr>
             ))}
             {themes.length === 0 && (
-              <tr><td colSpan={5} className="py-8 text-center font-ui text-xs uppercase tracking-widest text-base-content/40">No themes found</td></tr>
+              <tr><td colSpan={5} className="py-8 text-center font-ui text-xs uppercase tracking-widest text-base-content/40">{t('adminContent.themes.emptyTable')}</td></tr>
             )}
           </tbody>
         </table>

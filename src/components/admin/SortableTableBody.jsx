@@ -13,6 +13,7 @@
 // handle, Space to pick up, arrows to move, Space to drop.
 
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   DndContext, closestCenter, KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors,
 } from '@dnd-kit/core'
@@ -43,6 +44,7 @@ function treeOrder(items, parentKey) {
 }
 
 function SortableRow({ row, enabled, renderCells, rowClassName }) {
+  const { t } = useTranslation()
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: row.item.id, disabled: !enabled, data: { parent: row.parent } })
   const style = {
@@ -57,8 +59,8 @@ function SortableRow({ row, enabled, renderCells, rowClassName }) {
       ref={setActivatorNodeRef}
       {...attributes}
       {...listeners}
-      aria-label="Drag to reorder"
-      title="Drag to reorder"
+      aria-label={t('adminContent.dragToReorder')}
+      title={t('adminContent.dragToReorder')}
       className="p-1 -ml-1 text-base-content/30 hover:text-base-content cursor-grab active:cursor-grabbing touch-none"
     >
       <GripVertical size={16} />

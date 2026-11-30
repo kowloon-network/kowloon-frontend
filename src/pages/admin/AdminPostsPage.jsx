@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Trash2, RotateCcw, ExternalLink, Compass } from 'lucide-react'
 import { useClient } from '../../hooks/useClient'
@@ -36,6 +37,7 @@ function serverActorId(client) {
 
 export default function AdminPostsPage() {
   const client = useClient()
+  const { t } = useTranslation()
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [denied, setDenied] = useState(false)
@@ -74,7 +76,7 @@ export default function AdminPostsPage() {
       setPosts((prev) => prev.map((p) => p.id === postId ? { ...p, deletedAt: new Date().toISOString() } : p))
     } catch (e) {
       // Say so (2026-11-29 audit: admin actions failed with no message).
-      toast.error("That didn't work", { detail: e?.message })
+      toast.error(t('adminContent.actionFailed'), { detail: e?.message })
     }
     setPending(false)
   }
@@ -86,13 +88,13 @@ export default function AdminPostsPage() {
       setPosts((prev) => prev.map((p) => p.id === postId ? { ...p, deletedAt: null } : p))
     } catch (e) {
       // Say so (2026-11-29 audit: admin actions failed with no message).
-      toast.error("That didn't work", { detail: e?.message })
+      toast.error(t('adminContent.actionFailed'), { detail: e?.message })
     }
     setPending(false)
   }
 
   const handleBatchSoftDelete = async () => {
-    if (!confirm(`Soft-delete ${count} post(s)?`)) return
+    if (!confirm(t('adminContent.posts.softDelete', { count }))) return
     setPending(true)
     await Promise.allSettled([...selected].map((id) => client.admin.deletePost({ postId: id })))
     clear()
@@ -101,7 +103,7 @@ export default function AdminPostsPage() {
   }
 
   const handleBatchHardDelete = async () => {
-    if (!confirm(`Permanently delete ${count} post(s)? This cannot be undone.`)) return
+    if (!confirm(t('adminContent.posts.hardDelete', { count }))) return
     setPending(true)
     await Promise.allSettled([...selected].map((id) => client.admin.deletePost({ postId: id, fullDelete: true })))
     clear()
@@ -118,21 +120,21 @@ export default function AdminPostsPage() {
   }
 
   if (denied) return (
-    <div className="py-16 text-center"><p className="font-display text-3xl tracking-wide">Access Denied</p></div>
+    <div className="py-16 text-center"><p className="font-display text-3xl tracking-wide">{t('adminContent.accessDenied')}</p></div>
   )
 
-  const FILTERS = [['active', 'Active'], ['deleted', 'Deleted']]
+  const FILTERS = [['active', t('adminContent.active')], ['deleted', t('adminContent.deleted')]]
   const limit = 20
   const pages = Math.ceil(total / limit)
 
   return (
     <div>
-      <AdminListHeader title="Posts" newTo="/admin/posts/new" newLabel="New Post"
-        aside={<span className="font-ui text-xs uppercase tracking-widest text-base-content/40">{total} total</span>} />
+      <AdminListHeader title={t('adminContent.posts.title')} newTo="/admin/posts/new" newLabel={t('adminContent.posts.newPost')}
+        aside={<span className="font-ui text-xs uppercase tracking-widest text-base-content/40">{t('adminContent.total', { count: total })}</span>} />
 
       <div className="flex gap-0 mb-4">
         {FILTERS.map(([val, label]) => (
-          <button key={val} onClick={() => { setFilter(val); setPage(1) }}
+          <button key={val} aria-pressed={filter === val} onClick={() => { setFilter(val); setPage(1) }}
             className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors ${
               filter === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
             }`}>
@@ -152,10 +154,11 @@ export default function AdminPostsPage() {
               <tr className="border-b-2 border-base-300">
                 <th className="pb-2 pr-3 w-6">
                   <input type="checkbox" checked={allSelected} ref={(el) => { if (el) el.indeterminate = someSelected }}
+                    aria-label={t('adminContent.a11y.selectAll')}
                     onChange={() => allSelected ? clear() : selectAll()} className="cursor-pointer" />
                 </th>
-                {['ID', 'Type', 'Title / Content', 'Author', 'Date', 'Visibility', ''].map((h) => (
-                  <th key={h} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h}</th>
+                {['id', 'type', 'titleContent', 'author', 'date', 'visibility', ''].map((h) => (
+                  <th key={h || 'actions'} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h ? t(`adminContent.col.${h}`) : <span className="sr-only">{t('adminContent.col.actions')}</span>}</th>
                 ))}
               </tr>
             </thead>
@@ -163,7 +166,7 @@ export default function AdminPostsPage() {
               {posts.map((p) => (
                 <tr key={p.id} className={`border-b border-base-300 hover:bg-base-200 ${p.deletedAt ? 'opacity-50' : ''} ${isSelected(p.id) ? 'bg-secondary/10' : ''}`}>
                   <td className="py-3 pr-3">
-                    <input type="checkbox" checked={isSelected(p.id)} onChange={() => toggle(p.id)} className="cursor-pointer" />
+                    <input type="checkbox" checked={isSelected(p.id)} aria-label={t('adminContent.a11y.selectItem', { name: p.title || p.name || p.id })} onChange={() => toggle(p.id)} className="cursor-pointer" />
                   </td>
                   <td className="py-3 pr-4 max-w-32">
                     <Link
@@ -183,7 +186,7 @@ export default function AdminPostsPage() {
                     {(() => {
                       // || not ?? -- an empty-body Media post's stripHtml().slice() is "", which
                       // is non-nullish and would otherwise win over the "Untitled" fallback.
-                      const label = p.title || p.name || p.summary || stripHtml(p.body).slice(0, 60) || <span className="italic text-base-content/40">Untitled</span>
+                      const label = p.title || p.name || p.summary || stripHtml(p.body).slice(0, 60) || <span className="italic text-base-content/40">{t('adminContent.untitled')}</span>
                       // Only server-owned posts are editable (server 403s otherwise).
                       return !p.deletedAt && ownActorId && p.actorId === ownActorId ? (
                         <Link to={`/admin/posts/${encodeURIComponent(p.id)}/edit`}
@@ -201,23 +204,23 @@ export default function AdminPostsPage() {
                     <span className="font-ui text-xs uppercase tracking-widest text-base-content/40">{p.to ?? '—'}</span>
                   </td>
                   <td className="py-3 text-right whitespace-nowrap">
-                    <Link to={`/posts/${encodeURIComponent(p.id)}`} className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title="View">
+                    <Link to={`/posts/${encodeURIComponent(p.id)}`} className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title={t('adminContent.view')} aria-label={t('adminContent.view')}>
                       <ExternalLink size={13} />
                     </Link>
                     {!p.deletedAt && (
                       <button onClick={() => setDiscoveryItem(p)}
-                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title="Add to Discovery">
+                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title={t('adminContent.addToDiscovery')} aria-label={t('adminContent.addToDiscovery')}>
                         <Compass size={13} />
                       </button>
                     )}
                     {p.deletedAt ? (
                       <button onClick={() => handleRestore(p.id)} disabled={pending}
-                        className="p-1 text-base-content/40 hover:text-success transition-colors disabled:opacity-30" title="Restore">
+                        className="p-1 text-base-content/40 hover:text-success transition-colors disabled:opacity-30" title={t('adminContent.restore')} aria-label={t('adminContent.a11y.restoreItem', { name: p.title || p.name || p.id })}>
                         <RotateCcw size={14} />
                       </button>
                     ) : (
                       <button onClick={() => handleDelete(p.id)} disabled={pending}
-                        className="p-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title="Delete">
+                        className="p-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title={t('common.delete')} aria-label={t('adminContent.a11y.deleteItem', { name: p.title || p.name || p.id })}>
                         <Trash2 size={14} />
                       </button>
                     )}
@@ -225,7 +228,7 @@ export default function AdminPostsPage() {
                 </tr>
               ))}
               {posts.length === 0 && (
-                <tr><td colSpan={7} className="py-8 text-center font-ui text-xs uppercase tracking-widest text-base-content/40">No posts found</td></tr>
+                <tr><td colSpan={7} className="py-8 text-center font-ui text-xs uppercase tracking-widest text-base-content/40">{t('adminContent.posts.emptyTable')}</td></tr>
               )}
             </tbody>
           </table>
@@ -234,12 +237,12 @@ export default function AdminPostsPage() {
             <div className="flex items-center gap-3 mt-6">
               <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
                 className="font-ui text-xs uppercase tracking-widest px-3 py-1.5 border border-base-300 disabled:opacity-30 hover:bg-base-200 transition-colors">
-                Prev
+                {t('pagination.prevShort')}
               </button>
-              <span className="font-ui text-xs text-base-content/50">{page} / {pages}</span>
+              <span className="font-ui text-xs text-base-content/50">{t('pagination.pageSlash', { page, total: pages })}</span>
               <button onClick={() => setPage((p) => Math.min(pages, p + 1))} disabled={page === pages}
                 className="font-ui text-xs uppercase tracking-widest px-3 py-1.5 border border-base-300 disabled:opacity-30 hover:bg-base-200 transition-colors">
-                Next
+                {t('pagination.next')}
               </button>
             </div>
           )}

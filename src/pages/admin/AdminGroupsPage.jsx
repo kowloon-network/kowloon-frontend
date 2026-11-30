@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Trash2, RotateCcw, ExternalLink, Pencil } from 'lucide-react'
 import { useClient } from '../../hooks/useClient'
@@ -26,6 +27,7 @@ function serverActorId(client) {
 
 export default function AdminGroupsPage() {
   const client = useClient()
+  const { t } = useTranslation()
   const [groups, setGroups] = useState([])
   const [loading, setLoading] = useState(true)
   const [denied, setDenied] = useState(false)
@@ -63,7 +65,7 @@ export default function AdminGroupsPage() {
       setGroups((prev) => prev.map((g) => g.id === groupId ? { ...g, deletedAt: new Date().toISOString() } : g))
     } catch (e) {
       // Say so (2026-11-29 audit: admin actions failed with no message).
-      toast.error("That didn't work", { detail: e?.message })
+      toast.error(t('adminContent.actionFailed'), { detail: e?.message })
     }
     setPending(false)
   }
@@ -75,13 +77,13 @@ export default function AdminGroupsPage() {
       setGroups((prev) => prev.map((g) => g.id === groupId ? { ...g, deletedAt: null } : g))
     } catch (e) {
       // Say so (2026-11-29 audit: admin actions failed with no message).
-      toast.error("That didn't work", { detail: e?.message })
+      toast.error(t('adminContent.actionFailed'), { detail: e?.message })
     }
     setPending(false)
   }
 
   const handleBatchSoftDelete = async () => {
-    if (!confirm(`Soft-delete ${count} group(s)?`)) return
+    if (!confirm(t('adminContent.groups.softDelete', { count }))) return
     setPending(true)
     await Promise.allSettled([...selected].map((id) => client.admin.deleteGroup({ groupId: id })))
     clear()
@@ -90,7 +92,7 @@ export default function AdminGroupsPage() {
   }
 
   const handleBatchHardDelete = async () => {
-    if (!confirm(`Permanently delete ${count} group(s)? This cannot be undone.`)) return
+    if (!confirm(t('adminContent.groups.hardDelete', { count }))) return
     setPending(true)
     await Promise.allSettled([...selected].map((id) => client.admin.deleteGroup({ groupId: id, fullDelete: true })))
     clear()
@@ -107,21 +109,21 @@ export default function AdminGroupsPage() {
   }
 
   if (denied) return (
-    <div className="py-16 text-center"><p className="font-display text-3xl tracking-wide">Access Denied</p></div>
+    <div className="py-16 text-center"><p className="font-display text-3xl tracking-wide">{t('adminContent.accessDenied')}</p></div>
   )
 
-  const FILTERS = [['active', 'Active'], ['deleted', 'Deleted']]
+  const FILTERS = [['active', t('adminContent.active')], ['deleted', t('adminContent.deleted')]]
   const limit = 20
   const pages = Math.ceil(total / limit)
 
   return (
     <div>
-      <AdminListHeader title="Groups" newTo="/admin/groups/new" newLabel="New Group"
-        aside={<span className="font-ui text-xs uppercase tracking-widest text-base-content/40">{total} total</span>} />
+      <AdminListHeader title={t('adminContent.groups.title')} newTo="/admin/groups/new" newLabel={t('adminContent.groups.newGroup')}
+        aside={<span className="font-ui text-xs uppercase tracking-widest text-base-content/40">{t('adminContent.total', { count: total })}</span>} />
 
       <div className="flex gap-0 mb-4">
         {FILTERS.map(([val, label]) => (
-          <button key={val} onClick={() => { setFilter(val); setPage(1) }}
+          <button key={val} aria-pressed={filter === val} onClick={() => { setFilter(val); setPage(1) }}
             className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-r border-base-300 last:border-r-0 transition-colors ${
               filter === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
             }`}>
@@ -141,10 +143,11 @@ export default function AdminGroupsPage() {
               <tr className="border-b-2 border-base-300">
                 <th className="pb-2 pr-3 w-6">
                   <input type="checkbox" checked={allSelected} ref={(el) => { if (el) el.indeterminate = someSelected }}
+                    aria-label={t('adminContent.a11y.selectAll')}
                     onChange={() => allSelected ? clear() : selectAll()} className="cursor-pointer" />
                 </th>
-                {['Name', 'Creator', 'Members', 'Created', 'Status', ''].map((h) => (
-                  <th key={h} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h}</th>
+                {['name', 'creator', 'members', 'created', 'status', ''].map((h) => (
+                  <th key={h || 'actions'} className="font-ui text-xs uppercase tracking-widest text-base-content/50 text-left pb-2 pr-4 last:pr-0">{h ? t(`adminContent.col.${h}`) : <span className="sr-only">{t('adminContent.col.actions')}</span>}</th>
                 ))}
               </tr>
             </thead>
@@ -152,7 +155,7 @@ export default function AdminGroupsPage() {
               {groups.map((g) => (
                 <tr key={g.id} className={`border-b border-base-300 hover:bg-base-200 ${g.deletedAt ? 'opacity-50' : ''} ${isSelected(g.id) ? 'bg-secondary/10' : ''}`}>
                   <td className="py-3 pr-3">
-                    <input type="checkbox" checked={isSelected(g.id)} onChange={() => toggle(g.id)} className="cursor-pointer" />
+                    <input type="checkbox" checked={isSelected(g.id)} aria-label={t('adminContent.a11y.selectItem', { name: g.name ?? g.id })} onChange={() => toggle(g.id)} className="cursor-pointer" />
                   </td>
                   <td className="py-3 pr-4">
                     {/* Only server-owned items are editable; others link to the public view. */}
@@ -168,28 +171,28 @@ export default function AdminGroupsPage() {
                   <td className="py-3 pr-4 font-ui text-xs text-base-content/50 whitespace-nowrap">{fmtDate(g.createdAt)}</td>
                   <td className="py-3 pr-4">
                     <span className={`font-ui text-xs uppercase tracking-widest px-2 py-0.5 ${g.deletedAt ? 'bg-error/15 text-error' : 'bg-success/15 text-success'}`}>
-                      {g.deletedAt ? 'Deleted' : 'Active'}
+                      {g.deletedAt ? t('adminContent.deleted') : t('adminContent.active')}
                     </span>
                   </td>
                   <td className="py-3 text-right whitespace-nowrap">
                     <Link to={`/groups/${encodeURIComponent(g.id)}`}
-                      className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title="View">
+                      className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title={t('adminContent.view')} aria-label={t('adminContent.a11y.viewItem', { name: g.name ?? g.id })}>
                       <ExternalLink size={13} />
                     </Link>
                     {!g.deletedAt && ownActorId && g.actorId === ownActorId && (
                       <Link to={`/admin/groups/${encodeURIComponent(g.id)}/edit`}
-                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title="Edit">
+                        className="p-1 text-base-content/30 hover:text-base-content transition-colors inline-block mr-1" title={t('common.edit')} aria-label={t('adminContent.a11y.editItem', { name: g.name ?? g.id })}>
                         <Pencil size={13} />
                       </Link>
                     )}
                     {g.deletedAt ? (
                       <button onClick={() => handleRestore(g.id)} disabled={pending}
-                        className="p-1 text-base-content/40 hover:text-success transition-colors disabled:opacity-30" title="Restore">
+                        className="p-1 text-base-content/40 hover:text-success transition-colors disabled:opacity-30" title={t('adminContent.restore')} aria-label={t('adminContent.a11y.restoreItem', { name: g.name ?? g.id })}>
                         <RotateCcw size={14} />
                       </button>
                     ) : (
                       <button onClick={() => handleDelete(g.id)} disabled={pending}
-                        className="p-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title="Delete">
+                        className="p-1 text-base-content/40 hover:text-error transition-colors disabled:opacity-30" title={t('common.delete')} aria-label={t('adminContent.a11y.deleteItem', { name: g.name ?? g.id })}>
                         <Trash2 size={14} />
                       </button>
                     )}
@@ -197,7 +200,7 @@ export default function AdminGroupsPage() {
                 </tr>
               ))}
               {groups.length === 0 && (
-                <tr><td colSpan={7} className="py-8 text-center font-ui text-xs uppercase tracking-widest text-base-content/40">No groups found</td></tr>
+                <tr><td colSpan={7} className="py-8 text-center font-ui text-xs uppercase tracking-widest text-base-content/40">{t('adminContent.groups.emptyTable')}</td></tr>
               )}
             </tbody>
           </table>
@@ -206,12 +209,12 @@ export default function AdminGroupsPage() {
             <div className="flex items-center gap-3 mt-6">
               <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
                 className="font-ui text-xs uppercase tracking-widest px-3 py-1.5 border border-base-300 disabled:opacity-30 hover:bg-base-200 transition-colors">
-                Prev
+                {t('pagination.prevShort')}
               </button>
-              <span className="font-ui text-xs text-base-content/50">{page} / {pages}</span>
+              <span className="font-ui text-xs text-base-content/50">{t('pagination.pageSlash', { page, total: pages })}</span>
               <button onClick={() => setPage((p) => Math.min(pages, p + 1))} disabled={page === pages}
                 className="font-ui text-xs uppercase tracking-widest px-3 py-1.5 border border-base-300 disabled:opacity-30 hover:bg-base-200 transition-colors">
-                Next
+                {t('pagination.next')}
               </button>
             </div>
           )}
