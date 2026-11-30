@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import i18n from 'i18next'
 import { getClient, clearClient, resolveServerUrl } from '../../lib/client'
 
 const SERVER_URL_KEY = 'kowloon_server_url'
@@ -25,7 +26,7 @@ export const loginAsync = createAsyncThunk(
       localStorage.setItem(SERVER_URL_KEY, serverUrl)
       return { ...result, serverUrl }
     } catch (err) {
-      return rejectWithValue(err.message || 'Login failed')
+      return rejectWithValue(err.message || i18n.t('auth.loginFailed'))
     }
   }
 )
@@ -50,7 +51,7 @@ export const registerAsync = createAsyncThunk(
       localStorage.setItem(SERVER_URL_KEY, serverUrl)
       return { ...result, serverUrl }
     } catch (err) {
-      return rejectWithValue(err.message || 'Registration failed')
+      return rejectWithValue(err.message || i18n.t('auth.registrationFailed'))
     }
   }
 )
@@ -76,7 +77,7 @@ export const oauthExchangeAsync = createAsyncThunk(
       localStorage.setItem(SERVER_URL_KEY, serverUrl)
       return { ...result, serverUrl }
     } catch (err) {
-      return rejectWithValue(err.message || 'OAuth exchange failed')
+      return rejectWithValue(err.message || i18n.t('auth.oauth.couldNotSignIn'))
     }
   }
 )

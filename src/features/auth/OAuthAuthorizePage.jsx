@@ -9,9 +9,17 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { Navigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useClient } from '../../hooks/useClient'
 
+// Full-page navigation away from the app. Kept outside the component so
+// the React lint rules don't flag writing to window.location.
+function goTo(url) {
+  window.location.href = url
+}
+
 export default function OAuthAuthorizePage() {
+  const { t } = useTranslation()
   const [params] = useSearchParams()
   const { user, sessionChecked } = useSelector((state) => state.auth)
   const client = useClient()
@@ -26,7 +34,7 @@ export default function OAuthAuthorizePage() {
   if (!sessionChecked) {
     return (
       <div className="min-h-screen bg-base-200 flex items-center justify-center">
-        <span className="font-ui text-xs uppercase tracking-widest text-base-content/40 animate-pulse">Loading…</span>
+        <span className="font-ui text-xs uppercase tracking-widest text-base-content/40 animate-pulse">{t('common.loading')}</span>
       </div>
     )
   }
@@ -39,8 +47,8 @@ export default function OAuthAuthorizePage() {
   if (!clientDomain || !redirectUri) {
     return (
       <div className="min-h-screen bg-base-200 flex items-center justify-center px-8">
-        <p className="font-ui text-xs uppercase tracking-widest text-error">
-          Malformed sign-in request — missing client_domain or redirect_uri.
+        <p role="alert" className="font-ui text-xs uppercase tracking-widest text-error">
+          {t('auth.oauth.malformed')}
         </p>
       </div>
     )
@@ -50,10 +58,10 @@ export default function OAuthAuthorizePage() {
     setStatus('working')
     try {
       const result = await client.oauth.authorize({ clientDomain, redirectUri, state })
-      window.location.href = result.redirectUri
+      goTo(result.redirectUri)
     } catch (err) {
       setStatus('error')
-      setErrorMsg(err.message || 'Could not complete this request.')
+      setErrorMsg(err.message || t('auth.oauth.couldNotComplete'))
     }
   }
 
@@ -81,7 +89,7 @@ export default function OAuthAuthorizePage() {
   }
 
   const handleDeny = () => {
-    window.location.href = safeDenyTarget() || '/'
+    goTo(safeDenyTarget() || '/')
   }
 
   return (
@@ -95,18 +103,18 @@ export default function OAuthAuthorizePage() {
 
         <div className="mb-8">
           <h2 className="font-display text-2xl leading-tight tracking-wide text-base-content">
-            {clientDomain} wants to recognize you here
+            {t('auth.oauth.wantsToRecognize', { domain: clientDomain })}
           </h2>
           <p className="font-ui text-xs uppercase tracking-widest text-base-content/40 mt-3">
-            Signed in as {user.id}
+            {t('auth.oauth.signedInAs', { id: user.id })}
           </p>
           <p className="font-reading text-sm text-base-content/70 mt-4 leading-relaxed">
-            This lets {clientDomain} act as you there — replying, reacting, and posting — without you needing an account on that server. You can revoke this at any time by signing out on {clientDomain}.
+            {t('auth.oauth.explain', { domain: clientDomain })}
           </p>
         </div>
 
         {status === 'error' && (
-          <div className="mb-6 px-4 py-3 border-l-4 border-error bg-error/5">
+          <div role="alert" className="mb-6 px-4 py-3 border-l-4 border-error bg-error/5">
             <p className="font-ui text-xs uppercase tracking-widest text-error">{errorMsg}</p>
           </div>
         )}
@@ -118,7 +126,7 @@ export default function OAuthAuthorizePage() {
             disabled={status === 'working'}
             className="w-full py-3 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
           >
-            {status === 'working' ? 'Working…' : `Allow ${clientDomain}`}
+            {status === 'working' ? t('auth.oauth.working') : t('auth.oauth.allow', { domain: clientDomain })}
           </button>
           <button
             type="button"
@@ -126,7 +134,7 @@ export default function OAuthAuthorizePage() {
             disabled={status === 'working'}
             className="w-full py-3 border-2 border-base-300 font-ui text-xs uppercase tracking-widest hover:border-base-content/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
-            Deny
+            {t('auth.oauth.deny')}
           </button>
         </div>
 

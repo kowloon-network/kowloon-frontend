@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import PasswordInput from '../../components/ui/PasswordInput'
 
 const SERVER = import.meta.env.VITE_SERVER_URL || window.KOWLOON_CONFIG?.apiUrl || window.location.origin
 
 export default function ResetPasswordPage() {
+  const { t } = useTranslation()
   const [params]  = useSearchParams()
   const token     = params.get('token') ?? ''
   const navigate  = useNavigate()
@@ -29,12 +31,12 @@ export default function ResetPasswordPage() {
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data.error || 'Reset failed. The link may have expired.')
+        setError(data.error || t('auth.resetFailed'))
         return
       }
       navigate('/login?reset=success', { replace: true })
     } catch {
-      setError('Could not reach the server. Please try again.')
+      setError(t('auth.serverUnreachable'))
     } finally {
       setLoading(false)
     }
@@ -44,14 +46,14 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-screen bg-base-200 flex items-center justify-center">
         <div className="w-full max-w-sm mx-auto px-8">
-          <div className="px-4 py-4 border-l-4 border-error bg-error/5">
+          <div role="alert" className="px-4 py-4 border-l-4 border-error bg-error/5">
             <p className="font-ui text-xs uppercase tracking-widest text-error">
-              Invalid reset link. Please request a new one.
+              {t('auth.invalidResetLink')}
             </p>
           </div>
           <div className="mt-6">
             <Link to="/forgot-password" className="font-ui text-xs uppercase tracking-widest text-primary hover:opacity-70 transition-opacity">
-              Request new link
+              {t('auth.requestNewLink')}
             </Link>
           </div>
         </div>
@@ -86,10 +88,10 @@ export default function ResetPasswordPage() {
 
           <div className="mb-8">
             <h2 className="font-display text-4xl leading-none tracking-wide text-base-content">
-              New password
+              {t('auth.newPassword')}
             </h2>
             <p className="font-ui text-xs uppercase tracking-widest text-base-content/40 mt-2">
-              Choose something strong
+              {t('auth.newPasswordSubtitle')}
             </p>
           </div>
 
@@ -101,13 +103,14 @@ export default function ResetPasswordPage() {
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
-              <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">
-                New password
+              <label htmlFor="reset-password" className="font-ui text-xs uppercase tracking-widest text-base-content/50">
+                {t('auth.newPassword')}
               </label>
               <PasswordInput
+                id="reset-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder={t('auth.passwordPlaceholder')}
                 required
                 minLength={8}
                 autoFocus
@@ -118,19 +121,21 @@ export default function ResetPasswordPage() {
 
             <div className="flex flex-col gap-1">
               <div className="flex items-baseline justify-between">
-                <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">
-                  Confirm password
+                <label htmlFor="reset-confirm-password" className="font-ui text-xs uppercase tracking-widest text-base-content/50">
+                  {t('auth.confirmPassword')}
                 </label>
-                {mismatch && (
-                  <span className="font-ui text-xs uppercase tracking-widest text-error">
-                    Doesn't match
-                  </span>
-                )}
+                {/* Always mounted so screen readers hear the mismatch when it appears. */}
+                <span id="reset-mismatch" aria-live="polite" className="font-ui text-xs uppercase tracking-widest text-error">
+                  {mismatch ? t('auth.doesntMatch') : null}
+                </span>
               </div>
               <PasswordInput
+                id="reset-confirm-password"
+                aria-invalid={mismatch ? true : undefined}
+                aria-describedby="reset-mismatch"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                placeholder="••••••••"
+                placeholder={t('auth.passwordPlaceholder')}
                 required
                 autoComplete="new-password"
                 className={`w-full px-0 py-2 bg-transparent border-b-2 outline-none font-ui text-sm tracking-wide text-base-content placeholder:text-base-content/25 transition-colors ${
@@ -144,14 +149,14 @@ export default function ResetPasswordPage() {
               disabled={loading || !!mismatch}
               className="mt-3 w-full py-3 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
             >
-              {loading ? 'Saving…' : 'Set new password'}
+              {loading ? t('common.saving') : t('auth.setNewPassword')}
             </button>
           </form>
 
           <div className="mt-8 pt-6 border-t border-base-300">
             <p className="font-ui text-xs uppercase tracking-widest text-base-content/40">
               <Link to="/login" className="text-primary hover:opacity-70 transition-opacity">
-                Back to sign in
+                {t('auth.backToSignIn')}
               </Link>
             </p>
           </div>

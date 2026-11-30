@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 const SERVER = import.meta.env.VITE_SERVER_URL || window.KOWLOON_CONFIG?.apiUrl || window.location.origin
 
 export default function ResendVerificationPage() {
+  const { t } = useTranslation()
   const [email, setEmail]         = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading]     = useState(false)
@@ -36,29 +38,30 @@ export default function ResendVerificationPage() {
 
         <div className="mb-8">
           <h2 className="font-display text-4xl leading-none tracking-wide text-base-content">
-            Resend verification
+            {t('auth.resendVerificationTitle')}
           </h2>
         </div>
 
         {submitted ? (
           <div className="flex flex-col gap-4">
-            <div className="px-4 py-4 border-l-4 border-success bg-success/5">
+            <div role="status" className="px-4 py-4 border-l-4 border-success bg-success/5">
               <p className="font-ui text-xs uppercase tracking-widest text-success">
-                If that address is registered and unverified, a new link is on its way.
+                {t('auth.resendVerificationSent')}
               </p>
             </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
-              <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">
-                Email address
+              <label htmlFor="resend-email" className="font-ui text-xs uppercase tracking-widest text-base-content/50">
+                {t('auth.emailAddress')}
               </label>
               <input
+                id="resend-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder={t('auth.emailPlaceholder')}
                 required
                 autoFocus
                 autoComplete="email"
@@ -71,7 +74,7 @@ export default function ResendVerificationPage() {
               disabled={loading}
               className="mt-3 w-full py-3 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
             >
-              {loading ? 'Sending…' : 'Resend link'}
+              {loading ? t('auth.sending') : t('auth.resendLinkButton')}
             </button>
           </form>
         )}
@@ -79,7 +82,7 @@ export default function ResendVerificationPage() {
         <div className="mt-8 pt-6 border-t border-base-300">
           <p className="font-ui text-xs uppercase tracking-widest text-base-content/40">
             <Link to="/login" className="text-primary hover:opacity-70 transition-opacity">
-              Back to sign in
+              {t('auth.backToSignIn')}
             </Link>
           </p>
         </div>

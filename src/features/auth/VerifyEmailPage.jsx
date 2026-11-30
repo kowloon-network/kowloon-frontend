@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import i18n from 'i18next'
 
 const SERVER = import.meta.env.VITE_SERVER_URL || window.KOWLOON_CONFIG?.apiUrl || window.location.origin
 
 export default function VerifyEmailPage() {
+  const { t } = useTranslation()
   const [params]  = useSearchParams()
   const token     = params.get('token') ?? ''
   const navigate  = useNavigate()
@@ -14,7 +17,7 @@ export default function VerifyEmailPage() {
   useEffect(() => {
     if (!token) {
       setStatus('error')
-      setErrorMsg('No verification token found in this link.')
+      setErrorMsg(i18n.t('auth.noVerificationToken'))
       return
     }
 
@@ -26,7 +29,7 @@ export default function VerifyEmailPage() {
         const data = await res.json()
         if (!res.ok) {
           setStatus('error')
-          setErrorMsg(data.error || 'Verification failed. The link may have expired.')
+          setErrorMsg(data.error || i18n.t('auth.verificationFailed'))
           return
         }
         setStatus('success')
@@ -37,7 +40,7 @@ export default function VerifyEmailPage() {
       .catch(() => {
         if (!cancelled) {
           setStatus('error')
-          setErrorMsg('Could not reach the server. Please try again.')
+          setErrorMsg(i18n.t('auth.serverUnreachable'))
         }
       })
 
@@ -54,18 +57,18 @@ export default function VerifyEmailPage() {
         </div>
 
         {status === 'verifying' && (
-          <div className="flex flex-col gap-4">
+          <div role="status" className="flex flex-col gap-4">
             <p className="font-ui text-xs uppercase tracking-widest text-base-content/50 animate-pulse">
-              Verifying your email address…
+              {t('auth.verifyingEmail')}
             </p>
           </div>
         )}
 
         {status === 'success' && (
           <div className="flex flex-col gap-4">
-            <div className="px-4 py-4 border-l-4 border-success bg-success/5">
+            <div role="status" className="px-4 py-4 border-l-4 border-success bg-success/5">
               <p className="font-ui text-xs uppercase tracking-widest text-success">
-                Email verified. Taking you home…
+                {t('auth.emailVerifiedGoingHome')}
               </p>
             </div>
           </div>
@@ -73,7 +76,7 @@ export default function VerifyEmailPage() {
 
         {status === 'error' && (
           <div className="flex flex-col gap-6">
-            <div className="px-4 py-4 border-l-4 border-error bg-error/5">
+            <div role="alert" className="px-4 py-4 border-l-4 border-error bg-error/5">
               <p className="font-ui text-xs uppercase tracking-widest text-error">
                 {errorMsg}
               </p>
@@ -81,13 +84,13 @@ export default function VerifyEmailPage() {
             <div className="flex flex-col gap-3">
               <p className="font-ui text-xs uppercase tracking-widest text-base-content/40">
                 <Link to="/login" className="text-primary hover:opacity-70 transition-opacity">
-                  Back to sign in
+                  {t('auth.backToSignIn')}
                 </Link>
               </p>
               <p className="font-ui text-xs uppercase tracking-widest text-base-content/40">
-                Need a new link?{' '}
+                {t('auth.needNewLink')}{' '}
                 <Link to="/resend-verification" className="text-primary hover:opacity-70 transition-opacity">
-                  Resend verification email
+                  {t('auth.resendVerificationEmail')}
                 </Link>
               </p>
             </div>

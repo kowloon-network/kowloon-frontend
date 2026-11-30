@@ -188,7 +188,7 @@ export default function AuthSplash() {
   }, [])
 
   return (
-    <div ref={containerRef} className="absolute inset-0">
+    <div ref={containerRef} className="absolute inset-0" aria-hidden="true">
       <div ref={imgbgRef} className="absolute inset-0" />
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" style={{ zIndex: 0 }} />
       <div

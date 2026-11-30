@@ -26,12 +26,12 @@ export default function PasswordInput({
         type="button"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible
-          ? t('auth.hidePassword', { defaultValue: 'Hide password' })
-          : t('auth.showPassword', { defaultValue: 'Show password' })
+          ? t('auth.hidePassword')
+          : t('auth.showPassword')
         }
         title={visible
-          ? t('auth.hidePassword', { defaultValue: 'Hide password' })
-          : t('auth.showPassword', { defaultValue: 'Show password' })
+          ? t('auth.hidePassword')
+          : t('auth.showPassword')
         }
         tabIndex={-1}
         className="absolute right-1 top-1/2 -translate-y-1/2 p-1 text-base-content/40 hover:text-base-content transition-colors"

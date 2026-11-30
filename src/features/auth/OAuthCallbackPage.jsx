@@ -6,9 +6,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
+import { useTranslation } from 'react-i18next'
+import i18n from 'i18next'
 import { oauthExchangeAsync } from './authSlice'
 
 export default function OAuthCallbackPage() {
+  const { t } = useTranslation()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -33,10 +36,10 @@ export default function OAuthCallbackPage() {
     // setState synchronously during the effect's own execution.
     async function run() {
       if (!code || !homeDomain) {
-        throw new Error('Missing authorization code.')
+        throw new Error(i18n.t('auth.oauth.missingCode'))
       }
       if (!state || state !== expectedState) {
-        throw new Error('This sign-in attempt could not be verified. Please try again.')
+        throw new Error(i18n.t('auth.oauth.unverified'))
       }
       await dispatch(oauthExchangeAsync({ code, homeDomain })).unwrap()
       navigate('/', { replace: true })
@@ -44,7 +47,7 @@ export default function OAuthCallbackPage() {
 
     run().catch((err) => {
       setStatus('error')
-      setErrorMsg(err?.message || err || 'Could not complete sign-in.')
+      setErrorMsg(err?.message || err || i18n.t('auth.oauth.couldNotSignIn'))
     })
   }, [params, dispatch, navigate])
 
@@ -58,19 +61,19 @@ export default function OAuthCallbackPage() {
         </div>
 
         {status === 'exchanging' && (
-          <p className="font-ui text-xs uppercase tracking-widest text-base-content/50 animate-pulse">
-            Signing you in…
+          <p role="status" className="font-ui text-xs uppercase tracking-widest text-base-content/50 animate-pulse">
+            {t('auth.oauth.signingYouIn')}
           </p>
         )}
 
         {status === 'error' && (
           <div className="flex flex-col gap-6">
-            <div className="px-4 py-4 border-l-4 border-error bg-error/5">
+            <div role="alert" className="px-4 py-4 border-l-4 border-error bg-error/5">
               <p className="font-ui text-xs uppercase tracking-widest text-error">{errorMsg}</p>
             </div>
             <p className="font-ui text-xs uppercase tracking-widest text-base-content/40">
               <Link to="/login" className="text-primary hover:opacity-70 transition-opacity">
-                Back to sign in
+                {t('auth.backToSignIn')}
               </Link>
             </p>
           </div>

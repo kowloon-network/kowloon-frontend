@@ -61,13 +61,13 @@ export default function LoginPage() {
   const [password, setPassword]   = useState('')
 
   const successMsg = searchParams.get('verified') === 'success'
-    ? 'Email verified! You can now sign in.'
+    ? t('auth.emailVerifiedSignIn')
     : searchParams.get('reset') === 'success'
-    ? 'Password updated. Sign in with your new password.'
+    ? t('auth.passwordUpdatedSignIn')
     : null
   // Set by the client's session-expiry handler when a token stopped working (#57).
   const expiredMsg = searchParams.get('expired') === '1'
-    ? 'Your session expired. Please sign in again.'
+    ? t('auth.sessionExpired')
     : null
 
   const returnTo = searchParams.get('return_to')
@@ -106,7 +106,7 @@ export default function LoginPage() {
     return (
       <div className="min-h-screen bg-base-200 flex items-center justify-center">
         <Eyebrow className="animate-pulse">
-          {t('common.loading', { defaultValue: 'Loading…' })}
+          {t('common.loading')}
         </Eyebrow>
       </div>
     )
@@ -128,7 +128,7 @@ export default function LoginPage() {
         <div className="relative z-10">
           <div className="w-12 h-1 bg-primary mb-8" />
           <Eyebrow className="text-white/70">
-            {t('app.tagline', { defaultValue: 'Your space on the open web' })}
+            {t('auth.tagline')}
           </Eyebrow>
         </div>
 
@@ -144,7 +144,7 @@ export default function LoginPage() {
 
         <div className="relative z-10">
           <p className="font-reading text-sm text-white/70 leading-relaxed max-w-xs">
-            {t('app.description', { defaultValue: 'An open-source, federated social platform built for people who care about what they share.' })}
+            {t('auth.description')}
           </p>
         </div>
       </div>
@@ -179,21 +179,21 @@ export default function LoginPage() {
 
           <div className="mb-8">
             <Heading className="text-4xl leading-none tracking-wide">
-              {t('auth.loginTitle', { defaultValue: 'Sign In' })}
+              {t('auth.loginTitle')}
             </Heading>
             <Eyebrow className="mt-2">
-              {t('auth.loginSubtitle', { defaultValue: 'Welcome back' })}
+              {t('auth.loginSubtitle')}
             </Eyebrow>
           </div>
 
           {successMsg && (
-            <div className="mb-6 px-4 py-3 border-l-4 border-success bg-success/5">
+            <div role="status" className="mb-6 px-4 py-3 border-l-4 border-success bg-success/5">
               <Eyebrow className="text-success">{successMsg}</Eyebrow>
             </div>
           )}
 
           {expiredMsg && !error && (
-            <div className="mb-6 px-4 py-3 border-l-4 border-warning bg-warning/5">
+            <div role="status" className="mb-6 px-4 py-3 border-l-4 border-warning bg-warning/5">
               <Eyebrow className="text-warning">{expiredMsg}</Eyebrow>
             </div>
           )}
@@ -207,22 +207,24 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             {!FIXED_SERVER && (
               <Field
-                label={t('auth.serverUrl', { defaultValue: 'Server URL' })}
+                label={t('auth.serverUrl')}
+                aria-label={t('auth.serverUrl')}
                 type="url"
                 value={serverUrl}
                 onChange={(e) => setServerUrl(e.target.value)}
-                placeholder={t('auth.serverUrlPlaceholder', { defaultValue: 'https://kwln.org' })}
+                placeholder={t('auth.serverUrlPlaceholder')}
                 required
                 autoComplete="url"
               />
             )}
 
             <Field
-              label={t('auth.username', { defaultValue: 'Kowloon ID' })}
-              hint={t('auth.usernameHint', { defaultValue: 'yours, or @you@another-server' })}
+              label={t('auth.username')}
+              aria-label={t('auth.username')}
+              hint={t('auth.usernameHint')}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder={t('auth.usernamePlaceholder', { defaultValue: 'yourhandle or @yourhandle@server.example' })}
+              placeholder={t('auth.usernamePlaceholder')}
               required
               autoComplete="username"
               autoFocus={!!FIXED_SERVER}
@@ -231,22 +233,23 @@ export default function LoginPage() {
             {!isForeign && (
               <div className="flex flex-col gap-1">
                 <div className="flex items-baseline justify-between">
-                  <label className="font-ui text-xs uppercase tracking-[0.16em] text-base-content/70">
-                    {t('auth.password', { defaultValue: 'Password' })}
+                  <label htmlFor="login-password" className="font-ui text-xs uppercase tracking-[0.16em] text-base-content/70">
+                    {t('auth.password')}
                   </label>
                   <Link
                     to="/forgot-password"
                     tabIndex={-1}
                     className="font-ui text-xs uppercase tracking-[0.16em] text-base-content/30 hover:text-primary transition-colors"
                   >
-                    {t('auth.forgotPassword', { defaultValue: 'Forgot?' })}
+                    {t('auth.forgotPassword')}
                   </Link>
                 </div>
                 <Field
+                  id="login-password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder={t('auth.passwordPlaceholder')}
                   required
                   autoComplete="current-password"
                 />
@@ -254,29 +257,29 @@ export default function LoginPage() {
             )}
 
             {isForeign && (
-              <Eyebrow className="-mt-2">
-                {t('auth.foreignHintHome', { defaultValue: `That account lives on ${foreignDomain}. Sign in there.`, domain: foreignDomain })}
+              <Eyebrow className="-mt-2" role="status">
+                {t('auth.foreignHintHome', { domain: foreignDomain })}
               </Eyebrow>
             )}
 
             <Button type="submit" loading={isLoading} className="mt-3 w-full">
               {isForeign
-                ? t('auth.goTo', { defaultValue: `Go to ${foreignDomain}`, domain: foreignDomain })
-                : t('auth.login', { defaultValue: 'Sign In' })
+                ? t('auth.goTo', { domain: foreignDomain })
+                : t('auth.signIn')
               }
             </Button>
           </form>
 
           <div className="mt-8 pt-6 border-t border-base-300 flex flex-col gap-3">
             <Eyebrow>
-              {t('auth.noAccount', { defaultValue: "Don't have an account?" })}{' '}
+              {t('auth.noAccount')}{' '}
               <Link to="/register" className="text-primary hover:opacity-70 transition-opacity">
-                {t('auth.signUp', { defaultValue: 'Create one' })}
+                {t('auth.signUp')}
               </Link>
             </Eyebrow>
             <Eyebrow>
               <Link to="/" className="text-primary hover:opacity-70 transition-opacity">
-                {t('auth.backToHome', { defaultValue: 'Back to homepage' })}
+                {t('auth.backToHome')}
               </Link>
             </Eyebrow>
           </div>

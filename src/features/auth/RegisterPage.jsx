@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import { useTranslation } from 'react-i18next'
+import { useTranslation, Trans } from 'react-i18next'
 import { registerAsync, clearError } from './authSlice'
 import PasswordInput from '../../components/ui/PasswordInput'
 import AuthSplash from '../../components/auth/AuthSplash'
@@ -10,11 +10,11 @@ import SafeHtml from '../../components/ui/SafeHtml'
 
 const FIXED_SERVER = import.meta.env.VITE_SERVER_URL || window.KOWLOON_CONFIG?.apiUrl || window.location.origin
 
-function Field({ label, hint, children }) {
+function Field({ label, hint, htmlFor, children }) {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between">
-        <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{label}</label>
+        <label htmlFor={htmlFor} className="font-ui text-xs uppercase tracking-widest text-base-content/50">{label}</label>
         {hint && <span className="font-ui text-xs uppercase tracking-widest text-base-content/30">{hint}</span>}
       </div>
       {children}
@@ -74,16 +74,16 @@ export default function RegisterPage() {
     if (password !== confirmPassword) { setLocalError(t('auth.passwordMismatch')); return }
     if (password.length < 8) { setLocalError(t('auth.passwordTooShort')); return }
     if (rules.length > 0 && !allRulesAcked) {
-      setLocalError(t('auth.mustAcknowledgeRules', { defaultValue: 'Please acknowledge every server rule before registering.' }))
+      setLocalError(t('auth.mustAcknowledgeRules'))
       return
     }
     if (!acceptTerms) {
-      setLocalError(t('auth.mustAcceptTerms', { defaultValue: 'Please accept the Terms of Service and Privacy Policy.' }))
+      setLocalError(t('auth.mustAcceptTerms'))
       return
     }
     // Username becomes the account handle (@user@domain) — must be a slug.
     if (!/^[a-z0-9_]{2,32}$/.test(username.trim())) {
-      setLocalError(t('auth.usernameInvalid', { defaultValue: 'Username must be 2–32 characters: lowercase letters, numbers, or underscores only (no spaces or capitals). Put your full name in the display name.' }))
+      setLocalError(t('auth.usernameInvalid'))
       return
     }
     dispatch(registerAsync({
@@ -105,16 +105,16 @@ export default function RegisterPage() {
       <div className="min-h-screen bg-base-200 flex items-center justify-center px-8">
         <div className="w-full max-w-sm mx-auto flex flex-col gap-4">
           <h1 className="font-display text-4xl leading-tight tracking-wide text-base-content">
-            {t('auth.checkEmailTitle', { defaultValue: 'Check your email' })}
+            {t('auth.checkEmailTitle')}
           </h1>
           <p className="font-reading text-base text-base-content/80">
             {pendingVerification.message ||
-              t('auth.checkEmailBody', { defaultValue: 'Your account is made. We sent a link to your email address -- click it to finish, then sign in.' })}
+              t('auth.checkEmailBody')}
           </p>
           <div className="flex gap-6 font-ui text-xs uppercase tracking-widest">
-            <Link to="/login" className="text-primary hover:underline">{t('auth.login', { defaultValue: 'Sign In' })}</Link>
+            <Link to="/login" className="text-primary hover:underline">{t('auth.signIn')}</Link>
             <Link to="/resend-verification" className="text-base-content/60 hover:text-primary">
-              {t('auth.resendLink', { defaultValue: "Didn't get it?" })}
+              {t('auth.resendLink')}
             </Link>
           </div>
         </div>
@@ -126,7 +126,7 @@ export default function RegisterPage() {
     return (
       <div className="min-h-screen bg-base-200 flex items-center justify-center">
         <span className="font-ui text-xs uppercase tracking-widest text-base-content/40 animate-pulse">
-          {t('common.loading', { defaultValue: 'Loading…' })}
+          {t('common.loading')}
         </span>
       </div>
     )
@@ -148,7 +148,7 @@ export default function RegisterPage() {
         <div className="relative z-10">
           <div className="w-12 h-1 bg-primary mb-8" />
           <p className="font-ui text-xs uppercase tracking-widest text-white/70">
-            {t('app.tagline', { defaultValue: 'Your space on the open web' })}
+            {t('auth.tagline')}
           </p>
         </div>
 
@@ -164,7 +164,7 @@ export default function RegisterPage() {
 
         <div className="relative z-10">
           <p className="font-reading text-sm text-white/70 leading-relaxed max-w-xs">
-            {t('app.description', { defaultValue: 'An open-source, federated social platform built for people who care about what they share.' })}
+            {t('auth.description')}
           </p>
         </div>
       </div>
@@ -199,10 +199,10 @@ export default function RegisterPage() {
 
           <div className="mb-8">
             <h2 className="font-display text-4xl leading-none tracking-wide text-base-content">
-              {t('auth.registerTitle', { defaultValue: 'Create Account' })}
+              {t('auth.registerTitle')}
             </h2>
             <p className="font-ui text-xs uppercase tracking-widest text-base-content/40 mt-2">
-              {t('auth.registerSubtitle', { defaultValue: 'Join the network' })}
+              {t('auth.registerSubtitle')}
             </p>
           </div>
 
@@ -213,7 +213,7 @@ export default function RegisterPage() {
           {!inviteCode && (
             <div className="mb-6 px-4 py-3 border-l-4 border-warning bg-warning/5">
               <p className="font-ui text-xs uppercase tracking-widest text-warning/80">
-                {t('auth.inviteRequired', { defaultValue: "You'll need an invite code to register — ask whoever invited you, or your server's admin." })}
+                {t('auth.inviteRequired')}
               </p>
             </div>
           )}
@@ -233,17 +233,19 @@ export default function RegisterPage() {
                 cursor sitting in the one field they can't skip, rather than
                 discovering that on submit. */}
             <Field
-              label={t('auth.inviteCode', { defaultValue: 'Invite Code' })}
+              label={t('auth.inviteCode')}
+              htmlFor="register-invite"
               hint={inviteCode
-                ? t('auth.inviteCodeFromLink', { defaultValue: 'from your invite link' })
-                : t('common.required', { defaultValue: 'required' })
+                ? t('auth.inviteCodeFromLink')
+                : t('common.required')
               }
             >
               <input
+                id="register-invite"
                 type="text"
                 value={inviteCode}
                 onChange={(e) => setInviteCode(e.target.value)}
-                placeholder={t('auth.inviteCodePlaceholder', { defaultValue: 'XXXX-XXXX' })}
+                placeholder={t('auth.inviteCodePlaceholder')}
                 required
                 autoComplete="off"
                 autoFocus={!inviteCode}
@@ -252,12 +254,13 @@ export default function RegisterPage() {
             </Field>
 
             {!FIXED_SERVER && (
-              <Field label={t('auth.serverUrl', { defaultValue: 'Server URL' })}>
+              <Field label={t('auth.serverUrl')} htmlFor="register-server">
                 <input
+                  id="register-server"
                   type="url"
                   value={serverUrl}
                   onChange={(e) => setServerUrl(e.target.value)}
-                  placeholder={t('auth.serverUrlPlaceholder', { defaultValue: 'https://kwln.org' })}
+                  placeholder={t('auth.serverUrlPlaceholder')}
                   required
                   autoComplete="url"
                   className={inputCls}
@@ -265,59 +268,64 @@ export default function RegisterPage() {
               </Field>
             )}
 
-            <Field label={t('auth.username', { defaultValue: 'Username' })} hint="required">
+            <Field label={t('auth.username')} htmlFor="register-username" hint={t('common.required')}>
               <input
+                id="register-username"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-                placeholder={t('auth.usernamePlaceholder', { defaultValue: 'yourhandle' })}
+                placeholder={t('auth.usernamePlaceholder')}
                 required
                 autoComplete="username"
                 autoFocus={!!FIXED_SERVER && !!inviteCode}
                 pattern="[a-z0-9_]{2,32}"
-                title={t('auth.usernamePattern', { defaultValue: 'Lowercase letters, numbers, and underscores only (no spaces or capitals)' })}
+                title={t('auth.usernamePattern')}
                 className={inputCls}
               />
             </Field>
 
-            <Field label={t('auth.displayName', { defaultValue: 'Display Name' })} hint={t('common.optional', { defaultValue: 'optional' })}>
+            <Field label={t('auth.displayName')} htmlFor="register-display-name" hint={t('common.optional')}>
               <input
+                id="register-display-name"
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder={t('auth.displayNamePlaceholder', { defaultValue: 'Your Name' })}
+                placeholder={t('auth.displayNamePlaceholder')}
                 autoComplete="name"
                 className={inputCls}
               />
             </Field>
 
-            <Field label={t('auth.email', { defaultValue: 'Email' })} hint={t('common.optional', { defaultValue: 'optional' })}>
+            <Field label={t('auth.email')} htmlFor="register-email" hint={t('common.optional')}>
               <input
+                id="register-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={t('auth.emailPlaceholder', { defaultValue: 'you@example.com' })}
+                placeholder={t('auth.emailPlaceholder')}
                 autoComplete="email"
                 className={inputCls}
               />
             </Field>
 
-            <Field label={t('auth.password', { defaultValue: 'Password' })}>
+            <Field label={t('auth.password')} htmlFor="register-password">
               <PasswordInput
+                id="register-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder={t('auth.passwordPlaceholder')}
                 required
                 autoComplete="new-password"
                 className={inputCls}
               />
             </Field>
 
-            <Field label={t('auth.confirmPassword', { defaultValue: 'Confirm Password' })}>
+            <Field label={t('auth.confirmPassword')} htmlFor="register-confirm-password">
               <PasswordInput
+                id="register-confirm-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder={t('auth.passwordPlaceholder')}
                 required
                 autoComplete="new-password"
                 className={inputCls}
@@ -327,10 +335,10 @@ export default function RegisterPage() {
             {rules.length > 0 && (
               <fieldset className="mt-2 border-t border-base-300 pt-5">
                 <legend className="font-ui text-xs uppercase tracking-widest text-base-content/50 mb-3">
-                  {t('auth.serverRules', { defaultValue: 'Server Rules' })}
+                  {t('auth.communityRules')}
                 </legend>
                 <p className="font-reading text-sm text-base-content/60 mb-4">
-                  {t('auth.serverRulesIntro', { defaultValue: 'Please read and acknowledge each rule before creating your account.' })}
+                  {t('auth.serverRulesIntro')}
                 </p>
                 <ul className="flex flex-col gap-3">
                   {rules.map((rule) => (
@@ -367,24 +375,27 @@ export default function RegisterPage() {
                   className="mt-1.5 w-4 h-4 accent-primary cursor-pointer shrink-0"
                 />
                 <label htmlFor="accept-terms" className="font-reading text-sm text-base-content cursor-pointer flex-1">
-                  {t('auth.acceptTermsPrefix', { defaultValue: 'I have read and agree to the' })}{' '}
-                  <a
-                    href={`${serverUrl.trim() || ''}/pages/terms`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary underline"
-                  >
-                    {t('auth.termsOfService', { defaultValue: 'Terms of Service' })}
-                  </a>{' '}
-                  {t('common.and', { defaultValue: 'and' })}{' '}
-                  <a
-                    href={`${serverUrl.trim() || ''}/pages/privacy`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary underline"
-                  >
-                    {t('auth.privacyPolicy', { defaultValue: 'Privacy Policy' })}
-                  </a>.
+                  <Trans
+                    i18nKey="auth.acceptTerms"
+                    components={{
+                      terms: (
+                        <a
+                          href={`${serverUrl.trim() || ''}/pages/terms`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary underline"
+                        />
+                      ),
+                      privacy: (
+                        <a
+                          href={`${serverUrl.trim() || ''}/pages/privacy`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary underline"
+                        />
+                      ),
+                    }}
+                  />
                 </label>
               </div>
             </div>
@@ -395,17 +406,17 @@ export default function RegisterPage() {
               className="mt-3 w-full py-3 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
             >
               {isLoading
-                ? t('auth.creating', { defaultValue: 'Creating account…' })
-                : t('auth.createAccount', { defaultValue: 'Create Account' })
+                ? t('auth.creatingAccount')
+                : t('auth.createAccount')
               }
             </button>
           </form>
 
           <div className="mt-8 pt-6 border-t border-base-300">
             <p className="font-ui text-xs uppercase tracking-widest text-base-content/40">
-              {t('auth.haveAccount', { defaultValue: 'Already have an account?' })}{' '}
+              {t('auth.haveAccount')}{' '}
               <Link to="/login" className="text-primary hover:opacity-70 transition-opacity">
-                {t('auth.logIn', { defaultValue: 'Sign in' })}
+                {t('auth.logIn')}
               </Link>
             </p>
           </div>
