@@ -176,8 +176,10 @@ export default function UserPage() {
     try {
       const [userRes, postsRes, circlesRes, bookmarksRes] = await Promise.all([
         client.feeds.getUser({ userId: id }),
-        client.feeds.getUserPosts({ userId: id }),
-        client.feeds.getUserCircles({ userId: id }),
+        // Only the profile itself is essential: a failing posts or circles
+        // request shouldn't blank the whole page (2026-11-29 audit).
+        client.feeds.getUserPosts({ userId: id }).catch(() => null),
+        client.feeds.getUserCircles({ userId: id }).catch(() => null),
         client.feeds.getUserBookmarks({ userId: id, type: 'Bookmark' }).catch(() => null),
       ])
 
@@ -250,7 +252,10 @@ export default function UserPage() {
   if (error)   return <ErrorState message={error} onRetry={load} />
   if (!user)   return null
 
-  const isOwnProfile = authUser && (authUser.id === user.id || authUser.username === user.username)
+    // Same person = same full id. Comparing usernames made @josh@elsewhere
+  // look like your own profile (your avatar, Edit, no Block/Report) and
+  // matched when both were undefined (2026-11-29 audit).
+  const isOwnProfile = Boolean(authUser?.id && user?.id && authUser.id === user.id)
   const isLoggedIn   = !!authUser
 
   const bannerUrl = isOwnProfile ? (authUser.profile?.featuredImage ?? user.profile?.featuredImage) : user.profile?.featuredImage
