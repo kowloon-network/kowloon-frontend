@@ -241,6 +241,13 @@ export default function HomePage() {
     setSearchParams(next, { replace: true })
   }, [requestedView]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Signed-out visitors open on Discover (public-only) unless they've picked
+  // a view on this device -- it's the best first look at a server.
+  useEffect(() => {
+    if (user?.id || requestedView || hasSavedView()) return
+    if (view === 'all') dispatch(setView('discover'))
+  }, [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // New-user default: a signed-in viewer with no saved default view and no
   // view picked on this device, whose Following circle holds nobody but
   // themselves, opens on Discover. The feed waits for this check so it
