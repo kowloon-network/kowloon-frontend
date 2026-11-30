@@ -84,7 +84,7 @@ function NumberInput({ value, onChange, min, max, disabled, className = '' }) {
   )
 }
 
-function PasswordInput({ value, onChange, disabled }) {
+function PasswordInput({ value, onChange, disabled, placeholder }) {
   const { t } = useTranslation()
   const id = useContext(FieldIdContext)
   const [show, setShow] = useState(false)
@@ -95,6 +95,7 @@ function PasswordInput({ value, onChange, disabled }) {
         type={show ? 'text' : 'password'}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
         disabled={disabled}
         className="border-2 border-base-300 focus:border-primary bg-base-100 px-3 py-2 pr-10 font-ui text-sm outline-none w-full disabled:opacity-50"
       />
@@ -1164,7 +1165,7 @@ function MediaSection({ settings, client, onSaved }) {
       <SectionHeading title={t('admin.settings.tabs.media')} description={t('admin.settings.media.desc')} />
 
       <div className="flex flex-col gap-6 max-w-xl">
-        <FieldRow label={t('admin.settings.media.processor')} hint={t('admin.settings.media.processorHint')}>
+        <FieldRow label={t('admin.settings.media.processor')} description={t('admin.settings.media.processorHint')}>
           <FieldIdContext.Consumer>{(fieldId) => (
           <select
             id={fieldId}
@@ -1181,12 +1182,12 @@ function MediaSection({ settings, client, onSaved }) {
 
         {processor === 'remote' && (
           <>
-            <FieldRow label={t('admin.settings.media.processorUrl')} hint={t('admin.settings.media.processorUrlHint')}>
+            <FieldRow label={t('admin.settings.media.processorUrl')} description={t('admin.settings.media.processorUrlHint')}>
               <TextInput value={url} onChange={(v) => { setUrl(v); setSaved(false) }}
                 placeholder="https://media.example.com" disabled={saving} type="url" />
             </FieldRow>
-            <FieldRow label={t('admin.settings.media.processorSecret')} hint={t('admin.settings.media.processorSecretHint')}>
-              <PasswordInput value={secret} onChange={(e) => { setSecret(e.target.value); setSaved(false) }}
+            <FieldRow label={t('admin.settings.media.processorSecret')} description={t('admin.settings.media.processorSecretHint')}>
+              <PasswordInput value={secret} onChange={(v) => { setSecret(v); setSaved(false) }}
                 placeholder={t('admin.settings.media.keepSecret')} disabled={saving} />
             </FieldRow>
           </>
