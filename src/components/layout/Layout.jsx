@@ -2,7 +2,7 @@
 // Shows a loading spinner while the session restore is in flight.
 
 import AppErrorBoundary from '../ui/AppErrorBoundary'
-import { Outlet, Navigate } from 'react-router-dom'
+import { Outlet, Navigate, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { Header } from './Header'
@@ -18,6 +18,7 @@ export default function Layout() {
   // "Rendered more hooks than during the previous render" (#310), which
   // crashed every protected route once the session finished restoring.
   const { t } = useTranslation()
+  const location = useLocation()
 
   if (!sessionChecked) {
     return (
@@ -28,7 +29,9 @@ export default function Layout() {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />
+    // Come back here after signing in (2026-11-29 audit).
+    const here = `${location.pathname}${location.search}`
+    return <Navigate to={`/login?return_to=${encodeURIComponent(here)}`} replace />
   }
 
   return (

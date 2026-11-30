@@ -28,7 +28,9 @@ store.dispatch(restoreSessionAsync()).then((action) => {
   // except on pics.<domain>, which forces its own dark theme with no toggle
   // (src/pics/PicsApp.jsx) and must never be overridden by an account's
   // saved main-site preference.
-  const userTheme = action.payload?.prefs?.theme
+  // restoreSessionAsync resolves { user, serverUrl } -- the prefs live on
+  // the user (2026-11-29 audit: reading payload.prefs never found them).
+  const userTheme = action.payload?.user?.prefs?.theme ?? action.payload?.prefs?.theme
   const isPics = window?.location?.hostname?.startsWith('pics.')
   if (userTheme && !isPics) {
     store.dispatch(setActiveTheme(userTheme))

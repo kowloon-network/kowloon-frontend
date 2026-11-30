@@ -7,6 +7,7 @@ import Field from '../../components/ui/Field'
 import Button from '../../components/ui/Button'
 import { Heading, Eyebrow } from '../../components/ui/Heading'
 import AuthSplash from '../../components/auth/AuthSplash'
+import { setActiveTheme } from '../theme/themeSlice'
 import { useIsDesktop } from '../../hooks/useIsDesktop'
 
 const FIXED_SERVER = import.meta.env.VITE_SERVER_URL || window.KOWLOON_CONFIG?.apiUrl || window.location.origin
@@ -30,6 +31,17 @@ function parseKowloonId(raw) {
 function goToHomeServer(domain) {
   if (!/^[a-z0-9.-]+(:\d+)?$/i.test(domain)) return
   window.location.href = `https://${domain}/login`
+}
+
+// Only ever go back to a page on THIS site: "/something", never
+// "//evil.example" or "/\\evil.example", which browsers treat as another
+// site (2026-11-29 audit: open redirect after login).
+function safeReturnPath(raw) {
+  if (!raw) return '/'
+  let p
+  try { p = decodeURIComponent(raw) } catch { return '/' }
+  if (typeof p !== 'string' || !p.startsWith('/') || p.startsWith('//') || p.startsWith('/\\')) return '/'
+  return p
 }
 
 export default function LoginPage() {
@@ -63,9 +75,13 @@ export default function LoginPage() {
   useEffect(() => { dispatch(clearError()) }, [dispatch])
   useEffect(() => {
     if (sessionChecked && user) {
-      navigate(returnTo ? decodeURIComponent(returnTo) : '/', { replace: true })
+      // Your saved theme follows you to this browser (2026-11-29 audit).
+      if (user?.prefs?.theme && !window.location.hostname.startsWith('pics.')) {
+        dispatch(setActiveTheme(user.prefs.theme))
+      }
+      navigate(safeReturnPath(returnTo), { replace: true })
     }
-  }, [sessionChecked, user, navigate, returnTo])
+  }, [sessionChecked, user, navigate, returnTo, dispatch])
 
   const isLoading = status === 'loading'
 
