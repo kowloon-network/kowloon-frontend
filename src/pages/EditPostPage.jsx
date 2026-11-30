@@ -425,15 +425,18 @@ export default function EditPostPage() {
         // Only send the warning when it's the author's own to change.
         ...(cwLocked ? {} : { contentWarning: contentWarning ?? null, sensitive }),
         type: postType,
-        title: title || undefined,
+        // Empty values are sent as empty, so clearing a field actually
+        // clears it ("|| undefined" dropped the key and the old value
+        // stayed -- 2026-11-29 audit).
+        title: title,
         content: content || undefined,
-        href: href || undefined,
+        href: href,
         // Convert local wall-clock → UTC instant so the event time doesn't
         // shift by the viewer's offset on save (#63).
         startTime: toIsoInstant(startDate) || undefined,
-        endTime: toIsoInstant(endDate) || undefined,
-        tags: tags.length ? tags : undefined,
-        location: location ? { type: 'Place', name: location, ...(geo ?? {}) } : undefined,
+        endTime: toIsoInstant(endDate) || (postType === 'Event' ? null : undefined),
+        tags: tags,
+        location: location ? { type: 'Place', name: location, ...(geo ?? {}) } : null,
         to: audience,
         canReply,
         canReact,
