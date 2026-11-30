@@ -13,17 +13,19 @@ import { useClient } from '../../hooks/useClient'
 import RichTextEditor from '../posts/LazyRichTextEditor'
 import { toast } from '../../app/toast'
 
+// Labels are phrasebook keys, translated at render.
 const VISIBILITY_OPTIONS = [
-  { value: '@public', label: 'Public' },
-  { value: '@server', label: 'Server only' },
+  { value: '@public', label: 'visibility.Public' },
+  { value: '@server', label: 'bookmark.serverOnly' },
 ]
 
 // ── FolderPicker ─────────────────────────────────────────────────────────────
 
-function FolderPicker({ folders, value, onChange }) {
+function FolderPicker({ id, folders, value, onChange }) {
   const { t } = useTranslation()
   return (
     <select
+      id={id}
       value={value ?? ''}
       onChange={(e) => onChange(e.target.value || null)}
       className="w-full bg-base-200 border border-base-300 px-3 py-2 font-ui text-sm focus:outline-none focus:border-primary"
@@ -198,11 +200,16 @@ export default function BookmarkComposer({ initialValues = {}, onClose, onSaved 
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.() }}
     >
-      <div className="bg-base-100 w-full max-w-lg flex flex-col border-2 border-primary shadow-2xl max-h-[90dvh]">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bookmark-compose-title"
+        className="bg-base-100 w-full max-w-lg flex flex-col border-2 border-primary shadow-2xl max-h-[90dvh]"
+      >
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b-2 border-base-300 bg-secondary shrink-0">
-          <h2 className="font-display text-2xl text-secondary-content tracking-wide">
+          <h2 id="bookmark-compose-title" className="font-display text-2xl text-secondary-content tracking-wide">
             {t('bookmark.add')}
           </h2>
           <button onClick={onClose} aria-label={t('common.close')} className="text-secondary-content/70 hover:text-secondary-content transition-colors">
@@ -215,10 +222,11 @@ export default function BookmarkComposer({ initialValues = {}, onClose, onSaved 
 
           {/* URL */}
           <div className="flex flex-col gap-1">
-            <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
+            <label htmlFor="bookmark-url" className="font-ui text-xs uppercase tracking-widest text-base-content/60">
               {t('bookmark.url')}
             </label>
             <input
+              id="bookmark-url"
               type="url"
               value={href}
               onChange={(e) => setHref(e.target.value)}
@@ -235,6 +243,7 @@ export default function BookmarkComposer({ initialValues = {}, onClose, onSaved 
               <button
                 type="button"
                 onClick={() => setImage(null)}
+                aria-label={t('bookmark.a11y.removeImage')}
                 className="absolute top-1.5 right-1.5 px-2 py-1 bg-black/50 text-white font-ui text-xs uppercase tracking-widest hover:bg-black/70 transition-colors"
               >
                 ✕
@@ -244,10 +253,11 @@ export default function BookmarkComposer({ initialValues = {}, onClose, onSaved 
 
           {/* Title */}
           <div className="flex flex-col gap-1">
-            <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
+            <label htmlFor="bookmark-title" className="font-ui text-xs uppercase tracking-widest text-base-content/60">
               {t('bookmark.title')}
             </label>
             <input
+              id="bookmark-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -258,10 +268,11 @@ export default function BookmarkComposer({ initialValues = {}, onClose, onSaved 
 
           {/* Summary */}
           <div className="flex flex-col gap-1">
-            <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
+            <label htmlFor="bookmark-summary" className="font-ui text-xs uppercase tracking-widest text-base-content/60">
               {t('bookmark.summary')}
             </label>
             <textarea
+              id="bookmark-summary"
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               rows={2}
@@ -284,15 +295,16 @@ export default function BookmarkComposer({ initialValues = {}, onClose, onSaved 
 
           {/* Tags */}
           <div className="flex flex-col gap-1">
-            <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
+            <label htmlFor="bookmark-tags" className="font-ui text-xs uppercase tracking-widest text-base-content/60">
               {t('bookmark.tags')}{' '}
               <span className="text-base-content/40 normal-case tracking-normal">{t('bookmark.tagHint')}</span>
             </label>
             <input
               type="text"
               value={tags}
+              id="bookmark-tags"
               onChange={(e) => setTags(e.target.value)}
-              placeholder="reading, design, reference"
+              placeholder={t('bookmark.tagsPlaceholder')}
               className="w-full bg-base-200 border border-base-300 px-3 py-2 font-ui text-sm focus:outline-none focus:border-primary"
             />
           </div>
@@ -300,22 +312,23 @@ export default function BookmarkComposer({ initialValues = {}, onClose, onSaved 
           {/* Folder + Visibility */}
           <div className="flex gap-3">
             <div className="flex flex-col gap-1 flex-1">
-              <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
+              <label htmlFor="bookmark-folder" className="font-ui text-xs uppercase tracking-widest text-base-content/60">
                 {t('bookmark.folder')}
               </label>
-              <FolderPicker folders={folders} value={parentFolder} onChange={setParentFolder} />
+              <FolderPicker id="bookmark-folder" folders={folders} value={parentFolder} onChange={setParentFolder} />
             </div>
             <div className="flex flex-col gap-1 flex-1">
-              <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
+              <label htmlFor="bookmark-visibility" className="font-ui text-xs uppercase tracking-widest text-base-content/60">
                 {t('bookmark.visibility')}
               </label>
               <select
+                id="bookmark-visibility"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
                 className="w-full bg-base-200 border border-base-300 px-3 py-2 font-ui text-sm focus:outline-none focus:border-primary"
               >
                 {VISIBILITY_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
+                  <option key={o.value} value={o.value}>{t(o.label)}</option>
                 ))}
               </select>
             </div>
@@ -325,10 +338,11 @@ export default function BookmarkComposer({ initialValues = {}, onClose, onSaved 
           {showNewFolder ? (
             <div className="flex gap-2 items-end border-t border-base-300 pt-3">
               <div className="flex flex-col gap-1 flex-1">
-                <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
+                <label htmlFor="bookmark-new-folder" className="font-ui text-xs uppercase tracking-widest text-base-content/60">
                   {t('bookmark.newFolderName')}
                 </label>
                 <input
+                  id="bookmark-new-folder"
                   type="text"
                   value={newFolderName}
                   onChange={(e) => setNewFolderName(e.target.value)}
@@ -381,7 +395,7 @@ export default function BookmarkComposer({ initialValues = {}, onClose, onSaved 
             className="px-6 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/80 transition-colors disabled:opacity-40"
           >
             {saving
-              ? t('common.saving', { defaultValue: 'Saving...' })
+              ? t('common.saving')
               : t('bookmark.save')}
           </button>
         </div>

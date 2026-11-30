@@ -14,6 +14,7 @@ export default function CircleIcon({ type = 'circle', size = 'md', color, classN
     <span
       className={`${SIZES[size]} shrink-0 flex items-center justify-center ${className}`}
       style={color ? { color } : undefined}
+      aria-hidden="true"
     >
       <Icon className="w-full h-full" />
     </span>

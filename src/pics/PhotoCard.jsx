@@ -58,6 +58,8 @@ export default function PhotoCard({ post, attachment, photoCount = 1, onOpen }) 
         {/* Photo-count badge — sits directly above this bar, on the image itself */}
         {photoCount > 1 && (
           <span
+            aria-label={t('pics.photoCount', { count: photoCount })}
+            role="img"
             className="absolute right-2 bottom-full mb-1.5 w-5 h-5 rounded-full bg-black/60 text-white font-ui text-[10px] font-medium flex items-center justify-center"
             style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.3)' }}
           >

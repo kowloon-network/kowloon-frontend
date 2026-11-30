@@ -112,7 +112,7 @@ export default function UserPostsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <RssFeedLink href={`/users/${encodeURIComponent(id)}/posts?rss`} title={`${displayName} — Posts`} />
+      <RssFeedLink href={`/users/${encodeURIComponent(id)}/posts?rss`} title={t('users.postsFeedTitle', { name: displayName })} />
       <div className="flex flex-col gap-1 pb-4 border-b-2 border-base-300">
         <Link
           to={`/users/${encodeURIComponent(id)}`}

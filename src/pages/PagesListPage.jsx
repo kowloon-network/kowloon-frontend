@@ -18,6 +18,7 @@ const MOCK_PAGES = [
 ]
 
 function PageCard({ page }) {
+  const { t } = useTranslation()
   const href = `/pages/${encodeURIComponent(page.slug ?? page.id)}`
   const isFolder = page.type === 'Folder'
 
@@ -48,7 +49,7 @@ function PageCard({ page }) {
           </h2>
           {isFolder && (
             <span className="font-ui text-[10px] uppercase tracking-widest text-base-content/40 border border-base-300 px-1.5 py-0.5 shrink-0">
-              Folder
+              {t('pages.folder')}
             </span>
           )}
         </div>

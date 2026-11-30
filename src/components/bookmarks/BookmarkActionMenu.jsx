@@ -7,17 +7,20 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { MoreHorizontal, X, Folder, FolderOpen } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useClient } from '../../hooks/useClient'
 import { toast } from '../../app/toast'
 
+// Labels are phrasebook keys, translated at render.
 const VISIBILITY_OPTIONS = [
-  { value: '@public', label: 'Public' },
-  { value: '@server', label: 'Server only' },
+  { value: '@public', label: 'visibility.Public' },
+  { value: '@server', label: 'bookmark.serverOnly' },
 ]
 
 // ── Menu ────────────────────────────────────────────────────────────────────
 
 export default function BookmarkActionMenu({ node, allFolders = [], onMutated }) {
+  const { t } = useTranslation()
   const client = useClient()
   const [open, setOpen] = useState(false)
   const [mode, setMode] = useState(null) // null | 'edit' | 'move'
@@ -35,15 +38,15 @@ export default function BookmarkActionMenu({ node, allFolders = [], onMutated })
   const handleDelete = async () => {
     setOpen(false)
     const message = isFolder
-      ? 'Delete this folder? Everything inside it will also be deleted. This cannot be undone.'
-      : 'Delete this bookmark? This cannot be undone.'
+      ? t('bookmark.confirmDeleteFolder')
+      : t('bookmark.confirmDelete')
     if (!window.confirm(message)) return
     setBusy(true)
     try {
       await client.activities.deleteBookmark({ bookmarkId: node.id })
       onMutated?.()
     } catch (e) {
-      toast.error("Couldn't delete", { detail: e?.message })
+      toast.error(t('post.deleteFailedTitle'), { detail: e?.message })
     } finally {
       setBusy(false)
     }
@@ -56,7 +59,9 @@ export default function BookmarkActionMenu({ node, allFolders = [], onMutated })
           type="button"
           onClick={(e) => { e.stopPropagation(); setOpen((o) => !o) }}
           disabled={busy}
-          aria-label="Bookmark actions"
+          aria-label={t('bookmark.a11y.actions')}
+          aria-haspopup="menu"
+          aria-expanded={open}
           className="p-1.5 text-base-content/40 hover:text-base-content transition-colors disabled:opacity-30"
         >
           <MoreHorizontal size={16} />
@@ -64,28 +69,32 @@ export default function BookmarkActionMenu({ node, allFolders = [], onMutated })
         {open && (
           <div
             onClick={(e) => e.stopPropagation()}
+            role="menu"
             className="absolute right-0 top-full mt-1 z-30 min-w-[10rem] bg-base-100 border-2 border-primary shadow-lg flex flex-col"
           >
             <button
               type="button"
               onClick={() => { setOpen(false); setMode('edit') }}
+              role="menuitem"
               className="text-left px-4 py-2.5 font-ui text-sm text-base-content hover:bg-base-200 transition-colors"
             >
-              Edit
+              {t('common.edit')}
             </button>
             <button
               type="button"
               onClick={() => { setOpen(false); setMode('move') }}
+              role="menuitem"
               className="text-left px-4 py-2.5 font-ui text-sm text-base-content hover:bg-base-200 transition-colors"
             >
-              Move to folder…
+              {t('bookmark.moveToFolder')}
             </button>
             <button
               type="button"
               onClick={handleDelete}
+              role="menuitem"
               className="text-left px-4 py-2.5 font-ui text-sm text-error hover:bg-base-200 transition-colors"
             >
-              Delete
+              {t('common.delete')}
             </button>
           </div>
         )}
@@ -115,6 +124,7 @@ export default function BookmarkActionMenu({ node, allFolders = [], onMutated })
 // ── Edit modal ──────────────────────────────────────────────────────────────
 
 function EditBookmarkModal({ node, client, onClose, onSaved }) {
+  const { t } = useTranslation()
   const isFolder = node.type === 'Folder'
   const [title, setTitle] = useState(node.title || '')
   const [href, setHref] = useState(node.href || node.target || '')
@@ -140,7 +150,7 @@ function EditBookmarkModal({ node, client, onClose, onSaved }) {
       await client.activities.updateBookmark(updates)
       onSaved?.()
     } catch (e) {
-      setError(e?.message || "Couldn't save changes.")
+      setError(e?.message || t('bookmark.saveChangesFailed'))
       setSaving(false)
     }
   }
@@ -150,22 +160,28 @@ function EditBookmarkModal({ node, client, onClose, onSaved }) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.() }}
     >
-      <div className="bg-base-100 w-full max-w-md flex flex-col border-2 border-primary shadow-2xl max-h-[90dvh]">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bookmark-edit-title"
+        className="bg-base-100 w-full max-w-md flex flex-col border-2 border-primary shadow-2xl max-h-[90dvh]"
+      >
         <div className="flex items-center justify-between px-6 py-4 border-b-2 border-base-300 bg-secondary shrink-0">
-          <h2 className="font-display text-2xl text-secondary-content tracking-wide">
-            {isFolder ? 'Edit Folder' : 'Edit Bookmark'}
+          <h2 id="bookmark-edit-title" className="font-display text-2xl text-secondary-content tracking-wide">
+            {isFolder ? t('bookmark.editFolder') : t('bookmark.editBookmark')}
           </h2>
-          <button onClick={onClose} aria-label="Close" className="text-secondary-content/70 hover:text-secondary-content transition-colors">
+          <button onClick={onClose} aria-label={t('common.close')} className="text-secondary-content/70 hover:text-secondary-content transition-colors">
             <X size={20} />
           </button>
         </div>
 
         <div className="flex flex-col gap-4 p-6 overflow-y-auto flex-1">
           <div className="flex flex-col gap-1">
-            <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-              {isFolder ? 'Folder name' : 'Title'}
+            <label htmlFor="bookmark-edit-name" className="font-ui text-xs uppercase tracking-widest text-base-content/60">
+              {isFolder ? t('bookmark.folderName') : t('bookmark.title')}
             </label>
             <input
+              id="bookmark-edit-name"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -175,8 +191,9 @@ function EditBookmarkModal({ node, client, onClose, onSaved }) {
 
           {!isFolder && (
             <div className="flex flex-col gap-1">
-              <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">URL</label>
+              <label htmlFor="bookmark-edit-url" className="font-ui text-xs uppercase tracking-widest text-base-content/60">{t('bookmark.url')}</label>
               <input
+                id="bookmark-edit-url"
                 type="url"
                 value={href}
                 onChange={(e) => setHref(e.target.value)}
@@ -187,14 +204,15 @@ function EditBookmarkModal({ node, client, onClose, onSaved }) {
           )}
 
           <div className="flex flex-col gap-1">
-            <label className="font-ui text-xs uppercase tracking-widest text-base-content/60">Visibility</label>
+            <label htmlFor="bookmark-edit-visibility" className="font-ui text-xs uppercase tracking-widest text-base-content/60">{t('bookmark.visibility')}</label>
             <select
+              id="bookmark-edit-visibility"
               value={to}
               onChange={(e) => setTo(e.target.value)}
               className="w-full bg-base-200 border border-base-300 px-3 py-2 font-ui text-sm focus:outline-none focus:border-primary"
             >
               {VISIBILITY_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
+                <option key={o.value} value={o.value}>{t(o.label)}</option>
               ))}
             </select>
           </div>
@@ -204,14 +222,14 @@ function EditBookmarkModal({ node, client, onClose, onSaved }) {
 
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t-2 border-base-300 shrink-0">
           <button onClick={onClose} className="font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content transition-colors px-4 py-2">
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             onClick={handleSave}
             disabled={!canSave}
             className="px-6 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/80 transition-colors disabled:opacity-40"
           >
-            {saving ? 'Saving...' : 'Save'}
+            {saving ? t('common.saving') : t('common.save')}
           </button>
         </div>
       </div>
@@ -223,6 +241,7 @@ function EditBookmarkModal({ node, client, onClose, onSaved }) {
 // ── Move modal ──────────────────────────────────────────────────────────────
 
 function MoveBookmarkModal({ node, allFolders, client, onClose, onMoved }) {
+  const { t } = useTranslation()
   const [selected, setSelected] = useState(node.parentFolder || null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
@@ -247,7 +266,7 @@ function MoveBookmarkModal({ node, allFolders, client, onClose, onMoved }) {
       await client.activities.updateBookmark({ bookmarkId: node.id, parentFolder: selected || null })
       onMoved?.()
     } catch (e) {
-      setError(e?.message || "Couldn't move.")
+      setError(e?.message || t('bookmark.moveFailed'))
       setSaving(false)
     }
   }
@@ -257,10 +276,15 @@ function MoveBookmarkModal({ node, allFolders, client, onClose, onMoved }) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.() }}
     >
-      <div className="bg-base-100 w-full max-w-md flex flex-col border-2 border-primary shadow-2xl max-h-[80dvh]">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bookmark-move-title"
+        className="bg-base-100 w-full max-w-md flex flex-col border-2 border-primary shadow-2xl max-h-[80dvh]"
+      >
         <div className="flex items-center justify-between px-6 py-4 border-b-2 border-base-300 bg-secondary shrink-0">
-          <h2 className="font-display text-2xl text-secondary-content tracking-wide">Move to…</h2>
-          <button onClick={onClose} aria-label="Close" className="text-secondary-content/70 hover:text-secondary-content transition-colors">
+          <h2 id="bookmark-move-title" className="font-display text-2xl text-secondary-content tracking-wide">{t('bookmark.moveTo')}</h2>
+          <button onClick={onClose} aria-label={t('common.close')} className="text-secondary-content/70 hover:text-secondary-content transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -269,23 +293,25 @@ function MoveBookmarkModal({ node, allFolders, client, onClose, onMoved }) {
           <button
             type="button"
             onClick={() => setSelected(null)}
+            aria-pressed={selected === null}
             className={`flex items-center gap-2 px-6 py-3 text-left hover:bg-base-200 transition-colors border-b border-base-300 ${selected === null ? 'bg-primary/10' : ''}`}
           >
             <FolderOpen size={16} className="text-base-content/55 shrink-0" />
-            <span className="font-ui text-sm text-base-content">(Top level)</span>
+            <span className="font-ui text-sm text-base-content">{t('bookmark.topLevel')}</span>
           </button>
           {options.length === 0 ? (
-            <p className="font-ui text-sm text-base-content/55 px-6 py-6 text-center">No other folders yet.</p>
+            <p className="font-ui text-sm text-base-content/55 px-6 py-6 text-center">{t('bookmark.noOtherFolders')}</p>
           ) : (
             options.map((f) => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setSelected(f.id)}
+                aria-pressed={selected === f.id}
                 className={`flex items-center gap-2 px-6 py-3 text-left hover:bg-base-200 transition-colors border-b border-base-300 last:border-b-0 ${selected === f.id ? 'bg-primary/10' : ''}`}
               >
                 <Folder size={16} className="text-primary shrink-0" />
-                <span className="font-ui text-sm text-base-content truncate">{f.title || 'Untitled folder'}</span>
+                <span className="font-ui text-sm text-base-content truncate">{f.title || t('bookmark.untitledFolder')}</span>
               </button>
             ))
           )}
@@ -295,14 +321,14 @@ function MoveBookmarkModal({ node, allFolders, client, onClose, onMoved }) {
 
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t-2 border-base-300 shrink-0">
           <button onClick={onClose} className="font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-base-content transition-colors px-4 py-2">
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             onClick={handleMove}
             disabled={saving}
             className="px-6 py-2 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/80 transition-colors disabled:opacity-40"
           >
-            {saving ? 'Moving...' : 'Move'}
+            {saving ? t('bookmark.moving') : t('bookmark.move')}
           </button>
         </div>
       </div>

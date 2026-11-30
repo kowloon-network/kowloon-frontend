@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
 import { useClient } from '../hooks/useClient'
 import { useFeed } from '../hooks/useFeed'
 import { useJoinedGroups } from '../hooks/useJoinedGroups'
@@ -31,6 +32,7 @@ function pageResult(res, page, { mapPublished = false } = {}) {
 }
 
 export default function PicsGridPage() {
+  const { t } = useTranslation()
   const dispatch = useDispatch()
   const client = useClient()
   const { user, sessionChecked } = useSelector((state) => state.auth)
@@ -129,7 +131,7 @@ export default function PicsGridPage() {
       ) : error ? (
         <ErrorState message={error} />
       ) : tiles.length === 0 ? (
-        <p className="font-ui text-sm text-base-content/40 text-center py-16">No photos yet.</p>
+        <p className="font-ui text-sm text-base-content/40 text-center py-16">{t('pics.empty')}</p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-1 px-1">
           {tiles.map((tile) => (

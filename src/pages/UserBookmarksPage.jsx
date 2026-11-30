@@ -16,6 +16,7 @@ import SafeHtml from '../components/ui/SafeHtml'
 // ── BookmarkRow ───────────────────────────────────────────────────────────────
 
 function BookmarkRow({ bookmark, isOwner, allFolders, onMutated }) {
+  const { t } = useTranslation()
   const href = bookmark.href ?? bookmark.target
   return (
     <div className="flex items-start gap-3 py-3 px-4 border-b border-base-300 last:border-b-0 hover:bg-base-200 transition-colors">
@@ -35,7 +36,8 @@ function BookmarkRow({ bookmark, isOwner, allFolders, onMutated }) {
             className="flex items-center gap-1.5 font-ui text-sm text-primary hover:opacity-70 transition-opacity leading-snug"
           >
             {bookmark.title}
-            <ExternalLink size={11} className="shrink-0 opacity-60" />
+            <ExternalLink size={11} className="shrink-0 opacity-60" aria-hidden="true" />
+            <span className="sr-only">{t('bookmark.a11y.opensInNewTab')}</span>
           </a>
         ) : (
           <span className="font-ui text-sm text-base-content leading-snug">{bookmark.title}</span>
@@ -99,13 +101,17 @@ function SubfolderNode({ subfolder, isOwner, userId, client, bookmarks, allFolde
         <button
           type="button"
           onClick={handleToggle}
+          aria-expanded={open}
           className="flex items-center gap-3 px-6 py-2.5 text-left flex-1 min-w-0"
         >
           {open ? <ChevronDown size={12} className="shrink-0" /> : <ChevronRight size={12} className="shrink-0" />}
           <Folder size={12} className="shrink-0 text-base-content/50" />
           <span className="font-ui text-xs uppercase tracking-widest flex-1 truncate">{subfolder.title}</span>
           {count !== null && (
-            <span className="font-ui text-xs text-base-content/40">{count}</span>
+            <>
+              <span className="font-ui text-xs text-base-content/40" aria-hidden="true">{count}</span>
+              <span className="sr-only">{t('bookmark.a11y.itemCount', { count })}</span>
+            </>
           )}
         </button>
         {isOwner && (
@@ -176,13 +182,17 @@ function FolderNode({ folder, isOwner, userId, client, bookmarks, subfolders, al
         <button
           type="button"
           onClick={handleToggle}
+          aria-expanded={open}
           className="flex items-center gap-3 px-4 py-3 text-left flex-1 min-w-0"
         >
           {open ? <ChevronDown size={14} className="shrink-0" /> : <ChevronRight size={14} className="shrink-0" />}
           <Folder size={14} className="shrink-0 text-base-content/60" />
           <span className="font-ui text-sm uppercase tracking-widest font-medium flex-1 truncate">{folder.title}</span>
           {childCount !== null && (
-            <span className="font-ui text-xs text-base-content/45">{childCount}</span>
+            <>
+              <span className="font-ui text-xs text-base-content/45" aria-hidden="true">{childCount}</span>
+              <span className="sr-only">{t('bookmark.a11y.itemCount', { count: childCount })}</span>
+            </>
           )}
         </button>
         {isOwner && (
@@ -257,11 +267,11 @@ export default function UserBookmarksPage() {
       })
       setItems(bookmarksRes?.orderedItems ?? bookmarksRes ?? [])
     } catch (err) {
-      setError(err.message || 'Failed to load bookmarks.')
+      setError(err.message || t('bookmark.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client, id])
+  }, [client, id, t])
 
   useEffect(() => { load() }, [load])
 
@@ -284,7 +294,7 @@ export default function UserBookmarksPage() {
           to={`/users/${encodeURIComponent(id)}`}
           className="font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors self-start"
         >
-          {'←'} {user?.name ?? id}
+          <span aria-hidden="true">{'←'}</span> {user?.name ?? id}
         </Link>
         <h1 className="font-display text-4xl tracking-wide">
           {t('bookmark.bookmarks')}
