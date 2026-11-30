@@ -61,7 +61,7 @@ export function Header() {
     { to: '/circles',   label: t('nav.circles')  },
     { to: '/groups',    label: t('nav.groups')   },
     { to: '/discover',  label: t('nav.discover') },
-    { to: '/servers',   label: t('nav.servers', { defaultValue: 'Servers' }) },
+    { to: '/servers',   label: t('nav.servers') },
     { to: '/search',    label: t('nav.search')   },
   ]
 
@@ -102,7 +102,7 @@ export function Header() {
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(true)}
-                  aria-label={t('a11y.openSidebar', { defaultValue: 'Open sidebar' })}
+                  aria-label={t('a11y.openSidebar')}
                   aria-expanded={drawerOpen}
                   aria-controls="mobile-sidebar-drawer"
                   className="shrink-0 p-1 -ml-1 text-base-content/85 hover:text-base-content transition-colors"
@@ -176,13 +176,13 @@ export function Header() {
                 className="sr-only"
               >
                 {unreadCount > 0
-                  ? t('a11y.notificationCount', { count: unreadCount, defaultValue: `${unreadCount} unread notifications` })
+                  ? t('a11y.notificationCount', { count: unreadCount })
                   : ''}
               </span>
 
               <Link
                 to="/notifications"
-                aria-label={t('a11y.notifications', { defaultValue: 'Notifications' })}
+                aria-label={t('a11y.notifications')}
                 className="hidden lg:flex items-center justify-center w-10 h-10 text-base-content/70 hover:text-primary transition-colors"
               >
                 <div className="indicator">
@@ -235,7 +235,7 @@ export function Header() {
                       view, same /users/:id route anyone else's profile
                       link points at. */}
                   <Link to={`/users/${encodeURIComponent(userHandle)}`} className="block px-4 py-3 font-ui text-xs uppercase tracking-widest text-base-content/70 dark:text-white/95 hover:text-primary hover:bg-base-200 dark:hover:bg-base-200 transition-colors">
-                    {t('nav.viewProfile', { defaultValue: 'View Profile' })}
+                    {t('nav.viewProfile')}
                   </Link>
                 </li>
                 <li>
@@ -245,13 +245,13 @@ export function Header() {
                 </li>
                 <li>
                   <Link to={`/users/${encodeURIComponent(userHandle)}/circles`} className="block px-4 py-3 font-ui text-xs uppercase tracking-widest text-base-content/70 dark:text-white/95 hover:text-primary hover:bg-base-200 dark:hover:bg-base-200 transition-colors">
-                    {t('nav.myCircles', { defaultValue: 'My Circles' })}
+                    {t('nav.myCircles')}
                   </Link>
                 </li>
                 {(user?.isServerAdmin || user?.isServerMod) && (
                   <li>
                     <Link to="/admin" className="block px-4 py-3 font-ui text-xs uppercase tracking-widest text-base-content/70 dark:text-white/95 hover:text-primary hover:bg-base-200 dark:hover:bg-base-200 transition-colors">
-                      {t('nav.admin', { defaultValue: 'Admin' })}
+                      {t('nav.admin')}
                     </Link>
                   </li>
                 )}
@@ -300,7 +300,7 @@ export function Header() {
         id="mobile-sidebar-drawer"
         role="dialog"
         aria-modal="true"
-        aria-label={t('a11y.sidebar', { defaultValue: 'Sidebar' })}
+        aria-label={t('a11y.sidebar')}
         // Close drawer when any link inside is clicked (event bubbles up)
         onClick={(e) => { if (e.target.closest('a')) setDrawerOpen(false) }}
         className={`fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-base-100 z-[70] overflow-y-auto lg:hidden transition-transform duration-200 ease-out ${
@@ -322,7 +322,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setDrawerOpen(false)}
-            aria-label={t('a11y.closeSidebar', { defaultValue: 'Close sidebar' })}
+            aria-label={t('a11y.closeSidebar')}
             className="p-2 -mr-2 text-base-content/70 hover:text-primary transition-colors"
           >
             <X size={20} />

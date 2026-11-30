@@ -1,11 +1,11 @@
 // ProfilePage — edit current user's profile and preferences.
 // Sections: Avatar, Identity, Bio/Links, Preferences, Account (read-only).
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useId, createContext, useContext } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
-import { useTranslation } from 'react-i18next'
+import { useTranslation, Trans } from 'react-i18next'
 import { Upload, Plus, X, Check } from 'lucide-react'
-import { PREFS, PREF_GROUPS, getPrefValue } from '@kowloon/client'
+import { PREFS, PREF_GROUPS, getPrefValue, prefGroupText, prefText, prefOptionLabel } from '@kowloon/client'
 import { useClient } from '../hooks/useClient'
 import CircleSelector from '../components/circles/CircleSelector'
 import { useJoinedGroups } from '../hooks/useJoinedGroups'
@@ -16,9 +16,9 @@ import { useTypography } from '../lib/TypographyProvider'
 import { toast } from '../app/toast'
 import {
   FONTS,
-  FONT_SIZE_ORDER, FONT_SIZE_LABELS,
-  LINE_SPACING_ORDER, LINE_SPACING_LABELS,
-  COLUMN_WIDTH_ORDER, COLUMN_WIDTH_LABELS,
+  FONT_SIZE_ORDER,
+  LINE_SPACING_ORDER,
+  COLUMN_WIDTH_ORDER,
 } from '../lib/typography'
 
 const hexMask = {
@@ -59,12 +59,21 @@ function Section({ title, hint, children }) {
   )
 }
 
+// Field gives its label an id; the control inside picks it up from context
+// (aria-labelledby) so screen readers announce the label with the control.
+const FieldLabelContext = createContext({})
+
 function Field({ label, hint, children }) {
+  const id = useId()
+  const labelId = `${id}-label`
+  const hintId = hint ? `${id}-hint` : undefined
   return (
     <div className="flex flex-col gap-1">
-      <label className="font-ui text-xs uppercase tracking-widest text-base-content/50">{label}</label>
-      {children}
-      {hint && <p className="font-reading text-xs text-base-content/40 italic">{hint}</p>}
+      <label id={labelId} className="font-ui text-xs uppercase tracking-widest text-base-content/50">{label}</label>
+      <FieldLabelContext.Provider value={{ labelId, hintId }}>
+        {children}
+      </FieldLabelContext.Provider>
+      {hint && <p id={hintId} className="font-reading text-xs text-base-content/40 italic">{hint}</p>}
     </div>
   )
 }
@@ -100,30 +109,27 @@ function ChangePasswordSection({ client, t }) {
       setConfirm('')
       setDone(true)
     } catch (err) {
-      setError(err?.message || 'Could not change password')
+      setError(err?.message || t('profile.changePasswordFailed'))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <Section title={t('profile.password', { defaultValue: 'Password' })}>
+    <Section title={t('profile.password')}>
       <p className="font-reading text-xs text-base-content/40 italic -mt-2">
-        {t('profile.passwordHint', {
-          defaultValue:
-            'You\'ll stay signed in on this device. Changing your password signs you out everywhere else.',
-        })}
+        {t('profile.passwordHint')}
       </p>
 
-      <Field label={t('profile.currentPassword', { defaultValue: 'Current password' })}>
+      <Field label={t('profile.currentPassword')}>
         <TextInput type="password" value={current} onChange={setCurrent} />
       </Field>
 
       <Field
-        label={t('profile.newPassword', { defaultValue: 'New password' })}
+        label={t('profile.newPassword')}
         hint={
           tooShort
-            ? t('profile.passwordTooShort', { defaultValue: 'At least 8 characters.' })
+            ? t('profile.passwordTooShort', { count: 8 })
             : undefined
         }
       >
@@ -131,10 +137,10 @@ function ChangePasswordSection({ client, t }) {
       </Field>
 
       <Field
-        label={t('profile.confirmPassword', { defaultValue: 'Confirm new password' })}
+        label={t('profile.confirmPassword')}
         hint={
           mismatch
-            ? t('profile.passwordMismatch', { defaultValue: "These don't match." })
+            ? t('profile.passwordMismatch')
             : undefined
         }
       >
@@ -150,7 +156,7 @@ function ChangePasswordSection({ client, t }) {
         {done && (
           <span className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-success">
             <Check size={13} />
-            {t('profile.passwordChanged', { defaultValue: 'Password changed' })}
+            {t('profile.passwordChanged')}
           </span>
         )}
         <button
@@ -160,8 +166,8 @@ function ChangePasswordSection({ client, t }) {
           className="px-6 py-2.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
         >
           {busy
-            ? t('profile.changingPassword', { defaultValue: 'Changing…' })
-            : t('profile.changePassword', { defaultValue: 'Change password' })
+            ? t('profile.changingPassword')
+            : t('profile.changePassword')
           }
         </button>
       </div>
@@ -193,26 +199,26 @@ function ChangeEmailSection({ client, t, user, dispatch }) {
       setPassword('')
       setDone(res)
     } catch (err) {
-      setError(err?.message || 'Could not change your email')
+      setError(err?.message || t('profile.changeEmailFailed'))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <Section title={t('profile.email', { defaultValue: 'Email' })}>
+    <Section title={t('profile.email')}>
       <Field
-        label={t('profile.currentEmail', { defaultValue: 'Current email' })}
+        label={t('profile.currentEmail')}
         hint={user.email && user.emailVerified === false
-          ? t('profile.emailUnverified', { defaultValue: 'Not verified yet. Check your inbox for the link.' })
-          : t('profile.emailHint', { defaultValue: 'Only you and the server admins can see this. Password resets go here.' })}
+          ? t('profile.emailUnverified')
+          : t('profile.emailHint')}
       >
         <TextInput value={user.email || ''} readOnly />
       </Field>
-      <Field label={t('profile.newEmail', { defaultValue: 'New email' })}>
+      <Field label={t('profile.newEmail')}>
         <TextInput type="email" value={email} onChange={setEmail} />
       </Field>
-      <Field label={t('profile.currentPassword', { defaultValue: 'Current password' })}>
+      <Field label={t('profile.currentPassword')}>
         <TextInput type="password" value={password} onChange={setPassword} />
       </Field>
       <div className="flex items-center justify-end gap-4">
@@ -225,8 +231,8 @@ function ChangeEmailSection({ client, t, user, dispatch }) {
           <span className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-success">
             <Check size={13} />
             {done.verificationSent
-              ? t('profile.emailChanged', { defaultValue: 'Changed. We sent a link to confirm it.' })
-              : t('profile.emailChangedNoMail', { defaultValue: "Changed, but the confirmation email couldn't be sent." })}
+              ? t('profile.emailChanged')
+              : t('profile.emailChangedNoMail')}
           </span>
         )}
         <button
@@ -236,8 +242,8 @@ function ChangeEmailSection({ client, t, user, dispatch }) {
           className="px-6 py-2.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
         >
           {busy
-            ? t('profile.changingEmail', { defaultValue: 'Changing…' })
-            : t('profile.changeEmail', { defaultValue: 'Change email' })}
+            ? t('profile.changingEmail')
+            : t('profile.changeEmail')}
         </button>
       </div>
     </Section>
@@ -263,19 +269,16 @@ function SignOutEverywhereSection({ client, t }) {
       await client.auth.signOutEverywhere()
       setDone(true)
     } catch (err) {
-      setError(err?.message || 'Could not sign out other devices')
+      setError(err?.message || t('profile.signOutEverywhereFailed'))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <Section title={t('profile.sessions', { defaultValue: 'Signed-in devices' })}>
+    <Section title={t('profile.sessions')}>
       <p className="font-reading text-sm text-base-content/70 max-w-prose">
-        {t('profile.sessionsBody', {
-          defaultValue:
-            'Signs you out on every other phone, tablet and browser. You stay signed in here. If you think someone knows your password, change it instead: that signs everything else out too.',
-        })}
+        {t('profile.sessionsBody')}
       </p>
       <div className="flex flex-wrap items-center gap-4">
         <button
@@ -285,13 +288,13 @@ function SignOutEverywhereSection({ client, t }) {
           className="px-6 py-2.5 border border-base-content/30 font-ui text-xs uppercase tracking-widest hover:bg-base-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           {busy
-            ? t('profile.signingOut', { defaultValue: 'Signing out…' })
-            : t('profile.signOutEverywhere', { defaultValue: 'Sign out everywhere else' })}
+            ? t('profile.signingOut')
+            : t('profile.signOutEverywhere')}
         </button>
         {done && (
           <span className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-success">
             <Check size={13} />
-            {t('profile.signedOutElsewhere', { defaultValue: 'Other devices signed out' })}
+            {t('profile.signedOutElsewhere')}
           </span>
         )}
         {error && (
@@ -341,7 +344,7 @@ function DataExportSection({ client, t }) {
     try {
       setExp(await client.auth.requestDataExport())
     } catch (err) {
-      setError(err?.message || 'Could not start the download')
+      setError(err?.message || t('profile.dataExportStartFailed'))
     } finally {
       setBusy(false)
     }
@@ -350,12 +353,9 @@ function DataExportSection({ client, t }) {
   const dateFmt = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'long' }) : '')
 
   return (
-    <Section title={t('profile.dataExport', { defaultValue: 'Download your data' })}>
+    <Section title={t('profile.dataExport')}>
       <p className="font-reading text-sm text-base-content/70 max-w-prose">
-        {t('profile.dataExportBody', {
-          defaultValue:
-            'Get a copy of everything you have made here, as a zip file: your profile, posts, replies, circles, bookmarks, reactions and every photo, video and file you uploaded. Your posts come as a page you can read in any browser. It can take a few minutes; we will email you when it is ready.',
-        })}
+        {t('profile.dataExportBody')}
       </p>
 
       {exp?.status === 'done' && (
@@ -364,12 +364,12 @@ function DataExportSection({ client, t }) {
             href={exp.downloadUrl}
             className="self-start px-6 py-2.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90"
           >
-            {t('profile.dataExportDownload', { defaultValue: 'Download' })}
-            {exp.sizeBytes ? ` (${formatSize(exp.sizeBytes)})` : ''}
+            {exp.sizeBytes
+              ? t('profile.dataExportDownloadSize', { size: formatSize(exp.sizeBytes) })
+              : t('profile.dataExportDownload')}
           </a>
           <span className="font-ui text-xs text-base-content/60 mt-1">
             {t('profile.dataExportReady', {
-              defaultValue: 'Made {{made}}. Available until {{until}}.',
               made: dateFmt(exp.readyAt),
               until: dateFmt(exp.expiresAt),
             })}
@@ -379,15 +379,17 @@ function DataExportSection({ client, t }) {
 
       {building && (
         <p role="status" className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-          {t('profile.dataExportBuilding', { defaultValue: 'Preparing your copy' })}
-          {exp.stage ? `: ${exp.stage}` : '…'}
+          {exp.stage
+            ? t('profile.dataExportBuildingStage', { stage: exp.stage })
+            : t('profile.dataExportBuilding')}
         </p>
       )}
 
       {exp?.status === 'failed' && (
         <p role="alert" className="font-ui text-xs text-error">
-          {t('profile.dataExportFailed', { defaultValue: "The last copy couldn't be made." })}
-          {exp.error ? ` (${exp.error})` : ''}
+          {exp.error
+            ? t('profile.dataExportFailedDetail', { error: exp.error })
+            : t('profile.dataExportFailed')}
         </p>
       )}
 
@@ -400,8 +402,8 @@ function DataExportSection({ client, t }) {
             className="px-6 py-2.5 border border-base-content/30 font-ui text-xs uppercase tracking-widest hover:bg-base-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             {exp?.status === 'done'
-              ? t('profile.dataExportAgain', { defaultValue: 'Make a new copy' })
-              : t('profile.dataExportStart', { defaultValue: 'Prepare my download' })}
+              ? t('profile.dataExportAgain')
+              : t('profile.dataExportStart')}
           </button>
           {error && (
             <span role="alert" className="font-ui text-xs uppercase tracking-widest text-error">
@@ -422,7 +424,7 @@ function DeleteAccountSection({ client, t, dispatch }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
 
-  const word = t('profile.deleteWord', { defaultValue: 'DELETE' })
+  const word = t('profile.deleteWord')
   const canSubmit = password.length > 0 && confirmText.trim().toUpperCase() === word && !busy
 
   const handleDelete = async () => {
@@ -433,18 +435,15 @@ function DeleteAccountSection({ client, t, dispatch }) {
       await dispatch(logoutAsync())
       navigate('/', { replace: true })
     } catch (err) {
-      setError(err?.message || 'Could not delete your account')
+      setError(err?.message || t('profile.deleteFailed'))
       setBusy(false)
     }
   }
 
   return (
-    <Section title={t('profile.deleteAccount', { defaultValue: 'Delete account' })}>
+    <Section title={t('profile.deleteAccount')}>
       <p className="font-reading text-sm text-base-content/70 max-w-prose">
-        {t('profile.deleteAccountBody', {
-          defaultValue:
-            'This permanently deletes your account and everything you have posted on this server: posts, replies, reactions, circles, bookmarks and uploads. It cannot be undone. Copies that other servers already received stay on those servers.',
-        })}
+        {t('profile.deleteAccountBody')}
       </p>
       {!open ? (
         <div>
@@ -453,16 +452,16 @@ function DeleteAccountSection({ client, t, dispatch }) {
             onClick={() => setOpen(true)}
             className="px-6 py-2.5 border border-error text-error font-ui text-xs uppercase tracking-widest hover:bg-error hover:text-error-content transition-colors"
           >
-            {t('profile.deleteAccountStart', { defaultValue: 'Delete my account…' })}
+            {t('profile.deleteAccountStart')}
           </button>
         </div>
       ) : (
         <>
-          <Field label={t('profile.currentPassword', { defaultValue: 'Current password' })}>
+          <Field label={t('profile.currentPassword')}>
             <TextInput type="password" value={password} onChange={setPassword} />
           </Field>
           <Field
-            label={t('profile.deleteConfirmLabel', { defaultValue: 'Type {{word}} to confirm', word })}
+            label={t('profile.deleteConfirmLabel', { word })}
           >
             <TextInput value={confirmText} onChange={setConfirmText} />
           </Field>
@@ -478,7 +477,7 @@ function DeleteAccountSection({ client, t, dispatch }) {
               disabled={busy}
               className="px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:text-base-content"
             >
-              {t('common.cancel', { defaultValue: 'Cancel' })}
+              {t('common.cancel')}
             </button>
             <button
               type="button"
@@ -487,8 +486,8 @@ function DeleteAccountSection({ client, t, dispatch }) {
               className="px-6 py-2.5 bg-error text-error-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
             >
               {busy
-                ? t('profile.deleting', { defaultValue: 'Deleting…' })
-                : t('profile.deleteForever', { defaultValue: 'Delete forever' })}
+                ? t('common.deleting')
+                : t('profile.deleteForever')}
             </button>
           </div>
         </>
@@ -525,25 +524,23 @@ function ConnectedServersSection({ client, t }) {
       await client.oauth.revoke({ clientDomain })
       setGrants((prev) => prev.filter((g) => g.clientDomain !== clientDomain))
     } catch (err) {
-      setError(err.message || 'Failed to revoke')
+      setError(err.message || t('profile.revokeFailed'))
     } finally {
       setBusyDomain(null)
     }
   }
 
   return (
-    <Section title={t('profile.connectedServers', { defaultValue: 'Connected Servers' })}>
+    <Section title={t('profile.connectedServers')}>
       <p className="font-reading text-xs text-base-content/40 italic -mt-2">
-        {t('profile.connectedServersHint', {
-          defaultValue: 'Servers you\'ve signed into with this identity and can currently act as you.',
-        })}
+        {t('profile.connectedServersHint')}
       </p>
       {error && (
         <span role="alert" className="font-ui text-xs uppercase tracking-widest text-error">{error}</span>
       )}
       {grants === null ? (
         <p className="font-ui text-xs uppercase tracking-widest text-base-content/40 animate-pulse">
-          {t('common.loading', { defaultValue: 'Loading…' })}
+          {t('common.loading')}
         </p>
       ) : (
         <div className="flex flex-col divide-y divide-base-300 border-2 border-base-300">
@@ -558,8 +555,8 @@ function ConnectedServersSection({ client, t }) {
               >
                 <X size={13} />
                 {busyDomain === g.clientDomain
-                  ? t('common.working', { defaultValue: 'Working…' })
-                  : t('profile.revoke', { defaultValue: 'Revoke' })
+                  ? t('profile.revoking')
+                  : t('profile.revoke')
                 }
               </button>
             </div>
@@ -571,8 +568,11 @@ function ConnectedServersSection({ client, t }) {
 }
 
 function TextInput({ value, onChange, placeholder, type = 'text', readOnly = false }) {
+  const { labelId, hintId } = useContext(FieldLabelContext)
   return (
     <input
+      aria-labelledby={labelId}
+      aria-describedby={hintId}
       type={type}
       value={value}
       onChange={onChange ? (e) => onChange(e.target.value) : undefined}
@@ -590,8 +590,9 @@ function TextInput({ value, onChange, placeholder, type = 'text', readOnly = fal
 // ── Segmented control (stepped typography prefs) ──────────────────────────────
 
 function Segmented({ options, value, onChange }) {
+  const { labelId } = useContext(FieldLabelContext)
   return (
-    <div className="inline-flex items-center border border-base-300 self-start">
+    <div role="group" aria-labelledby={labelId} className="inline-flex items-center border border-base-300 self-start">
       {options.map(({ key, label }) => {
         const active = value === key
         return (
@@ -615,10 +616,13 @@ function Segmented({ options, value, onChange }) {
 // ── Preference toggle switch ──────────────────────────────────────────────────
 
 function Toggle({ checked, onChange }) {
+  const { labelId, hintId } = useContext(FieldLabelContext)
   return (
     <button
       type="button"
       role="switch"
+      aria-labelledby={labelId}
+      aria-describedby={hintId}
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex items-center w-10 h-5 transition-colors focus:outline-none shrink-0 ${
@@ -653,9 +657,17 @@ function PrefPill({ label, active, onClick }) {
   )
 }
 
+function PillGroup({ children }) {
+  const { labelId } = useContext(FieldLabelContext)
+  return <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-2">{children}</div>
+}
+
 // ── One preference row, rendered generically from a shared-manifest entry ──────
 
 function PrefControl({ entry, value, onChange, isAdmin, circles, groups, serverTo }) {
+  const { t } = useTranslation()
+  const label = prefText(t, entry, 'label')
+  const hint = prefText(t, entry, 'hint')
   // Audience prefs store canonical `to` strings ("@public" / "@<domain>" / id).
   // The web CircleSelector speaks 'public' / 'server' / id — map between them.
   const toSelector = (v) => {
@@ -672,7 +684,7 @@ function PrefControl({ entry, value, onChange, isAdmin, circles, groups, serverT
   switch (entry.type) {
     case 'toggle':
       return (
-        <Field label={entry.label} hint={entry.hint}>
+        <Field label={label} hint={hint}>
           <Toggle checked={!!value} onChange={onChange} />
         </Field>
       )
@@ -680,26 +692,26 @@ function PrefControl({ entry, value, onChange, isAdmin, circles, groups, serverT
       // Hide admin-only options (e.g. the Admin home screen) from non-admins.
       const options = entry.options.filter((o) => !o.adminOnly || isAdmin)
       return (
-        <Field label={entry.label} hint={entry.hint}>
-          <div className="flex flex-wrap gap-2">
+        <Field label={label} hint={hint}>
+          <PillGroup>
             {options.map((o) => (
-              <PrefPill key={o.value} label={o.label} active={value === o.value} onClick={() => onChange(o.value)} />
+              <PrefPill key={o.value} label={prefOptionLabel(t, entry, o)} active={value === o.value} onClick={() => onChange(o.value)} />
             ))}
-          </div>
+          </PillGroup>
         </Field>
       )
     }
     case 'multiselect': {
       const arr = Array.isArray(value) ? value : []
       return (
-        <Field label={entry.label} hint={entry.hint}>
-          <div className="flex flex-wrap gap-2">
+        <Field label={label} hint={hint}>
+          <PillGroup>
             {entry.options.map((o) => {
               const active = arr.includes(o.value)
               return (
                 <PrefPill
                   key={o.value}
-                  label={o.label}
+                  label={prefOptionLabel(t, entry, o)}
                   active={active}
                   onClick={() => {
                     const next = active ? arr.filter((x) => x !== o.value) : [...arr, o.value]
@@ -709,13 +721,13 @@ function PrefControl({ entry, value, onChange, isAdmin, circles, groups, serverT
                 />
               )
             })}
-          </div>
+          </PillGroup>
         </Field>
       )
     }
     case 'audience':
       return (
-        <Field label={entry.label} hint={entry.hint}>
+        <Field label={label} hint={hint}>
           <CircleSelector
             circles={circles}
             groups={groups}
@@ -733,7 +745,7 @@ function PrefControl({ entry, value, onChange, isAdmin, circles, groups, serverT
 // Short labels for the Appearance segmented control — matches the app's
 // Auto/Light/Dark wording (server theme.name is the longer "Kowloon Light"
 // etc., used nowhere else now that the theme picker isn't a swatch grid).
-const THEME_LABELS = { system: 'Auto', 'kowloon-light': 'Light', 'kowloon-dark': 'Dark' }
+const THEME_LABEL_KEYS = { system: 'settings.themes.system', 'kowloon-light': 'settings.themes.light', 'kowloon-dark': 'settings.themes.dark' }
 const BUILT_IN_THEME_IDS = ['system', 'kowloon-light', 'kowloon-dark']
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -810,8 +822,8 @@ export default function ProfilePage() {
     setPrefs(nextPrefs)
     dispatch(patchUser({ prefs: nextPrefs }))
     if (client?.auth?._user) client.auth._user.prefs = nextPrefs
-    client?.activities?.updateProfile?.({ updates: { prefs: payload } }).catch((e) => toast.error("Couldn't save that setting", { detail: e?.message }))
-  }, [client, dispatch])
+    client?.activities?.updateProfile?.({ updates: { prefs: payload } }).catch((e) => toast.error(t('profile.settingSaveFailed'), { detail: e?.message }))
+  }, [client, dispatch, t])
 
   // Save state
   const [saving, setSaving] = useState(false)
@@ -843,7 +855,7 @@ export default function ProfilePage() {
       }
     } catch (err) {
       setIconPreview(previous)
-      setError(t('profile.uploadFailed', { defaultValue: "That picture didn't upload: {{msg}}", msg: err?.message || 'please try again' }))
+      setError(t('profile.uploadFailed', { msg: err?.message || t('profile.uploadFailedFallback') }))
     } finally {
       setUploading((n) => n - 1)
     }
@@ -870,7 +882,7 @@ export default function ProfilePage() {
       }
     } catch (err) {
       setFeaturedPreview(previous)
-      setError(t('profile.uploadFailed', { defaultValue: "That picture didn't upload: {{msg}}", msg: err?.message || 'please try again' }))
+      setError(t('profile.uploadFailed', { msg: err?.message || t('profile.uploadFailedFallback') }))
     } finally {
       setUploading((n) => n - 1)
     }
@@ -887,7 +899,7 @@ export default function ProfilePage() {
   const handleThemeSelect = (themeId) => {
     dispatch(setActiveTheme(themeId))
     if (client) {
-      client.activities.updateProfile({ prefs: { theme: themeId } }).catch((e) => toast.error("Couldn't save that setting", { detail: e?.message }))
+      client.activities.updateProfile({ prefs: { theme: themeId } }).catch((e) => toast.error(t('profile.settingSaveFailed'), { detail: e?.message }))
     }
   }
 
@@ -920,7 +932,7 @@ export default function ProfilePage() {
       setSaved(true)
       setTimeout(() => setSaved(false), 2500)
     } catch (err) {
-      setError(err.message || 'Failed to save.')
+      setError(err.message || t('profile.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -931,21 +943,19 @@ export default function ProfilePage() {
       <div className="flex flex-col gap-8">
         <div className="border-b-2 border-base-300 pb-4">
           <h1 className="font-display text-5xl tracking-wide leading-none">
-            {t('profile.title', { defaultValue: 'Profile & Settings' })}
+            {t('profile.title')}
           </h1>
         </div>
         <div className="px-4 py-4 border-l-4 border-warning bg-warning/5 max-w-xl">
           <p className="font-ui text-xs uppercase tracking-widest text-warning">
-            {t('profile.visitingNotice', {
-              defaultValue: `Profile editing isn't available while visiting from ${homeDomain}.`,
-            })}
+            {t('profile.visitingNotice', { domain: homeDomain })}
           </p>
           <p className="font-reading text-sm text-base-content/70 mt-2">
-            {t('profile.visitingNoticeDetail', { defaultValue: 'Sign in directly on ' })}
-            <a href={`https://${homeDomain}/profile`} className="text-primary hover:opacity-70 transition-opacity">
-              {homeDomain}
-            </a>
-            {t('profile.visitingNoticeDetailEnd', { defaultValue: ' to edit your profile there.' })}
+            <Trans
+              i18nKey="profile.visitingNoticeDetail"
+              values={{ domain: homeDomain }}
+              components={{ 1: <a href={`https://${homeDomain}/profile`} className="text-primary hover:opacity-70 transition-opacity" /> }}
+            />
           </p>
         </div>
       </div>
@@ -958,12 +968,12 @@ export default function ProfilePage() {
       {/* Page header */}
       <div className="border-b-2 border-base-300 pb-4">
         <h1 className="font-display text-5xl tracking-wide leading-none">
-          {t('profile.title', { defaultValue: 'Profile & Settings' })}
+          {t('profile.title')}
         </h1>
       </div>
 
       {/* Avatar */}
-      <Section title={t('profile.avatar', { defaultValue: 'Avatar' })}>
+      <Section title={t('profile.avatar')}>
         <div className="flex items-center gap-6">
           <div
             className="w-20 h-20 shrink-0 rounded-full overflow-hidden bg-primary cursor-pointer hover:opacity-80 transition-opacity"
@@ -980,10 +990,10 @@ export default function ProfilePage() {
               className="flex items-center gap-2 px-4 py-2 border-2 border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors self-start"
             >
               <Upload size={13} />
-              {t('profile.uploadAvatar', { defaultValue: 'Upload image' })}
+              {t('profile.uploadAvatar')}
             </button>
             <p className="font-reading text-xs text-base-content/40 italic">
-              {t('profile.avatarHint', { defaultValue: 'Square images work best. Will be cropped to a hexagon.' })}
+              {t('profile.avatarHint')}
             </p>
           </div>
           <input
@@ -997,7 +1007,7 @@ export default function ProfilePage() {
       </Section>
 
       {/* Cover image */}
-      <Section title={t('profile.coverImage', { defaultValue: 'Cover image' })}>
+      <Section title={t('profile.coverImage')}>
         <div className="flex flex-col gap-3">
           <div
             className="w-full bg-base-200 border-2 border-base-300 overflow-hidden cursor-pointer hover:opacity-90 transition-opacity"
@@ -1015,7 +1025,7 @@ export default function ProfilePage() {
               className="flex items-center gap-2 px-4 py-2 border-2 border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors self-start"
             >
               <Upload size={13} />
-              {t('profile.uploadCover', { defaultValue: 'Upload image' })}
+              {t('profile.uploadCover')}
             </button>
             {featuredPreview && (
               <button
@@ -1023,12 +1033,12 @@ export default function ProfilePage() {
                 onClick={() => { setFeaturedUrl(''); setFeaturedPreview('') }}
                 className="font-ui text-xs uppercase tracking-widest text-base-content/40 hover:text-error transition-colors"
               >
-                {t('common.remove', { defaultValue: 'Remove' })}
+                {t('common.remove')}
               </button>
             )}
           </div>
           <p className="font-reading text-xs text-base-content/40 italic">
-            {t('profile.coverHint', { defaultValue: 'A wide banner for the top of your profile. 3:1 images work best.' })}
+            {t('profile.coverHint')}
           </p>
           <input
             ref={featuredInputRef}
@@ -1041,18 +1051,19 @@ export default function ProfilePage() {
       </Section>
 
       {/* Identity */}
-      <Section title={t('profile.identity', { defaultValue: 'Identity' })}>
-        <Field label={t('profile.displayName', { defaultValue: 'Display name' })}>
-          <TextInput value={displayName} onChange={setDisplayName} placeholder={t('profile.displayNamePlaceholder', { defaultValue: 'Your name' })} />
+      <Section title={t('profile.identity')}>
+        <Field label={t('profile.displayName')}>
+          <TextInput value={displayName} onChange={setDisplayName} placeholder={t('profile.displayNamePlaceholder')} />
         </Field>
-        <Field label={t('profile.pronouns', { defaultValue: 'Pronouns (optional)' })}>
-          <TextInput value={pronouns} onChange={setPronouns} placeholder="e.g. they/them" />
+        <Field label={t('profile.pronounsOptional')}>
+          <TextInput value={pronouns} onChange={setPronouns} placeholder={t('profile.pronounsPlaceholder')} />
         </Field>
-        <Field label={t('profile.bio', { defaultValue: 'Bio' })}>
+        <Field label={t('profile.bio')}>
           <textarea
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            placeholder={t('profile.bioPlaceholder', { defaultValue: 'A little about yourself…' })}
+            aria-label={t('profile.bio')}
+            placeholder={t('profile.bioPlaceholder')}
             rows={4}
             className="w-full px-4 py-3 bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-reading text-sm text-base-content placeholder:text-base-content/30 resize-none transition-colors"
           />
@@ -1060,7 +1071,7 @@ export default function ProfilePage() {
       </Section>
 
       {/* Links */}
-      <Section title={t('profile.links', { defaultValue: 'Links' })}>
+      <Section title={t('profile.links')}>
         <div className="flex flex-col gap-2">
           {urls.map((url) => {
             let display = url
@@ -1073,7 +1084,7 @@ export default function ProfilePage() {
                   type="button"
                   onClick={() => removeUrl(url)}
                   className="p-1 text-base-content/30 hover:text-error transition-colors shrink-0"
-                  aria-label={`Remove ${url}`}
+                  aria-label={t('profile.a11y.removeLink', { url })}
                 >
                   <X size={13} />
                 </button>
@@ -1086,7 +1097,8 @@ export default function ProfilePage() {
               value={newUrl}
               onChange={(e) => setNewUrl(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addUrl() } }}
-              placeholder="https://…"
+              placeholder={t('profile.linkPlaceholder')}
+              aria-label={t('profile.a11y.newLink')}
               className="flex-1 px-4 py-2.5 bg-base-100 border-2 border-base-300 focus:border-primary outline-none font-ui text-sm text-base-content placeholder:text-base-content/30 transition-colors"
             />
             <button
@@ -1096,7 +1108,7 @@ export default function ProfilePage() {
               className="flex items-center gap-1.5 px-4 py-2.5 border-2 border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               <Plus size={13} />
-              {t('common.add', { defaultValue: 'Add' })}
+              {t('common.add')}
             </button>
           </div>
         </div>
@@ -1114,17 +1126,17 @@ export default function ProfilePage() {
         )
         const themeOptions = [
           ...(customSiteTheme
-            ? [{ key: customSiteTheme.id, label: t('profile.siteTheme', { defaultValue: 'Site Theme' }) }]
+            ? [{ key: customSiteTheme.id, label: t('profile.siteTheme') }]
             : []),
           ...availableThemes
             .filter((theme) => BUILT_IN_THEME_IDS.includes(theme.id))
-            .map((theme) => ({ key: theme.id, label: THEME_LABELS[theme.id] ?? theme.name })),
+            .map((theme) => ({ key: theme.id, label: THEME_LABEL_KEYS[theme.id] ? t(THEME_LABEL_KEYS[theme.id]) : theme.name })),
         ]
         return (
-          <Section title={t('profile.appearance', { defaultValue: 'Appearance' })}>
+          <Section title={t('profile.appearance')}>
             <Field
-              label={t('profile.theme', { defaultValue: 'Theme' })}
-              hint={t('profile.themeHint', { defaultValue: 'Changes apply immediately.' })}
+              label={t('profile.theme')}
+              hint={t('profile.themeHint')}
             >
               <Segmented value={activeThemeId} onChange={handleThemeSelect} options={themeOptions} />
             </Field>
@@ -1133,25 +1145,22 @@ export default function ProfilePage() {
       })()}
 
       {/* Reading typography */}
-      <Section title={t('profile.reading', { defaultValue: 'Reading' })}>
+      <Section title={t('profile.reading')}>
         {/* Live preview — inherits the CSS vars TypographyProvider sets globally,
             so it updates the moment any control below changes. */}
         <div className="reading-surface border-2 border-base-300 p-5 bg-base-100">
           <div className="prose max-w-none">
             <p>
-              {t('profile.readingPreview', {
-                defaultValue:
-                  'Kowloon is a place to read and write without an algorithm deciding what you see. Set the type the way you like it — this is how your posts and articles will read.',
-              })}
+              {t('profile.readingPreview')}
             </p>
           </div>
         </div>
 
         <Field
-          label={t('profile.typeface', { defaultValue: 'Typeface' })}
-          hint={t('profile.typefaceHint', { defaultValue: 'Applies to post and article body text. Changes apply immediately.' })}
+          label={t('profile.typeface')}
+          hint={t('profile.typefaceHint')}
         >
-          <div className="flex flex-wrap gap-2">
+          <PillGroup>
             {FONTS.map((f) => {
               const active = typography.fontFamily === f.key
               return (
@@ -1167,38 +1176,38 @@ export default function ProfilePage() {
                 >
                   <span className="block text-lg leading-tight">{f.label}</span>
                   <span className="block font-ui text-[10px] uppercase tracking-widest text-base-content/40 mt-0.5">
-                    {f.classification}
+                    {t(`settings.fontClass.${f.classification}`)}
                   </span>
                 </button>
               )
             })}
-          </div>
+          </PillGroup>
         </Field>
 
-        <Field label={t('profile.textSize', { defaultValue: 'Text size' })}>
+        <Field label={t('profile.textSize')}>
           <Segmented
             value={typography.fontSize}
             onChange={(k) => setTypography({ fontSize: k })}
-            options={FONT_SIZE_ORDER.map((key) => ({ key, label: FONT_SIZE_LABELS[key] }))}
+            options={FONT_SIZE_ORDER.map((key) => ({ key, label: t(`settings.fontSizes.${key}`) }))}
           />
         </Field>
 
-        <Field label={t('profile.lineSpacing', { defaultValue: 'Line spacing' })}>
+        <Field label={t('profile.lineSpacing')}>
           <Segmented
             value={typography.lineSpacing}
             onChange={(k) => setTypography({ lineSpacing: k })}
-            options={LINE_SPACING_ORDER.map((key) => ({ key, label: LINE_SPACING_LABELS[key] }))}
+            options={LINE_SPACING_ORDER.map((key) => ({ key, label: t(`settings.lineSpacings.${key}`) }))}
           />
         </Field>
 
         <Field
-          label={t('profile.columnWidth', { defaultValue: 'Column width' })}
-          hint={t('profile.columnWidthHint', { defaultValue: 'How wide a line of text runs before it wraps.' })}
+          label={t('profile.columnWidth')}
+          hint={t('profile.columnWidthHint')}
         >
           <Segmented
             value={typography.columnWidth}
             onChange={(k) => setTypography({ columnWidth: k })}
-            options={COLUMN_WIDTH_ORDER.map((key) => ({ key, label: COLUMN_WIDTH_LABELS[key] }))}
+            options={COLUMN_WIDTH_ORDER.map((key) => ({ key, label: t(`settings.columnWidths.${key}`) }))}
           />
         </Field>
       </Section>
@@ -1209,7 +1218,7 @@ export default function ProfilePage() {
         const entries = PREFS.filter((p) => p.group === group.key)
         if (!entries.length) return null
         return (
-          <Section key={group.key} title={group.label} hint={group.hint}>
+          <Section key={group.key} title={prefGroupText(t, group, 'label')} hint={prefGroupText(t, group, 'hint')}>
             {entries.map((entry) => (
               <PrefControl
                 key={entry.key}
@@ -1227,12 +1236,12 @@ export default function ProfilePage() {
       })}
 
       {/* Account (read-only) */}
-      <Section title={t('profile.account', { defaultValue: 'Account' })}>
-        <Field label={t('profile.handle', { defaultValue: 'Handle' })} hint={t('profile.handleHint', { defaultValue: 'Your full federated ID — cannot be changed.' })}>
+      <Section title={t('profile.account')}>
+        <Field label={t('profile.handle')} hint={t('profile.handleHint')}>
           <TextInput value={user.id} readOnly />
         </Field>
-        <Field label={t('profile.server', { defaultValue: 'Server' })} hint={t('profile.serverHint', { defaultValue: 'The server this account lives on.' })}>
-          <TextInput value={serverUrl ?? '(local)'} readOnly />
+        <Field label={t('profile.server')} hint={t('profile.serverHint')}>
+          <TextInput value={serverUrl ?? t('profile.serverLocal')} readOnly />
         </Field>
       </Section>
 
@@ -1252,7 +1261,7 @@ export default function ProfilePage() {
         {saved && (
           <span className="flex items-center gap-1.5 font-ui text-xs uppercase tracking-widest text-success">
             <Check size={13} />
-            {t('common.saved', { defaultValue: 'Saved' })}
+            {t('common.saved')}
           </span>
         )}
         <button
@@ -1262,8 +1271,8 @@ export default function ProfilePage() {
           className="px-6 py-2.5 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
         >
           {saving
-            ? t('common.saving', { defaultValue: 'Saving…' })
-            : t('common.save', { defaultValue: 'Save' })
+            ? t('common.saving')
+            : t('common.save')
           }
         </button>
       </div>

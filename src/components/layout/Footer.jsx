@@ -24,19 +24,19 @@ export default function Footer() {
           to="/pages/terms"
           className="font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors"
         >
-          {t('footer.terms', { defaultValue: 'Terms' })}
+          {t('nav.footer.terms')}
         </Link>
         <Link
           to="/pages/privacy"
           className="font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors"
         >
-          {t('footer.privacy', { defaultValue: 'Privacy' })}
+          {t('nav.footer.privacy')}
         </Link>
         <Link
           to="/pages/rules"
           className="font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors"
         >
-          {t('footer.rules', { defaultValue: 'Rules' })}
+          {t('nav.footer.rules')}
         </Link>
         <a
           href="https://kowloon.network"
@@ -44,7 +44,7 @@ export default function Footer() {
           rel="noopener noreferrer"
           className="font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors"
         >
-          {t('footer.poweredBy', { defaultValue: 'Powered by Kowloon' })}
+          {t('nav.footer.poweredBy')}
         </a>
       </nav>
       <p className="font-ui text-[11px] text-base-content/35 mt-3">

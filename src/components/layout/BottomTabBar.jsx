@@ -28,14 +28,11 @@ export default function BottomTabBar() {
   const { count: polledCount } = useNotificationPoll()
   const unreadCount = user ? polledCount : 0
 
-  const label = (key) =>
-    t(`nav.${key === 'notifications' ? 'notifyShort' : key}`, {
-      defaultValue: { feed: 'Feeds', circles: 'Circles', groups: 'Groups', discover: 'Discover', notifications: 'Notify' }[key],
-    })
+  const label = (key) => t(`nav.${key === 'notifications' ? 'notifyShort' : key}`)
 
   return (
     <nav
-      aria-label={t('a11y.primary', { defaultValue: 'Primary' })}
+      aria-label={t('a11y.primary')}
       className="lg:hidden shrink-0 bg-base-100 border-t-2 border-base-300 pb-safe-standalone"
     >
       <ul className="flex">
@@ -53,9 +50,12 @@ export default function BottomTabBar() {
               <span className="relative">
                 <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
                 {badge && user && unreadCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 bg-accent text-accent-content min-w-[16px] h-4 px-1 flex items-center justify-center font-ui text-[9px] font-bold leading-none">
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </span>
+                  <>
+                    <span aria-hidden="true" className="absolute -top-1.5 -right-2 bg-accent text-accent-content min-w-[16px] h-4 px-1 flex items-center justify-center font-ui text-[9px] font-bold leading-none">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                    <span className="sr-only">{t('a11y.notificationCount', { count: unreadCount })}</span>
+                  </>
                 )}
               </span>
               <span className="font-ui uppercase tracking-[0.12em] text-[10px] mt-1">

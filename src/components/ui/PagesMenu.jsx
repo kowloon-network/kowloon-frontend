@@ -35,7 +35,7 @@ export default function PagesMenu() {
   return (
     <div className="flex flex-col gap-0 border-b-2 border-base-300 pb-5">
       <div className="flex items-center gap-2 mb-3" style={{ minHeight: '36px' }}>
-        <img src="/page.svg" aria-hidden="true" className="w-11 h-11 shrink-0 opacity-50" />
+        <img src="/page.svg" alt="" aria-hidden="true" className="w-11 h-11 shrink-0 opacity-50" />
         <h3 className="font-display text-3xl tracking-wide text-base-content leading-none">{t('sidebar.pages')}</h3>
       </div>
       <nav className="pl-[52px]">

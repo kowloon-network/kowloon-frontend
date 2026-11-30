@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react'
 import { dismissToast } from '../../app/toastSlice'
 import router from '../../app/router'
@@ -26,6 +27,7 @@ const KIND_META = {
 const ARM_DELAY_MS = 350
 
 function Toast({ toast }) {
+  const { t } = useTranslation()
   const dispatch = useDispatch()
   const meta = KIND_META[toast.kind] ?? KIND_META.info
   const { Icon } = meta
@@ -87,7 +89,7 @@ function Toast({ toast }) {
       <button
         type="button"
         onClick={close}
-        aria-label="Dismiss"
+        aria-label={t('a11y.dismiss')}
         className="shrink-0 p-0.5 text-base-content/40 hover:text-base-content transition-colors"
       >
         <X size={14} />

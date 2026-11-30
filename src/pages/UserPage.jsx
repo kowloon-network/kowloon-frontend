@@ -36,13 +36,15 @@ function TypeFilter() {
   const { t } = useTranslation()
   return (
     <div className="flex items-center gap-0 border-b border-base-300 pb-3">
-      <button onClick={() => dispatch(clearTypes())} className={`px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 ${activeTypes.length === 0 ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}>
+      <button onClick={() => dispatch(clearTypes())} aria-pressed={activeTypes.length === 0} className={`px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 ${activeTypes.length === 0 ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}>
         {t('feed.all')}
       </button>
       {POST_TYPES.map((type) => {
         const active = activeTypes.includes(type)
         return (
-          <button key={type} onClick={() => dispatch(toggleType(type))} title={type} className={`flex items-center gap-1.5 px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 last:border-r-0 ${active ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}>
+          <button key={type} onClick={() => dispatch(toggleType(type))} title={t({ Note: 'feed.notes', Article: 'feed.articles', Media: 'feed.media', Event: 'feed.events', Link: 'feed.links' }[type] ?? type)}
+            aria-label={t({ Note: 'feed.notes', Article: 'feed.articles', Media: 'feed.media', Event: 'feed.events', Link: 'feed.links' }[type] ?? type)}
+            aria-pressed={active} className={`flex items-center gap-1.5 px-3 py-2 font-ui text-xs uppercase tracking-widest transition-colors border-r border-base-300 last:border-r-0 ${active ? 'bg-primary text-primary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'}`}>
             <PostTypeIcon type={type} size="sm" />
             <span className="hidden sm:inline">{t({ Note: 'feed.notes', Article: 'feed.articles', Media: 'feed.media', Event: 'feed.events', Link: 'feed.links' }[type] ?? type)}</span>
           </button>
@@ -83,23 +85,23 @@ function ProfileActionsMenu({ user, client }) {
 
   const handleMute = async () => {
     setOpen(false)
-    if (!window.confirm(t('user.muteConfirm', { defaultValue: `Mute ${user.name}? Their posts won't appear in your feeds.` }))) return
+    if (!window.confirm(t('profile.muteConfirm', { name: user.name }))) return
     try {
       await client.activities.mute({ userId: user.id })
-      toast.success(t('user.muted', { defaultValue: `${user.name} muted` }))
+      toast.success(t('profile.muted', { name: user.name }))
     } catch (err) {
-      toast.error(t('user.muteFailed', { defaultValue: 'Mute failed' }), { detail: err.message })
+      toast.error(t('profile.muteFailed'), { detail: err.message })
     }
   }
 
   const handleBlock = async () => {
     setOpen(false)
-    if (!window.confirm(t('user.blockConfirm', { defaultValue: `Block ${user.name}? They'll be removed from your circles and can't interact with you.` }))) return
+    if (!window.confirm(t('profile.blockConfirm', { name: user.name }))) return
     try {
       await client.activities.block({ userId: user.id })
-      toast.success(t('user.blocked', { defaultValue: `${user.name} blocked` }))
+      toast.success(t('profile.blocked', { name: user.name }))
     } catch (err) {
-      toast.error(t('user.blockFailed', { defaultValue: 'Block failed' }), { detail: err.message })
+      toast.error(t('profile.blockFailed'), { detail: err.message })
     }
   }
 
@@ -108,7 +110,9 @@ function ProfileActionsMenu({ user, client }) {
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); setOpen((o) => !o) }}
-        aria-label={t('user.moreActions', { defaultValue: 'More actions' })}
+        aria-label={t('common.moreActions')}
+        aria-haspopup="menu"
+        aria-expanded={open}
         className="h-full flex items-center justify-center px-4 bg-base-200 text-base-content/70 hover:text-base-content transition-colors"
       >
         <MoreHorizontal size={18} />
@@ -123,21 +127,21 @@ function ProfileActionsMenu({ user, client }) {
             onClick={handleMute}
             className="text-left px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-base-content hover:bg-base-200 transition-colors"
           >
-            {t('user.mute', { defaultValue: 'Mute' })}
+            {t('common.mute')}
           </button>
           <button
             type="button"
             onClick={handleBlock}
             className="text-left px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-error hover:bg-base-200 transition-colors"
           >
-            {t('user.block', { defaultValue: 'Block' })}
+            {t('common.block')}
           </button>
           <button
             type="button"
             onClick={() => { setOpen(false); setReportOpen(true) }}
             className="text-left px-4 py-2.5 font-ui text-xs uppercase tracking-widest text-base-content hover:bg-base-200 transition-colors"
           >
-            {t('user.report', { defaultValue: 'Report' })}
+            {t('common.report')}
           </button>
         </div>
       )}
@@ -229,11 +233,11 @@ export default function UserPage() {
       setCircles(circlesRes?.orderedItems ?? circlesRes ?? [])
       setBookmarks((bookmarksRes?.orderedItems ?? bookmarksRes ?? []).slice(0, 5))
     } catch (err) {
-      setError(err.message || 'Failed to load user.')
+      setError(err.message || t('profile.loadFailed'))
     } finally {
       setLoading(false)
     }
-  }, [client, id])
+  }, [client, id, t])
 
   useEffect(() => { load() }, [load])
 
@@ -282,7 +286,7 @@ export default function UserPage() {
               {user.profile?.pronouns && <span className="font-ui text-xs uppercase tracking-widest text-base-content/45">{user.profile.pronouns}</span>}
               {user.profile?.location?.name && (
                 <span className="flex items-center gap-1 font-ui text-xs uppercase tracking-widest text-base-content/45">
-                  <MapPin size={10} />{user.profile.location.name}
+                  <MapPin size={10} aria-hidden="true" />{user.profile.location.name}
                 </span>
               )}
             </div>
@@ -298,7 +302,7 @@ export default function UserPage() {
               try { display = new URL(url).hostname.replace(/^www\./, '') } catch {}
               return (
                 <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 font-ui text-xs uppercase tracking-widest text-primary hover:opacity-70 transition-opacity">
-                  <ExternalLink size={10} />{display}
+                  <ExternalLink size={10} aria-hidden="true" />{display}
                 </a>
               )
             })}
@@ -313,7 +317,7 @@ export default function UserPage() {
         )}
         {isOwnProfile && (
           <Link to="/profile" className="flex items-center justify-center gap-1.5 py-2.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors">
-            <Pencil size={12} /> {t('user.editProfile', { defaultValue: 'Edit Profile' })}
+            <Pencil size={12} aria-hidden="true" /> {t('profile.editProfile')}
           </Link>
         )}
       </div>
@@ -321,7 +325,7 @@ export default function UserPage() {
       {/* Public circles */}
       {circles.length > 0 && (
         <div className="flex flex-col gap-3">
-          <h2 className="font-display text-2xl tracking-wide">{t('circle.circles', { defaultValue: 'Circles' })}</h2>
+          <h2 className="font-display text-2xl tracking-wide">{t('profile.tabs.circles')}</h2>
           <div className="flex flex-wrap gap-2">
             {circles.map((c) => <CircleChip key={c.id} circle={c} />)}
           </div>
@@ -332,12 +336,12 @@ export default function UserPage() {
       {bookmarks.length > 0 && (
         <div className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-2xl tracking-wide">{t('bookmark.bookmarks', { defaultValue: 'Bookmarks' })}</h2>
+            <h2 className="font-display text-2xl tracking-wide">{t('profile.tabs.bookmarks')}</h2>
             <Link
               to={`/users/${encodeURIComponent(user.id)}/bookmarks`}
               className="font-ui text-xs uppercase tracking-widest text-base-content/50 hover:text-primary transition-colors"
             >
-              {t('common.viewAll', { defaultValue: 'View all' })} →
+              {t('profile.viewAll')} →
             </Link>
           </div>
           <div className="flex flex-col border border-base-300">
@@ -366,7 +370,7 @@ export default function UserPage() {
 
       {/* Posts */}
       <div className="flex flex-col gap-4">
-        <h2 className="font-display text-2xl tracking-wide">{t('user.posts', { defaultValue: 'Posts' })}</h2>
+        <h2 className="font-display text-2xl tracking-wide">{t('profile.tabs.posts')}</h2>
         <TypeFilter />
         <PostList posts={posts} onDeleted={(id) => setPosts((prev) => prev.filter((p) => p.id !== id))} />
       </div>

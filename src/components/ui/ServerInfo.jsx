@@ -38,7 +38,7 @@ export default function ServerInfo() {
 
       {location?.name && (
         <div className="flex items-center gap-2 font-ui text-xs uppercase tracking-widest text-base-content/55">
-          <MapPin size={14} className="shrink-0" />
+          <MapPin size={14} className="shrink-0" aria-hidden="true" />
           <span>{location.name}</span>
         </div>
       )}

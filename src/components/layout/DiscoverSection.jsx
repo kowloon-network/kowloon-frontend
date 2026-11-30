@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Users } from 'lucide-react'
 import { useClient } from '../../hooks/useClient'
 import CircleIcon from '../ui/CircleIcon'
@@ -20,7 +21,7 @@ function CircleAvatar({ circle }) {
     return (
       <img
         src={circle.icon}
-        alt={circle.name}
+        alt=""
         className="w-8 h-8 object-cover shrink-0 bg-base-300"
         style={hexMask}
       />
@@ -38,7 +39,7 @@ function GroupAvatar({ group }) {
     return (
       <img
         src={group.icon}
-        alt={group.name}
+        alt=""
         className="w-8 h-8 object-cover shrink-0 bg-base-300"
         style={hexMask}
       />
@@ -71,10 +72,11 @@ function MoreLink({ to, label }) {
 }
 
 function CirclesSubSection({ circles }) {
+  const { t } = useTranslation()
   if (!circles.length) return null
   return (
     <div className="flex flex-col">
-      <SubHeading>Circles</SubHeading>
+      <SubHeading>{t('sidebar.circles')}</SubHeading>
       <ul className="flex flex-col gap-0">
         {circles.map((circle) => (
           <li key={circle.id} className="border-b border-base-300 last:border-b-0">
@@ -89,8 +91,9 @@ function CirclesSubSection({ circles }) {
                 </span>
                 {(circle.actor || circle.actorId) && (
                   <span className="font-ui text-xs uppercase tracking-widest text-base-content/60 truncate">
-                    {circle.actor?.name ?? circle.actorId}
-                    {circle.memberCount > 0 && ` · ${circle.memberCount} members`}
+                    {circle.memberCount > 0
+                      ? t('sidebar.ownerAndMembers', { owner: circle.actor?.name ?? circle.actorId, count: circle.memberCount })
+                      : (circle.actor?.name ?? circle.actorId)}
                   </span>
                 )}
               </div>
@@ -98,16 +101,17 @@ function CirclesSubSection({ circles }) {
           </li>
         ))}
       </ul>
-      <MoreLink to="/circles" label="More Circles…" />
+      <MoreLink to="/circles" label={t('sidebar.moreCircles')} />
     </div>
   )
 }
 
 function GroupsSubSection({ groups }) {
+  const { t } = useTranslation()
   if (!groups.length) return null
   return (
     <div className="flex flex-col">
-      <SubHeading>Groups</SubHeading>
+      <SubHeading>{t('sidebar.groups')}</SubHeading>
       <ul className="flex flex-col gap-0">
         {groups.map((group) => (
           <li key={group.id} className="border-b border-base-300 last:border-b-0">
@@ -122,7 +126,7 @@ function GroupsSubSection({ groups }) {
                 </span>
                 {typeof group.memberCount === 'number' && (
                   <span className="font-ui text-xs uppercase tracking-widest text-base-content/60">
-                    {group.memberCount.toLocaleString()} {group.memberCount === 1 ? 'member' : 'members'}
+                    {t('sidebar.memberCount', { count: group.memberCount })}
                   </span>
                 )}
               </div>
@@ -130,12 +134,13 @@ function GroupsSubSection({ groups }) {
           </li>
         ))}
       </ul>
-      <MoreLink to="/groups" label="More Groups…" />
+      <MoreLink to="/groups" label={t('sidebar.moreGroups')} />
     </div>
   )
 }
 
 export default function DiscoverSection() {
+  const { t } = useTranslation()
   const client = useClient()
   const [circles, setCircles] = useState([])
   const [groups, setGroups] = useState([])
@@ -155,7 +160,7 @@ export default function DiscoverSection() {
   return (
     <div className="flex flex-col gap-0">
       <h3 className="font-display text-3xl tracking-wide text-base-content leading-none mb-5">
-        Discover
+        {t('sidebar.discover')}
       </h3>
       <div className="flex flex-col gap-6">
         <CirclesSubSection circles={circles} />

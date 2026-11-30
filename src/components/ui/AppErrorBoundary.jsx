@@ -9,6 +9,7 @@
 
 import { Component, Fragment } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import ErrorState from './ErrorState'
 
 class Boundary extends Component {
@@ -35,7 +36,7 @@ class Boundary extends Component {
     if (this.state.error) {
       return (
         <ErrorState
-          message="Something went wrong on this page."
+          message={this.props.message}
           onRetry={this.handleRetry}
         />
       )
@@ -46,5 +47,6 @@ class Boundary extends Component {
 
 export default function AppErrorBoundary({ children }) {
   const location = useLocation()
-  return <Boundary key={location.pathname}>{children}</Boundary>
+  const { t } = useTranslation()
+  return <Boundary key={location.pathname} message={t('nav.pageError')}>{children}</Boundary>
 }
