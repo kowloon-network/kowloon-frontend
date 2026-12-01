@@ -6,6 +6,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { useTranslation, Trans } from 'react-i18next'
 import { Upload, Plus, X, Check } from 'lucide-react'
 import { PREFS, PREF_GROUPS, getPrefValue, prefGroupText, prefText, prefOptionLabel } from '@kowloon/client'
+import { languagePickerOptions } from '@kowloon/client/locales'
 import { useClient } from '../hooks/useClient'
 import CircleSelector from '../components/circles/CircleSelector'
 import { useJoinedGroups } from '../hooks/useJoinedGroups'
@@ -640,10 +641,11 @@ function Toggle({ checked, onChange }) {
 
 // ── Pill (single- / multi-select option) ──────────────────────────────────────
 
-function PrefPill({ label, active, onClick }) {
+function PrefPill({ label, active, onClick, lang }) {
   return (
     <button
       type="button"
+      lang={lang}
       onClick={onClick}
       aria-pressed={active}
       className={`px-3.5 py-2 font-ui text-xs uppercase tracking-widest transition-colors border ${
@@ -721,6 +723,22 @@ function PrefControl({ entry, value, onChange, isAdmin, circles, groups, serverT
                 />
               )
             })}
+          </PillGroup>
+        </Field>
+      )
+    }
+    case 'language': {
+      // Hidden until a second language is switched on. Each language is
+      // named in itself ("Español"), marked with lang for screen readers.
+      // Choosing one switches the interface at once (app/LanguageSync.jsx).
+      const options = languagePickerOptions(t)
+      if (!options) return null
+      return (
+        <Field label={label} hint={hint}>
+          <PillGroup>
+            {options.map((o) => (
+              <PrefPill key={o.value || 'auto'} label={o.label} lang={o.lang} active={(value || '') === o.value} onClick={() => onChange(o.value)} />
+            ))}
           </PillGroup>
         </Field>
       )
