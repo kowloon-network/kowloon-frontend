@@ -281,6 +281,7 @@ export default function BackupSection({ client }) {
   const [restoring, setRestoring] = useState(false)
   const [restoreError, setRestoreError] = useState(null)
   const [restoreConfirm, setRestoreConfirm] = useState(false)
+  const [restoreProgress, setRestoreProgress] = useState(null) // { sent, total } while uploading
   const restoreInputRef = useRef(null)
 
   const load = useCallback(async () => {
@@ -321,14 +322,15 @@ export default function BackupSection({ client }) {
     if (!restoreFile || !restoreConfirm) return
     setRestoring(true); setRestoreError(null)
     try {
-      await client.admin.restoreFromFile(restoreFile)
+      // Sent in parts, so a multi-GB archive works and shows how far along it is.
+      await client.admin.restoreFromFile(restoreFile, { onProgress: setRestoreProgress })
       setRestoreFile(null); setRestoreConfirm(false)
       if (restoreInputRef.current) restoreInputRef.current.value = ''
       await load()
     } catch (e) {
       setRestoreError(e?.message || t('admin.backups.restoreStartError'))
     } finally {
-      setRestoring(false)
+      setRestoring(false); setRestoreProgress(null)
     }
   }
 
@@ -432,7 +434,11 @@ export default function BackupSection({ client }) {
             <button type="button" onClick={restore} disabled={!restoreConfirm || restoring || hasActive}
               className="flex items-center gap-2 w-fit px-5 py-2 font-ui text-xs uppercase tracking-widest bg-error text-error-content hover:opacity-90 disabled:opacity-40 transition-opacity">
               {restoring ? <Loader size={13} aria-hidden="true" className="animate-spin" /> : <AlertTriangle size={13} aria-hidden="true" />}
-              {restoring ? t('admin.backups.startingRestore') : t('admin.backups.restoreNow')}
+              {restoring
+                ? (restoreProgress && restoreProgress.sent < restoreProgress.total
+                  ? t('admin.backups.uploadingRestore', { sent: formatBytes(restoreProgress.sent), total: formatBytes(restoreProgress.total) })
+                  : t('admin.backups.startingRestore'))
+                : t('admin.backups.restoreNow')}
             </button>
           )}
           {restoreError && <p role="alert" className="font-ui text-xs text-error">{restoreError}</p>}
