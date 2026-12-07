@@ -35,11 +35,13 @@
   [data-theme="kowloon"] {
     --color-base-100: #16171d;
     --color-base-200: #1f2129;
-    --color-base-300: #2c2f3a;
+    --color-base-300: #424654;
     --color-base-content: #f4f4f4;
     --color-primary-content: #0e1116;
     --color-accent: #e8987d;
     --color-neutral: #1f2129;
+    --color-error: #ff5c5c;
+    --color-error-content: #1a1a20;
     --post-color-note: #e8920a;
     --post-color-article: #2ab4e8;
     --post-color-media: #00c4ae;
