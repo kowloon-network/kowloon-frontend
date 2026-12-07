@@ -7,12 +7,10 @@
 //   error: string | null
 //   cancelHref: string
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { Loader, MapPin } from 'lucide-react'
-import { useClient } from '../../hooks/useClient'
 import CircleIcon from '../ui/CircleIcon'
 
 const hexMask = {
@@ -40,29 +38,9 @@ export default function GroupForm({
   cancelHref = '/groups',
 }) {
   const { t } = useTranslation()
-  const client = useClient()
-  const userId = useSelector((s) => s.auth.user?.id)
-
-  // Load the user's own circles so a group can be scoped to one
-  // ("Restrict to a circle" → to = circle:id), matching the mobile GroupForm.
-  const [myCircles, setMyCircles] = useState([])
-  useEffect(() => {
-    if (!client || !userId) return
-    let cancelled = false
-    client.feeds
-      .getUserCircles({ userId })
-      .then((res) => {
-        const items = res?.orderedItems ?? res?.items ?? []
-        if (!cancelled) setMyCircles(items.filter((c) => c?.id && c?.type !== 'System'))
-      })
-      .catch(() => {})
-    return () => { cancelled = true }
-  }, [client, userId])
-
-  const visibilityOptions = [
-    ...VISIBILITY_OPTIONS.map((o) => ({ value: o.value, label: t(`group.visOption.${o.key}`) })),
-    ...myCircles.map((c) => ({ value: c.id, label: t('group.visOption.circle', { name: c.name }) })),
-  ]
+  // Groups are public or community only -- never circle-scoped (the server
+  // refuses any other `to`), matching the mobile GroupForm.
+  const visibilityOptions = VISIBILITY_OPTIONS.map((o) => ({ value: o.value, label: t(`group.visOption.${o.key}`) }))
 
   const [name, setName] = useState(initialValues.name ?? '')
   const [summary, setSummary] = useState(initialValues.summary ?? '')
