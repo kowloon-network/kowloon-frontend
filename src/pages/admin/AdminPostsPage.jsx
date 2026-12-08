@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { Trash2, RotateCcw, ExternalLink, Compass } from 'lucide-react'
+import { Trash2, RotateCcw, ExternalLink, Compass, Search, X } from 'lucide-react'
 import { useClient } from '../../hooks/useClient'
 import { useBatchSelect } from '../../hooks/useBatchSelect'
 import stripHtml from '../../lib/stripHtml'
@@ -10,6 +10,9 @@ import BatchActionBar from '../../components/admin/BatchActionBar'
 import AddToDiscoveryModal from '../../components/discover/AddToDiscoveryModal'
 import { toast } from '../../app/toast'
 import { AdminListHeader } from '../../components/admin/AdminPageHeader'
+
+const SEARCH_DEBOUNCE_MS = 300
+const SEARCH_MIN_CHARS = 2
 
 function fmtDate(d) {
   if (!d) return '—'
@@ -45,10 +48,22 @@ export default function AdminPostsPage() {
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
   const [pending, setPending] = useState(false)
+  const [searchInput, setSearchInput] = useState('')
+  const [search, setSearch] = useState('')
   const [discoveryItem, setDiscoveryItem] = useState(null)
   const { selected, toggle, selectAll, clear, isSelected, allSelected, someSelected, count } = useBatchSelect(posts)
 
   const ownActorId = serverActorId(client)
+
+  // Same debounce as AdminUsersPage: text in the title/summary/body, or an
+  // exact post id.
+  useEffect(() => {
+    const trimmed = searchInput.trim()
+    if (trimmed.length > 0 && trimmed.length < SEARCH_MIN_CHARS) return
+    // Back to page 1 with each new search (only runs when the text changes).
+    const timer = setTimeout(() => { setSearch(trimmed); setPage(1) }, SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [searchInput])
 
   const load = useCallback(async () => {
     if (!client) return
@@ -56,6 +71,7 @@ export default function AdminPostsPage() {
     try {
       const params = { page }
       if (filter === 'deleted') params.showDeleted = true
+      if (search) params.search = search
       const res = await client.admin.getPosts(params)
       setPosts(res?.orderedItems ?? [])
       setTotal(res?.totalItems ?? 0)
@@ -64,10 +80,10 @@ export default function AdminPostsPage() {
     } finally {
       setLoading(false)
     }
-  }, [client, filter, page])
+  }, [client, filter, page, search])
 
   useEffect(() => { load() }, [load])
-  useEffect(() => { clear() }, [filter, page])
+  useEffect(() => { clear() }, [filter, page, search])
 
   const handleDelete = async (postId) => {
     setPending(true)
@@ -132,15 +148,35 @@ export default function AdminPostsPage() {
       <AdminListHeader title={t('adminContent.posts.title')} newTo="/admin/posts/new" newLabel={t('adminContent.posts.newPost')}
         aside={<span className="font-ui text-xs uppercase tracking-widest text-base-content/40">{t('adminContent.total', { count: total })}</span>} />
 
-      <div className="flex gap-0 mb-4">
-        {FILTERS.map(([val, label]) => (
-          <button key={val} aria-pressed={filter === val} onClick={() => { setFilter(val); setPage(1) }}
-            className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-e border-base-300 last:border-e-0 transition-colors ${
-              filter === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
-            }`}>
-            {label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3 mb-4">
+        <div className="flex gap-0">
+          {FILTERS.map(([val, label]) => (
+            <button key={val} aria-pressed={filter === val} onClick={() => { setFilter(val); setPage(1) }}
+              className={`px-4 py-2 font-ui text-xs uppercase tracking-widest border-e border-base-300 last:border-e-0 transition-colors ${
+                filter === val ? 'bg-secondary text-secondary-content' : 'bg-base-200 text-base-content/60 hover:bg-base-300'
+              }`}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full max-w-64">
+          <Search size={13} aria-hidden="true" className="absolute start-3 top-1/2 -translate-y-1/2 text-base-content/40" />
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder={t('adminContent.posts.searchPlaceholder')}
+            aria-label={t('adminContent.posts.searchPlaceholder')}
+            className="w-full ps-8 pe-8 py-2 border border-base-300 focus:border-primary bg-base-100 font-ui text-sm outline-none"
+          />
+          {searchInput && (
+            <button onClick={() => setSearchInput('')} title={t('a11y.clearSearch')} aria-label={t('a11y.clearSearch')}
+              className="absolute end-2 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content transition-colors">
+              <X size={13} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
       <BatchActionBar count={count} filter={filter} busy={pending}
@@ -228,7 +264,7 @@ export default function AdminPostsPage() {
                 </tr>
               ))}
               {posts.length === 0 && (
-                <tr><td colSpan={7} className="py-8 text-center font-ui text-xs uppercase tracking-widest text-base-content/40">{t('adminContent.posts.emptyTable')}</td></tr>
+                <tr><td colSpan={7} className="py-8 text-center font-ui text-xs uppercase tracking-widest text-base-content/40">{search ? t('adminContent.posts.noMatches') : t('adminContent.posts.emptyTable')}</td></tr>
               )}
             </tbody>
           </table>

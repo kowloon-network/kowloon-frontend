@@ -226,7 +226,10 @@ export function BlocklistTab({ client, list }) {
     const parsed = parseTarget(raw)
     setError(null)
     setNotice(null)
-    if (!parsed) { setError(t('admin.blocklist.notPersonOrServer')); return }
+    if (!parsed) {
+      setError(t(list === 'defederated' ? 'admin.blocklist.enterServer' : 'admin.blocklist.notPersonOrServer'))
+      return
+    }
     if (list === 'defederated' && parsed.kind === 'person') {
       setError(t('admin.blocklist.defedServersOnly'))
       return
