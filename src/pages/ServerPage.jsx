@@ -397,9 +397,6 @@ export default function ServerPage() {
         <div className="flex flex-wrap gap-8 mt-1">
           <StatPill label={t('server.users')} value={server.userCount} />
           <StatPill label={t('server.posts')} value={server.postCount} />
-          {server.openRegistrations != null && (
-            <StatPill label={t('server.registration')} value={server.openRegistrations ? t('server.open') : t('server.closed')} />
-          )}
         </div>
 
         {/* Actions */}
