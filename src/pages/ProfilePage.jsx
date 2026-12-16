@@ -839,7 +839,9 @@ export default function ProfilePage() {
     prefsRef.current = nextPrefs
     setPrefs(nextPrefs)
     dispatch(patchUser({ prefs: nextPrefs }))
-    if (client?.auth?._user) client.auth._user.prefs = nextPrefs
+    // Replace, never mutate: _user can be the same object Redux holds, and
+    // Redux freezes it ("Cannot assign to read only property 'prefs'").
+    if (client?.auth?._user) client.auth._user = { ...client.auth._user, prefs: nextPrefs }
     client?.activities?.updateProfile?.({ updates: { prefs: payload } }).catch((e) => toast.error(t('profile.settingSaveFailed'), { detail: e?.message }))
   }, [client, dispatch, t])
 
