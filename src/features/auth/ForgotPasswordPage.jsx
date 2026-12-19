@@ -3,10 +3,21 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 const SERVER = import.meta.env.VITE_SERVER_URL || window.KOWLOON_CONFIG?.apiUrl || window.location.origin
+const DOMAIN = (window.KOWLOON_CONFIG?.domain || window.location.hostname).toLowerCase()
+
+// Email or username, both accepted: "ann", "@ann", "@ann@this.server" and
+// "ann@this.server" are usernames; anything else with an "@" is an email.
+// Either way the link goes only to the email already on the account.
+function resetBody(raw) {
+  const v = raw.trim()
+  if (v.startsWith('@') || !v.includes('@')) return { username: v }
+  if (v.slice(v.lastIndexOf('@') + 1).toLowerCase() === DOMAIN) return { username: v }
+  return { email: v }
+}
 
 export default function ForgotPasswordPage() {
   const { t } = useTranslation()
-  const [email, setEmail]     = useState('')
+  const [who, setWho]         = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
 
@@ -17,7 +28,7 @@ export default function ForgotPasswordPage() {
       await fetch(`${SERVER}/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify(resetBody(who)),
       })
     } catch {
       // Intentionally swallowed — server returns 200 regardless to
@@ -68,7 +79,7 @@ export default function ForgotPasswordPage() {
             <div className="flex flex-col gap-6">
               <div role="status" className="px-4 py-4 border-s-4 border-success bg-success/5">
                 <p className="font-ui text-xs uppercase tracking-widest text-success">
-                  {t('auth.resetLinkSent')}
+                  {t('auth.resetLinkSentAccount')}
                 </p>
               </div>
               <p className="font-ui text-xs uppercase tracking-widest text-base-content/40">
@@ -79,19 +90,25 @@ export default function ForgotPasswordPage() {
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
               <div className="flex flex-col gap-1">
                 <label htmlFor="forgot-email" className="font-ui text-xs uppercase tracking-widest text-base-content/50">
-                  {t('auth.emailAddress')}
+                  {t('auth.emailOrUsername')}
                 </label>
                 <input
                   id="forgot-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t('auth.emailPlaceholder')}
+                  type="text"
+                  value={who}
+                  onChange={(e) => setWho(e.target.value)}
+                  placeholder={t('auth.emailOrUsernamePlaceholder')}
+                  aria-describedby="forgot-email-hint"
                   required
                   autoFocus
-                  autoComplete="email"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   className="w-full px-0 py-2 bg-transparent border-b-2 border-base-300 focus:border-primary outline-none font-ui text-sm tracking-wide text-base-content placeholder:text-base-content/25 transition-colors"
                 />
+                <p id="forgot-email-hint" className="font-ui text-xs text-base-content/50 mt-1">
+                  {t('auth.emailOrUsernameHint')}
+                </p>
               </div>
 
               <button
