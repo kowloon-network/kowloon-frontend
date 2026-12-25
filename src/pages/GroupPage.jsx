@@ -21,7 +21,6 @@ import LoadMoreButton from '../components/ui/LoadMoreButton'
 import { GroupPageContext } from '../components/groups/GroupPageContext'
 import { toast } from '../app/toast'
 import PostComposer from '../components/posts/PostComposer'
-import TypeFilter from '../components/posts/TypeFilter'
 import ComposeFab from '../components/posts/ComposeFab'
 import CircleIcon from '../components/ui/CircleIcon'
 import GroupMemberList from '../components/groups/GroupMemberList'
@@ -150,7 +149,6 @@ export default function GroupPage() {
   const authUser = useSelector((state) => state.auth.user)
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { activeTypes } = useSelector((state) => state.feed)
 
   const [group, setGroup]     = useState(null)
   const [members, setMembers] = useState([])
@@ -236,17 +234,14 @@ export default function GroupPage() {
   // Posts feed via useFeed
   const fetchPosts = useCallback(async (cursor) => {
     const page = cursor ?? 1
-    const res = await client.feeds.getGroupPosts({
-      groupId: id,
-      page,
-      // Group feeds filter by a single server-side `type` — send the first
-      // active type (matches mobile; the group route can't multi-filter).
-      type: activeTypes[0],
-    })
+    // Unfiltered on purpose: the Media and Events tabs are the group's
+    // filters, and the main feed's saved type filter would hide pinned posts
+    // (the server only sends them with the unfiltered list).
+    const res = await client.feeds.getGroupPosts({ groupId: id, page })
     // Pinned posts arrive on page 1 of the unfiltered list only.
     if (page === 1) setPinned(res?.pinned ?? [])
     return pageResult(res, page)
-  }, [client, id, activeTypes, refreshKey])
+  }, [client, id, refreshKey])
 
   const { items: posts, hasMore, loading: postsLoading, loadingMore, error: postsError, loadMore, removeItem } = useFeed(
     client && group && tab === 'posts' ? fetchPosts : null
@@ -573,9 +568,6 @@ export default function GroupPage() {
                 <span className="font-reading text-base text-base-content/50">{t('group.writeSomething')}</span>
               </button>
             )}
-            <div className="flex items-center justify-end border-b border-base-300 pb-3">
-              <TypeFilter />
-            </div>
             {!postsLoading && pinned.length > 0 && (
               <section aria-label={t('group.pinnedLabel')} className="flex flex-col border-b-2 border-base-300 mb-2">
                 {pinned.map((p) => (
@@ -590,6 +582,7 @@ export default function GroupPage() {
             )}
             {(posts.length > 0 || postsLoading || postsError || pinned.length === 0) && (
               <PostList onDeleted={removeItem}
+                ignoreTypeFilter
                 posts={posts}
                 loading={postsLoading}
                 error={postsError}
