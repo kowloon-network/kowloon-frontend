@@ -21,7 +21,6 @@ import LoadMoreButton from '../components/ui/LoadMoreButton'
 import { GroupPageContext } from '../components/groups/GroupPageContext'
 import { toast } from '../app/toast'
 import PostComposer from '../components/posts/PostComposer'
-import ComposeFab from '../components/posts/ComposeFab'
 import CircleIcon from '../components/ui/CircleIcon'
 import GroupMemberList from '../components/groups/GroupMemberList'
 import Spinner from '../components/ui/Spinner'
@@ -543,7 +542,7 @@ export default function GroupPage() {
             aria-selected={tab === key}
             aria-controls="group-tabpanel"
             onClick={() => setTab(key)}
-            className={`px-4 py-3 font-ui text-xs uppercase tracking-widest whitespace-nowrap transition-colors border-b-2 -mb-px ${
+            className={`px-2.5 sm:px-4 py-3 font-ui text-xs uppercase tracking-wider sm:tracking-widest whitespace-nowrap transition-colors border-b-2 -mb-px ${
               tab === key
                 ? 'border-primary text-base-content font-bold'
                 : 'border-transparent text-base-content/50 hover:text-base-content'
@@ -608,7 +607,7 @@ export default function GroupPage() {
         {tab === 'events' && <GroupEventsTab client={client} groupId={id} refreshKey={refreshKey} />}
       </div>
 
-      {/* Compose — members/owner only, via the floating hexagon FAB. */}
+      {/* Compose -- members/owner only, opened by the Write something box. */}
       {(isMember || isOwner) && isLoggedIn && (
         <>
           <PostComposer
@@ -619,7 +618,6 @@ export default function GroupPage() {
             initialValues={{ to: id, type: composerType }}
             prompt={t('composer.promptGroup', { name: group?.name ?? '…' })}
           />
-          <ComposeFab onSelectType={(type) => { setComposerType(type); setComposerOpen(true) }} />
         </>
       )}
 
