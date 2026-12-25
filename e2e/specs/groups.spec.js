@@ -125,7 +125,9 @@ test.describe('group conversation', () => {
     // Bob's Groups page and Community feed carry it, labelled with the group.
     await bob.goto('/groups')
     await expect(bob.getByText(text).first()).toBeVisible()
+    // New members land on Discover; Community Posts is one tap away.
     await bob.goto('/')
+    await bob.getByRole('button', { name: 'Community Posts' }).click()
     await expect(bob.getByRole('link', { name: `in ${name}` }).first()).toBeVisible({ timeout: 15_000 })
 
     expect(aliceErrors).toEqual([])
