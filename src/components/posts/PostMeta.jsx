@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import UserAvatar from '../ui/UserAvatar'
 import Timestamp from '../ui/Timestamp'
 import { POST_TYPES } from '../../lib/postTypes'
+import { useGroupPage } from '../groups/GroupPageContext'
 
 const TIMESTAMP_LINK_TYPES = ['Note', 'Article', 'Media', 'Link', 'Event']
 
@@ -18,8 +19,21 @@ export default function PostMeta({ post }) {
     ? `/posts/${encodeURIComponent(post.id)}`
     : null
   const typeMeta = POST_TYPES[post?.type]
+  // A group post outside its own group page says which group it's from.
+  const groupPage = useGroupPage()
+  const group = post?.group?.id && post.group.id !== groupPage?.groupId ? post.group : null
 
   return (
+    <div className="flex flex-col gap-2">
+    {group && (
+      <Link
+        to={`/groups/${encodeURIComponent(group.id)}`}
+        dir="auto"
+        className="self-start font-ui text-[11px] uppercase tracking-[0.16em] text-base-content/60 hover:text-primary transition-colors"
+      >
+        {t('group.inGroup', { name: group.name || t('group.group') })}
+      </Link>
+    )}
     <div className="flex items-center gap-3">
       {userUrl
         ? <Link to={userUrl}><UserAvatar user={author} size="md" /></Link>
@@ -59,6 +73,7 @@ export default function PostMeta({ post }) {
           className="font-ui text-xs text-base-content/55 dark:text-base-content/70 leading-none mt-1"
         />
       </div>
+    </div>
     </div>
   )
 }

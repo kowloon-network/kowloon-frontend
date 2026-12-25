@@ -92,7 +92,7 @@ function MediaThumb({ post }) {
   )
 }
 
-function MediaGrid({ posts, hasMore, loadingMore, onLoadMore }) {
+export function MediaGrid({ posts, hasMore, loadingMore, onLoadMore }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-3 sm:grid-cols-4 gap-1">

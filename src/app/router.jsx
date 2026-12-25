@@ -12,8 +12,7 @@ import UserPostsPage from '../pages/UserPostsPage'
 import UserCirclesPage from '../pages/UserCirclesPage'
 import UserBookmarksPage from '../pages/UserBookmarksPage'
 import GroupsPage from '../pages/GroupsPage'
-import GroupPage from '../pages/GroupPage'
-import GroupPostsPage from '../pages/GroupPostsPage'
+import GroupPage, { GroupPostsRedirect } from '../pages/GroupPage'
 import CirclesPage from '../pages/CirclesPage'
 import CirclePage from '../pages/CirclePage'
 import CirclePostsPage from '../pages/CirclePostsPage'
@@ -68,7 +67,8 @@ const router = createBrowserRouter([
       { path: '/users/:id/bookmarks', element: <UserBookmarksPage /> },
       { path: '/groups', element: <GroupsPage /> },
       { path: '/groups/:id', element: <GroupPage /> },
-      { path: '/groups/:id/posts', element: <GroupPostsPage /> },
+      // The group page is the group's conversation now; old links land there.
+      { path: '/groups/:id/posts', element: <GroupPostsRedirect /> },
       { path: '/circles', element: <CirclesPage /> },
       { path: '/circles/:id', element: <CirclePage /> },
       { path: '/circles/:id/posts', element: <CirclePostsPage /> },

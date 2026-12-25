@@ -13,7 +13,7 @@ export default function NewGroupPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
 
-  const handleSubmit = async ({ name, summary, to, rsvpPolicy, location, iconFile, iconUrl, bannerFile, bannerUrl }) => {
+  const handleSubmit = async ({ name, summary, rules, to, rsvpPolicy, location, iconFile, iconUrl, bannerFile, bannerUrl }) => {
     setSubmitting(true)
     setError(null)
     try {
@@ -45,6 +45,7 @@ export default function NewGroupPage() {
       const res = await client.activities.createGroup({
         name,
         description: summary,
+        rules,
         icon: finalIconUrl ?? undefined,
         image: finalImageUrl ?? undefined,
         to,

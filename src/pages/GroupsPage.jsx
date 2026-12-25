@@ -1,4 +1,5 @@
-// GroupsPage — browse groups on the server visible to the current viewer.
+// GroupsPage -- Posts (every joined group's posts, newest first), My Groups,
+// and Browse (groups on this server visible to the viewer).
 
 import { useEffect, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
@@ -10,6 +11,8 @@ import CircleIcon from '../components/ui/CircleIcon'
 import Spinner from '../components/ui/Spinner'
 import ErrorState from '../components/ui/ErrorState'
 import EmptyState from '../components/ui/EmptyState'
+import PostList from '../components/posts/PostList'
+import { useFeed } from '../hooks/useFeed'
 import sizedUrl from '../lib/sizedUrl'
 
 const hexMask = {
@@ -191,8 +194,9 @@ export default function GroupsPage() {
   const client = useClient()
   const user = useSelector((state) => state.auth.user)
 
-  // "My Groups" = groups the viewer belongs to; "Browse" = server discovery.
-  const [tab, setTab] = useState(user ? 'mine' : 'browse')
+  // "Posts" = all your groups' posts; "My Groups" = groups the viewer
+  // belongs to; "Browse" = server discovery.
+  const [tab, setTab] = useState(user ? 'feed' : 'browse')
 
   const [sort, setSort] = useState('date')
   const [groups, setGroups] = useState([])
@@ -255,6 +259,17 @@ export default function GroupsPage() {
 
   const totalPages = Math.ceil(totalItems / itemsPerPage)
 
+  const fetchGroupsFeed = useCallback(async (cursor) => {
+    const pageNum = cursor ?? 1
+    const res = await client.feeds.getMyGroupsFeed({ page: pageNum })
+    const items = res?.orderedItems ?? []
+    const { totalItems: total = 0, itemsPerPage: per = 20 } = res ?? {}
+    const fetched = res?.page ?? pageNum
+    const more = fetched * per < total
+    return { items, nextCursor: more ? fetched + 1 : null, hasMore: more }
+  }, [client])
+  const feed = useFeed(client && user && tab === 'feed' ? fetchGroupsFeed : null)
+
   return (
     <div className="flex flex-col gap-6">
 
@@ -316,6 +331,18 @@ export default function GroupsPage() {
         <div role="tablist" className="flex items-center gap-0 border-b border-base-300 -mt-2">
           <button
             role="tab"
+            aria-selected={tab === 'feed'}
+            onClick={() => setTab('feed')}
+            className={`px-5 py-3 font-ui text-xs uppercase tracking-widest transition-colors border-b-2 -mb-px ${
+              tab === 'feed'
+                ? 'border-primary text-base-content font-bold'
+                : 'border-transparent text-base-content/50 hover:text-base-content'
+            }`}
+          >
+            {t('groups.feedTab')}
+          </button>
+          <button
+            role="tab"
             aria-selected={tab === 'mine'}
             onClick={() => setTab('mine')}
             className={`px-5 py-3 font-ui text-xs uppercase tracking-widest transition-colors border-b-2 -mb-px ${
@@ -339,6 +366,21 @@ export default function GroupsPage() {
             {t('groups.browseTab')}
           </button>
         </div>
+      )}
+
+      {/* Posts from all your groups */}
+      {tab === 'feed' && (
+        <PostList
+          posts={feed.items}
+          loading={feed.loading}
+          error={feed.error ? t('groups.feedLoadFailed') : null}
+          hasMore={feed.hasMore}
+          loadingMore={feed.loadingMore}
+          onLoadMore={feed.loadMore}
+          onDeleted={feed.removeItem}
+          ignoreTypeFilter
+          emptyMessage={t('groups.feedEmpty')}
+        />
       )}
 
       {/* My Groups */}

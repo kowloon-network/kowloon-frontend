@@ -34,7 +34,7 @@ export default function EditGroupPage() {
 
   useEffect(() => { load() }, [load])
 
-  const handleSubmit = async ({ name, summary, to, rsvpPolicy, location, iconFile, iconUrl, bannerFile, bannerUrl }) => {
+  const handleSubmit = async ({ name, summary, rules, to, rsvpPolicy, location, iconFile, iconUrl, bannerFile, bannerUrl }) => {
     setSubmitting(true)
     setSubmitError(null)
     try {
@@ -67,6 +67,7 @@ export default function EditGroupPage() {
         groupId: id,
         name,
         description: summary,
+        rules,
         icon: finalIconUrl ?? undefined,
         image: finalImageUrl ?? undefined,
         to,
@@ -90,6 +91,7 @@ export default function EditGroupPage() {
       initialValues={{
         name: group.name ?? '',
         summary: group.summary ?? '',
+        rules: group.rules ?? '',
         to: group.to ?? '@public',
         iconUrl: group.icon ?? null,
         imageUrl: group.image ?? null,

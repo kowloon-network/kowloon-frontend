@@ -11,7 +11,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faComment, faBookmark, faShareNodes } from '@fortawesome/free-solid-svg-icons'
 import {
   MoreHorizontal, Flag, Ban, BellOff, Link as LinkIcon,
-  Copy, ExternalLink, Pencil, Trash2, Compass, AlertTriangle,
+  Copy, ExternalLink, Pencil, Trash2, Compass, AlertTriangle, Pin, PinOff,
 } from 'lucide-react'
 import PostComposer from './PostComposer'
 import ReactButton from './ReactButton'
@@ -21,6 +21,7 @@ import AddToDiscoveryModal from '../discover/AddToDiscoveryModal'
 import { useClient } from '../../hooks/useClient'
 import { toast } from '../../app/toast'
 import ReportDialog from '../ui/ReportDialog'
+import { useGroupPage } from '../groups/GroupPageContext'
 import ContentWarningDialog from '../ui/ContentWarningDialog'
 
 // ── Share helpers ────────────────────────────────────────────────────────────
@@ -227,6 +228,9 @@ function PostMoreMenu({ post, t, user, onDeleted }) {
 
   const triggerRef = useRef(null)
   const popoverRef = useRef(null)
+  const groupPage = useGroupPage()
+  const canPin = !!groupPage?.canPin && !!post?.id && post?.to === groupPage.groupId
+  const isPinned = !!groupPage?.pinnedIds?.includes(post?.id)
 
   const authorId = post?.actor?.id ?? post?.actorId ?? null
   const isOwner = !!user?.id && !!authorId && user.id === authorId
@@ -339,6 +343,15 @@ function PostMoreMenu({ post, t, user, onDeleted }) {
   if (isOwner) {
     items.push({ key: 'edit', Icon: Pencil, label: t('common.edit'), onClick: handleEdit })
     items.push({ key: 'delete', Icon: Trash2, label: t('common.delete'), danger: true, disabled: deleting, onClick: handleDelete })
+  }
+
+  if (canPin) {
+    items.push({
+      key: 'pin',
+      Icon: isPinned ? PinOff : Pin,
+      label: isPinned ? t('group.unpinPost') : t('group.pinPost'),
+      onClick: () => { setOpen(false); groupPage.togglePin(post, !isPinned) },
+    })
   }
 
   if (canReport) {

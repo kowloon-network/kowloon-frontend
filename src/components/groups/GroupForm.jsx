@@ -1,7 +1,7 @@
 // GroupForm — shared form for creating and editing groups.
 // Props:
-//   initialValues: { name, summary, to, iconUrl, location, rsvpPolicy }
-//   onSubmit(data): called with { name, summary, to, iconFile, iconUrl, location, rsvpPolicy }
+//   initialValues: { name, summary, rules, to, iconUrl, location, rsvpPolicy }
+//   onSubmit(data): called with { name, summary, rules, to, iconFile, iconUrl, location, rsvpPolicy }
 //   mode: 'create' | 'edit'
 //   submitting: bool
 //   error: string | null
@@ -44,6 +44,7 @@ export default function GroupForm({
 
   const [name, setName] = useState(initialValues.name ?? '')
   const [summary, setSummary] = useState(initialValues.summary ?? '')
+  const [rules, setRules] = useState(initialValues.rules ?? '')
   const [to, setTo] = useState(initialValues.to ?? '@public')
   const [rsvpPolicy, setRsvpPolicy] = useState(initialValues.rsvpPolicy ?? 'open')
   const [locationName, setLocationName] = useState(initialValues.location?.name ?? '')
@@ -77,6 +78,7 @@ export default function GroupForm({
     onSubmit({
       name: name.trim(),
       summary: summary.trim(),
+      rules: rules.trim(),
       to,
       rsvpPolicy,
       location: locationName.trim() ? { name: locationName.trim() } : undefined,
@@ -202,6 +204,21 @@ export default function GroupForm({
               placeholder={t('group.summaryPlaceholder')}
               aria-label={t('group.summary')}
               className="bg-base-200 border border-base-300 px-3 py-2 font-reading text-base focus:outline-none focus:border-primary resize-none"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="group-rules" className="font-ui text-xs uppercase tracking-widest text-base-content/60">
+              {t('group.rules')}
+            </label>
+            <textarea
+              id="group-rules"
+              value={rules}
+              onChange={(e) => setRules(e.target.value)}
+              rows={4}
+              maxLength={5000}
+              placeholder={t('group.rulesPlaceholder')}
+              className="bg-base-200 border border-base-300 px-3 py-2 font-reading text-base focus:outline-none focus:border-primary resize-y"
             />
           </div>
 
