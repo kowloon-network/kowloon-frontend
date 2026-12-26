@@ -6,9 +6,10 @@
 
 import { useParams, Link, useNavigate, useSearchParams, Navigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
+import { useEffect, useState, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MapPin, ExternalLink, Users, UserPlus, UserCheck, Pencil, Trash2, Inbox, Pin, Share2, Copy, Check, Compass, Flag, Ban } from 'lucide-react'
+import { MapPin, ExternalLink, Users, UserPlus, UserCheck, Pencil, Trash2, Inbox, Pin, Share2, Link as LinkIcon, Check, Compass, Flag, Ban, ChevronDown, MoreHorizontal } from 'lucide-react'
+import ActionMenu from '../components/ui/ActionMenu'
 import { useClient } from '../hooks/useClient'
 import { joinNeedsApproval, canJoinGroup, RSVP_POLICIES } from '../lib/groups'
 import { useFeed } from '../hooks/useFeed'
@@ -166,12 +167,10 @@ export default function GroupPage() {
   const [sharing, setSharing] = useState(false)
   const [discoveryOpen, setDiscoveryOpen] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
   const [composerOpen, setComposerOpen] = useState(false)
   const [composerType, setComposerType] = useState('Note')
 
-  const containerRef = useRef(null)
-  const [shadowProgress, setShadowProgress] = useState(0)
+  const [pendingCount, setPendingCount] = useState(0)
 
   // Load group metadata + members
   const loadGroup = useCallback(async () => {
@@ -216,19 +215,15 @@ export default function GroupPage() {
     } catch {}
   }, [client, id, authUser])
 
-  // Scroll-driven header shadow
+  // Join requests waiting -- shown as a count on Manage.
   useEffect(() => {
-    const el = containerRef.current
-    if (!el) return
-    let parent = el.parentElement
-    while (parent && getComputedStyle(parent).overflowY === 'visible') {
-      parent = parent.parentElement
-    }
-    if (!parent) return
-    const handleScroll = () => setShadowProgress(Math.min(parent.scrollTop / 60, 1))
-    parent.addEventListener('scroll', handleScroll, { passive: true })
-    return () => parent.removeEventListener('scroll', handleScroll)
-  }, [])
+    if (!client || !viewerCanReview) return
+    let live = true
+    client.feeds.getGroupPending({ groupId: id })
+      .then((res) => { if (live) setPendingCount(res?.totalItems ?? res?.pending?.length ?? 0) })
+      .catch(() => {})
+    return () => { live = false }
+  }, [client, id, viewerCanReview])
 
   // Posts feed via useFeed
   const fetchPosts = useCallback(async (cursor) => {
@@ -318,14 +313,30 @@ export default function GroupPage() {
   const handleCopyLink = async () => {
     try {
       await navigator.clipboard.writeText(shareUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
+      toast.success(t('common.linkCopied'))
     } catch {}
   }
 
+  // Header buttons: white on the grey band, visibly bordered.
+  const bandBtn = 'flex items-center gap-2 h-10 px-4 bg-base-100 border border-base-content/30 text-base-content font-ui text-xs uppercase tracking-widest hover:border-primary hover:text-primary transition-colors'
+  const gid = encodeURIComponent(group.id)
+  const isStaff = !!(authUser?.isServerAdmin || authUser?.isServerMod)
+  const manageItems = [
+    viewerCanReview && { key: 'pending', Icon: Inbox, label: t('group.joinRequests'), to: `/groups/${gid}/pending`, badge: pendingCount || null },
+    viewerCanReview && { key: 'blocked', Icon: Ban, label: t('group.blockedPeople'), to: `/groups/${gid}/blocked` },
+    isOwner && { key: 'edit', Icon: Pencil, label: t('group.editGroup'), to: `/groups/${gid}/edit` },
+    isStaff && { key: 'discovery', Icon: Compass, label: t('discovery.addTitle'), onClick: () => setDiscoveryOpen(true) },
+    isOwner && { key: 'sepdel', sep: true },
+    isOwner && { key: 'delete', Icon: Trash2, label: deleting ? t('common.deleting') : t('group.deleteGroup'), danger: true, disabled: deleting, onClick: handleDelete },
+  ].filter(Boolean)
+  const moreItems = [
+    { key: 'copylink', Icon: LinkIcon, label: t('group.copyLink'), onClick: handleCopyLink },
+    isLoggedIn && !isOwner && { key: 'report', Icon: Flag, label: t('group.report'), onClick: () => setReportOpen(true) },
+  ].filter(Boolean)
+
   return (
     <GroupPageContext.Provider value={groupCtx}>
-    <div ref={containerRef} className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       {group.to === '@public' && (
         <RssFeedLink href={`/groups/${encodeURIComponent(group.id)}/posts?rss`} title={t('group.rssTitle', { name: group.name ?? id })} />
       )}
@@ -341,29 +352,19 @@ export default function GroupPage() {
         </div>
       )}
 
-      {/* Sticky group header */}
-      <div
-        className="sticky top-0 bg-base-100 z-10 flex flex-col gap-4 pt-6 pb-6 px-4 border-b-2 border-base-300"
-        style={{
-          filter: `drop-shadow(${shadowProgress * 8}px ${shadowProgress * 8}px ${shadowProgress * 2}px rgba(0,0,0,${(shadowProgress * 0.35).toFixed(3)}))`,
-          transform: `translate(${shadowProgress * -3}px, ${shadowProgress * -3}px)`,
-        }}
-      >
-        <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-          {/* Icon + name/meta — actions drop below this on narrow screens */}
-          <div className="flex items-start gap-4 min-w-0 flex-1 w-full">
-          {/* Icon */}
+      {/* Group header -- a grey band holding the name, actions and tabs, so it
+          reads apart from the Write box and the posts below (2026-12-26). */}
+      <section className="flex flex-col gap-4 bg-base-200 border-b border-base-300 px-4 sm:px-6 pt-6">
+        <div className="flex items-start gap-4 min-w-0">
           {group.icon
             ? <img src={sizedUrl(group.icon, 200)} alt="" className="w-20 h-20 object-cover shrink-0" style={hexMask} />
             : <div className="w-20 h-20 bg-secondary flex items-center justify-center shrink-0" style={hexMask}>
                 <CircleIcon type="group" size="lg" className="text-secondary-content opacity-70" />
               </div>
           }
-
-          {/* Name + meta */}
           <div className="flex flex-col gap-2 min-w-0 pt-1 flex-1">
             <h1 dir="auto" className="font-display text-4xl leading-none tracking-wide">{group.name}</h1>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-ui text-xs uppercase tracking-widest text-base-content/60">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-ui text-xs uppercase tracking-widest text-base-content/70">
               <Link dir="auto"
                 to={`/users/${encodeURIComponent(group.actor?.id)}`}
                 className="font-bold hover:text-primary transition-colors"
@@ -391,169 +392,120 @@ export default function GroupPage() {
                 }`)}
               </span>
             </div>
-
-            {group.summary && (
-              <p className="font-reading text-base text-base-content/80 leading-relaxed">
-                {group.summary}
-              </p>
-            )}
-
-            {group.urls?.length > 0 && (
-              <div className="flex flex-wrap gap-3">
-                {group.urls.map((url) => {
-                  let display = url
-                  try { display = new URL(url).hostname.replace(/^www\./, '') } catch {}
-                  return (
-                    <a
-                      key={url}
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1 font-ui text-xs uppercase tracking-widest text-primary hover:opacity-70 transition-opacity"
-                    >
-                      <ExternalLink size={10} />
-                      {display}
-                    </a>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-          </div>
-
-          {/* Actions — a wrapping row under the name on mobile, a right-aligned
-              column beside it from sm: up (so buttons never overlap the title) */}
-          <div className="flex flex-row flex-wrap sm:flex-col items-start sm:items-end gap-2 shrink-0 pt-1 w-full sm:w-auto">
-            {/* Share — post the group as a Link to your network (in-network) */}
-            {isLoggedIn && (
-              <button
-                onClick={() => setSharing(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
-              >
-                <Share2 size={12} /> {t('group.share')}
-              </button>
-            )}
-            <button
-              onClick={handleCopyLink}
-              aria-live="polite"
-              className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
-            >
-              {copied
-                ? <><Check size={12} /> {t('group.copied')}</>
-                : <><Copy size={12} /> {t('group.copyLink')}</>
-              }
-            </button>
-            {isLoggedIn && !isOwner && (joined || canJoin) && (
-              <button
-                onClick={handleJoinToggle}
-                aria-pressed={joined}
-                className={`flex items-center gap-1.5 px-3 py-1.5 font-ui text-xs uppercase tracking-widest transition-colors ${
-                  joined
-                    ? 'bg-primary text-primary-content hover:bg-primary/80'
-                    : 'border border-base-300 text-base-content/60 hover:border-primary hover:text-primary'
-                }`}
-              >
-                {joined
-                  ? <><UserCheck size={12} /> {t('group.joined')}</>
-                  : requested
-                    ? <><UserCheck size={12} /> {t('group.requested')}</>
-                  : needsApproval
-                    ? <><UserPlus size={12} /> {t('group.requestJoin')}</>
-                    : <><UserPlus size={12} /> {t('group.join')}</>
-                }
-              </button>
-            )}
-            {joinError && (
-              <p role="alert" className="font-ui text-xs text-error">{joinError}</p>
-            )}
-            {isLoggedIn && !isOwner && !joined && !canJoin && (
-              <span className="font-ui text-xs uppercase tracking-widest text-base-content/40">
-                {groupIsRemote
-                  ? t('group.otherServerOnly', {  domain: groupDomain })
-                  : t('group.inviteOnly')}
-              </span>
-            )}
-            {isLoggedIn && !isOwner && (
-              <button
-                onClick={() => setReportOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
-              >
-                <Flag size={12} /> {t('group.report')}
-              </button>
-            )}
-            {(authUser?.isServerAdmin || authUser?.isServerMod) && (
-              <button
-                onClick={() => setDiscoveryOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
-              >
-                <Compass size={12} /> {t('discovery.addTitle')}
-              </button>
-            )}
-            {/* Owner, admins and moderators review requests and blocks. */}
-            {viewerCanReview && (
-              <>
-                <Link
-                  to={`/groups/${encodeURIComponent(group.id)}/pending`}
-                  className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
-                >
-                  <Inbox size={12} /> {t('group.pending')}
-                </Link>
-                <Link
-                  to={`/groups/${encodeURIComponent(group.id)}/blocked`}
-                  className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
-                >
-                  <Ban size={12} /> {t('group.mod.blocked')}
-                </Link>
-              </>
-            )}
-            {isOwner && (
-              <>
-                <Link
-                  to={`/groups/${encodeURIComponent(group.id)}/edit`}
-                  className="flex items-center gap-1.5 px-3 py-1.5 border border-base-300 font-ui text-xs uppercase tracking-widest text-base-content/60 hover:border-primary hover:text-primary transition-colors"
-                >
-                  <Pencil size={12} /> {t('common.edit')}
-                </Link>
-                <button
-                  onClick={handleDelete}
-                  disabled={deleting}
-                  aria-busy={deleting}
-                  className="flex items-center gap-1.5 px-3 py-1.5 border border-error/40 font-ui text-xs uppercase tracking-widest text-error/60 hover:border-error hover:text-error disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                >
-                  <Trash2 size={12} />
-                  {deleting
-                    ? t('common.deleting')
-                    : t('common.delete')
-                  }
-                </button>
-              </>
-            )}
           </div>
         </div>
-      </div>
 
-      {/* Tabs */}
-      <div role="tablist" aria-label={group.name} className="flex items-center gap-0 border-b border-base-300 overflow-x-auto -mt-2">
-        {TABS.map((key) => (
-          <button
-            key={key}
-            role="tab"
-            id={`group-tab-${key}`}
-            aria-selected={tab === key}
-            aria-controls="group-tabpanel"
-            onClick={() => setTab(key)}
-            className={`px-2.5 sm:px-4 py-3 font-ui text-xs uppercase tracking-wider sm:tracking-widest whitespace-nowrap transition-colors border-b-2 -mb-px ${
-              tab === key
-                ? 'border-primary text-base-content font-bold'
-                : 'border-transparent text-base-content/50 hover:text-base-content'
-            }`}
-          >
-            {key === 'members'
-              ? `${t('group.tab.members')} ${group.memberCount ?? members.length}`
-              : t(`group.tab.${key}`)}
-          </button>
-        ))}
-      </div>
+        {group.summary && (
+          <p className="font-reading text-base text-base-content/85 leading-relaxed">
+            {group.summary}
+          </p>
+        )}
+
+        {group.urls?.length > 0 && (
+          <div className="flex flex-wrap gap-3">
+            {group.urls.map((url) => {
+              let display = url
+              try { display = new URL(url).hostname.replace(/^www\./, '') } catch {}
+              return (
+                <a
+                  key={url}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 font-ui text-xs uppercase tracking-widest text-primary hover:opacity-70 transition-opacity"
+                >
+                  <ExternalLink size={10} />
+                  {display}
+                </a>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Actions: Join/Joined, Share, then one menu (Manage for the
+            owner and staff, More options for everyone else). */}
+        <div className="flex flex-wrap items-center gap-2">
+          {isLoggedIn && !isOwner && (joined || canJoin) && (
+            joined ? (
+              <button
+                onClick={handleJoinToggle}
+                aria-pressed="true"
+                title={t('group.joinedHint')}
+                className={bandBtn}
+              >
+                <Check size={14} /> {t('group.joined')}
+              </button>
+            ) : requested ? (
+              <span className={`${bandBtn} text-base-content/60`}>
+                <UserCheck size={14} /> {t('group.requested')}
+              </span>
+            ) : (
+              <button
+                onClick={handleJoinToggle}
+                className="flex items-center gap-2 h-10 px-4 bg-primary text-primary-content font-ui text-xs uppercase tracking-widest hover:bg-primary/85 transition-colors"
+              >
+                <UserPlus size={14} /> {needsApproval ? t('group.requestJoin') : t('group.join')}
+              </button>
+            )
+          )}
+          {isLoggedIn && !isOwner && !joined && !canJoin && (
+            <span className="font-ui text-xs uppercase tracking-widest text-base-content/60">
+              {groupIsRemote
+                ? t('group.otherServerOnly', {  domain: groupDomain })
+                : t('group.inviteOnly')}
+            </span>
+          )}
+          {isLoggedIn && (
+            <button onClick={() => setSharing(true)} className={bandBtn}>
+              <Share2 size={14} /> {t('group.share')}
+            </button>
+          )}
+          {manageItems.some((i) => !i.sep) ? (
+            <ActionMenu items={[...manageItems, ...moreItems.length ? [{ key: 'sepmore', sep: true }, ...moreItems] : []]} className={bandBtn}>
+              {t('group.manage')}
+              {viewerCanReview && pendingCount > 0 && (
+                <span
+                  aria-label={t('group.pendingBadge', { count: pendingCount })}
+                  className="min-w-5 h-5 px-1.5 flex items-center justify-center bg-header text-header-content text-[11px] font-bold tracking-normal"
+                >
+                  {pendingCount}
+                </span>
+              )}
+              <ChevronDown size={14} />
+            </ActionMenu>
+          ) : (
+            <ActionMenu items={moreItems} ariaLabel={t('group.moreOptions')} className={`${bandBtn} px-3`}>
+              <MoreHorizontal size={16} />
+            </ActionMenu>
+          )}
+          {joinError && (
+            <p role="alert" className="w-full font-ui text-xs text-error">{joinError}</p>
+          )}
+        </div>
+
+        {/* Tabs sit on the band's bottom edge. */}
+        <div role="tablist" aria-label={group.name} className="flex items-center overflow-x-auto -mb-px -mx-1">
+          {TABS.map((key) => (
+            <button
+              key={key}
+              role="tab"
+              id={`group-tab-${key}`}
+              aria-selected={tab === key}
+              aria-controls="group-tabpanel"
+              onClick={() => setTab(key)}
+              className={`px-2.5 sm:px-4 py-3 font-ui text-xs uppercase tracking-wider sm:tracking-widest whitespace-nowrap transition-colors border-b-[3px] ${
+                tab === key
+                  ? 'border-header text-base-content font-bold'
+                  : 'border-transparent text-base-content/65 hover:text-base-content'
+              }`}
+            >
+              {key === 'members'
+                ? `${t('group.tab.members')} ${group.memberCount ?? members.length}`
+                : t(`group.tab.${key}`)}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <div id="group-tabpanel" role="tabpanel" aria-labelledby={`group-tab-${tab}`} className="flex flex-col gap-4">
         {tab === 'posts' && (
@@ -561,10 +513,10 @@ export default function GroupPage() {
             {(isMember || isOwner) && isLoggedIn && (
               <button
                 onClick={() => { setComposerType('Note'); setComposerOpen(true) }}
-                className="flex items-center gap-3 p-3 border border-base-300 text-start hover:border-primary transition-colors"
+                className="group flex items-center gap-3 px-4 sm:px-6 pb-4 border-b border-base-300 text-start"
               >
                 <UserAvatar user={authUser} size="sm" />
-                <span className="font-reading text-base text-base-content/50">{t('group.writeSomething')}</span>
+                <span className="flex-1 flex items-center h-10 px-4 border border-base-content/25 group-hover:border-primary font-reading text-base text-base-content/60 transition-colors">{t('group.writeSomething')}</span>
               </button>
             )}
             {!postsLoading && pinned.length > 0 && (
